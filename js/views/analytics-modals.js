@@ -112,11 +112,15 @@ function renderExerciseStatsContent(container) {
         };
     });
 
-    const grandTimeSec = Math.max(1, totalRunSecAll + totalOnlyExSecAll + totalMedSecAll + totalBoxSecAll);
-    const pRun = Math.round((totalRunSecAll / grandTimeSec) * 100);
-    const pEx = Math.round((totalOnlyExSecAll / grandTimeSec) * 100);
-    const pMed = Math.round((totalMedSecAll / grandTimeSec) * 100);
-    const pBox = Math.max(0, 100 - (pRun + pEx + pMed));
+    const rawSumSec = totalRunSecAll + totalOnlyExSecAll + totalMedSecAll + totalBoxSecAll;
+    const hasExTime = rawSumSec > 0;
+    const pRun = hasExTime ? Math.round((totalRunSecAll / rawSumSec) * 100) : 0;
+    const pEx = hasExTime ? Math.round((totalOnlyExSecAll / rawSumSec) * 100) : 0;
+    const pMed = hasExTime ? Math.round((totalMedSecAll / rawSumSec) * 100) : 0;
+    const pBox = hasExTime ? Math.max(0, 100 - (pRun + pEx + pMed)) : 0;
+    const exPieGrad = hasExTime
+        ? `conic-gradient(#0F7B55 0% ${pRun}%, #D97706 ${pRun}% ${pRun + pEx}%, #5B21B6 ${pRun + pEx}% ${pRun + pEx + pMed}%, #B42338 ${pRun + pEx + pMed}% 100%)`
+        : '#E2E8F0';
 
     const shortLabels = rows.map(r => r.ds.slice(8) + ' ' + MONTH_NAMES[parseInt(r.ds.slice(5, 7)) - 1].slice(0, 3));
     const runStockSvg = buildStockMarketSVG(rows.map(r => r.runKm), shortLabels, '#0F7B55', 'rgba(15, 123, 85, 0.12)', 'k');
@@ -156,10 +160,10 @@ function renderExerciseStatsContent(container) {
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:14px; margin-bottom:16px;">
             <div class="pie-card-fixed">
-                <div class="pie-ring-visual" style="background:conic-gradient(#0F7B55 0% ${pRun}%, #D97706 ${pRun}% ${pRun + pEx}%, #5B21B6 ${pRun + pEx}% ${pRun + pEx + pMed}%, #B42338 ${pRun + pEx + pMed}% 100%);">
+                <div class="pie-ring-visual" style="background:${exPieGrad};">
                     <div style="width:82px; height:82px; border-radius:50%; background:#FFFFFF; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:0.7rem; font-weight:800; text-align:center;">
                         <span>Activity</span>
-                        <span style="font-size:0.62rem; color:var(--text-secondary);">${formatSecToHMS(grandTimeSec)}</span>
+                        <span style="font-size:0.62rem; color:var(--text-secondary);">${formatSecToHMS(rawSumSec)}</span>
                     </div>
                 </div>
                 <div style="flex:1; font-size:0.78rem; font-weight:700; display:flex; flex-direction:column; gap:5px;">
@@ -252,10 +256,14 @@ function renderScreenTimeStatsContent(container) {
         };
     });
 
-    const grandMin = Math.max(1, totalMobMin + totalTabMin + totalEarMin);
-    const pMob = Math.round((totalMobMin / grandMin) * 100);
-    const pTab = Math.round((totalTabMin / grandMin) * 100);
-    const pEar = Math.max(0, 100 - (pMob + pTab));
+    const rawDevMin = totalMobMin + totalTabMin + totalEarMin;
+    const hasDevTime = rawDevMin > 0;
+    const pMob = hasDevTime ? Math.round((totalMobMin / rawDevMin) * 100) : 0;
+    const pTab = hasDevTime ? Math.round((totalTabMin / rawDevMin) * 100) : 0;
+    const pEar = hasDevTime ? Math.max(0, 100 - (pMob + pTab)) : 0;
+    const devPieGrad = hasDevTime
+        ? `conic-gradient(#283593 0% ${pMob}%, #0F7B55 ${pMob}% ${pMob + pTab}%, #5B21B6 ${pMob + pTab}% 100%)`
+        : '#E2E8F0';
     const fmtTot = m => `${Math.floor(m / 60)}h ${m % 60}m`;
     const shortLabels = rows.map(r => r.ds.slice(8) + ' ' + MONTH_NAMES[parseInt(r.ds.slice(5, 7)) - 1].slice(0, 3));
     const mobStockSvg = buildStockMarketSVG(rows.map(r => r.mobHrDec), shortLabels, '#B42338', 'rgba(180, 35, 56, 0.11)', 'h');
@@ -292,10 +300,10 @@ function renderScreenTimeStatsContent(container) {
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:14px; margin-bottom:16px;">
             <div class="pie-card-fixed">
-                <div class="pie-ring-visual" style="background:conic-gradient(#283593 0% ${pMob}%, #0F7B55 ${pMob}% ${pMob + pTab}%, #5B21B6 ${pMob + pTab}% 100%);">
+                <div class="pie-ring-visual" style="background:${devPieGrad};">
                     <div style="width:82px; height:82px; border-radius:50%; background:#FFFFFF; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:0.7rem; font-weight:800; text-align:center;">
                         <span>Devices</span>
-                        <span style="font-size:0.62rem; color:var(--text-secondary);">${fmtTot(grandMin)}</span>
+                        <span style="font-size:0.62rem; color:var(--text-secondary);">${fmtTot(rawDevMin)}</span>
                     </div>
                 </div>
                 <div style="flex:1; font-size:0.78rem; font-weight:700; display:flex; flex-direction:column; gap:5px;">

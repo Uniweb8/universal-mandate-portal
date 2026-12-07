@@ -185,17 +185,15 @@
     padding: 6px 20px;
     display: flex;
     align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    gap: 5px;
 }
-.primary-nav-inner::-webkit-scrollbar { display: none; }
 
 .nav-item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
+    gap: 5px;
+    padding: 6px 12px;
     border-radius: var(--radius-pill);
     border: 1px solid transparent;
     background: transparent;

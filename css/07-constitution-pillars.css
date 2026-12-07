@@ -6,19 +6,17 @@
 /* Shared Switcher Ribbon */
 .office-switcher-ribbon {
     display: flex;
-    gap: 7px;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    gap: 6px;
     padding: 4px 0 10px 0;
     margin-bottom: 10px;
-    scrollbar-width: none;
 }
-.office-switcher-ribbon::-webkit-scrollbar { display: none; }
 
 .office-tab-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
+    gap: 5px;
+    padding: 6px 12px;
     border-radius: var(--radius-pill);
     background: #FFFFFF;
     border: 1px solid var(--border-strong);
@@ -103,7 +101,7 @@
 
 .chancery-two-col {
     display: grid;
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 245px 1fr;
     gap: 16px;
     align-items: start;
 }
@@ -515,7 +513,7 @@
     margin: 8px 0;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 820px) {
     .chancery-two-col,
     .ga-hemicycle-banner,
     .ga-split-floor,
