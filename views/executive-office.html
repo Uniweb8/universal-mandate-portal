@@ -1,0 +1,36 @@
+<!-- EXECUTIVE SECRETARIAT CABINET DESK VIEW (views/executive-office.html) -->
+<section class="view-section exec-cabinet-view">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
+            <span class="material-symbols-outlined">arrow_back</span> Home
+        </button>
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleOfficeLogDrawer()">
+                <span class="material-symbols-outlined">history</span> Executive Dispatch Log (<span id="exec-log-count">0</span>)
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                <span class="material-symbols-outlined">picture_as_pdf</span> Print PDF
+            </button>
+        </div>
+    </div>
+
+    <div id="exec-office-switcher-mount" class="no-print"></div>
+
+    <!-- DISTINCT CABINET SECRETARIAT HEADER -->
+    <div class="exec-cabinet-banner">
+        <div class="exec-seal-col">
+            <img src="assets/emblem-crest.png" alt="Executive Crest" class="exec-crest">
+        </div>
+        <div class="exec-info-col">
+            <span class="chamber-tag tag-indigo-solid">SUPREME EXECUTIVE SECRETARIAT • CABINET DISPATCH DESK</span>
+            <h1 class="editorial-title">Executive Assent, Veto &amp; Reconsideration</h1>
+            <div class="exec-protocol-pills">
+                <span><b>Round 1:</b> Accept (→ 17-Judge Court) • Reject • Return to SA (90) or GA (250)</span>
+                <span><b>Round 2:</b> Final Enactment Seal (32m Transfer + 24h Enforcement) or Reconsider</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="exec-history-drawer-mount"></div>
+    <div id="exec-desks-mount"></div>
+</section>

@@ -1,0 +1,34 @@
+<!-- SUPREME COURT (17-JUDGE CONSTITUTIONAL BENCH) VIEW (views/judiciary-bench.html) -->
+<section class="view-section jud-court-view">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
+            <span class="material-symbols-outlined">arrow_back</span> Home
+        </button>
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleOfficeLogDrawer()">
+                <span class="material-symbols-outlined">history</span> Bench Judgment Roll (<span id="jud-log-count">0</span>)
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                <span class="material-symbols-outlined">picture_as_pdf</span> Print Court PDF
+            </button>
+        </div>
+    </div>
+
+    <div id="jud-office-switcher-mount" class="no-print"></div>
+
+    <!-- DISTINCT JUDICIAL COURTROOM HEADER -->
+    <div class="jud-court-banner">
+        <div>
+            <span class="chamber-tag tag-violet-solid">SUPREME CONSTITUTIONAL COURT • 17-JUSTICE FULL BENCH</span>
+            <h1 class="editorial-title">17-Judge Constitutional Bench Courtroom</h1>
+            <p class="muted-sub">Basic Structure Doctrine Review • 9 Legal Submissions • Bench Thresholds: 9/17 Simple | 12/17 Special | 15/17 Exceptional</p>
+        </div>
+        <div class="jud-scales-badge">
+            <span class="material-symbols-outlined">balance</span>
+            <span>17 JUSTICES</span>
+        </div>
+    </div>
+
+    <div id="jud-history-drawer-mount"></div>
+    <div id="jud-courtroom-mount"></div>
+</section>

@@ -1,0 +1,164 @@
+<!-- HOME DASHBOARD VIEW (views/home.html) -->
+<section class="view-section home-view">
+    <!-- CLEAN IMPERIAL LIGHT HERO CARD -->
+    <div class="home-hero-card" onclick="openTodayDailyReport()" title="Click to open Today's Daily Report">
+        <div class="hero-top-row">
+            <div class="hero-identity">
+                <div class="hero-crest-ring">
+                    <img src="assets/emblem-crest.png" alt="National Emblem" class="hero-crest-img">
+                </div>
+                <div>
+                    <div class="hero-eyebrow" id="home-rank-badge">Sovereign Citizen</div>
+                    <h1 class="hero-title">Universal Mandate Portal</h1>
+                    <p class="hero-subtitle" id="home-hero-date-line">--</p>
+                </div>
+            </div>
+            <div class="hero-cta-chip">
+                <span>Open Today's Report</span>
+                <span class="material-symbols-outlined">arrow_forward</span>
+            </div>
+        </div>
+
+        <div class="hero-kpi-strip">
+            <div class="hero-kpi-tile kpi-highlight">
+                <span class="kpi-label">Today Net Score</span>
+                <strong class="kpi-value" id="banner-today-pct-val">0%</strong>
+            </div>
+            <div class="hero-kpi-tile">
+                <span class="kpi-label">Earned / Penalty</span>
+                <strong class="kpi-value" id="home-earned-penalty-val">0% / 0%</strong>
+            </div>
+            <div class="hero-kpi-tile">
+                <span class="kpi-label">Active Streak</span>
+                <strong class="kpi-value" id="home-streak-val">0 Days</strong>
+            </div>
+            <div class="hero-kpi-tile">
+                <span class="kpi-label">Golden / Silver Stars</span>
+                <strong class="kpi-value" id="home-stars-val">0 / 0</strong>
+            </div>
+            <div class="hero-kpi-tile">
+                <span class="kpi-label">05:00 AM Dawn</span>
+                <strong class="kpi-value" id="home-wakeup-val">Pending</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXAM TARGET COUNTDOWNS -->
+    <div class="surface-card exam-strip-card" id="home-exams-container"></div>
+
+    <!-- PRIMARY REPORTS & ANALYTICS GRID -->
+    <div class="home-reports-grid">
+        <div class="report-nav-card primary-mandate-card" onclick="openTodayDailyReport()">
+            <div class="rnc-badge rnc-emerald" id="home-daily-bar-pct">0%</div>
+            <div class="rnc-body">
+                <h3>Daily Progress Report</h3>
+                <p id="home-daily-subtext">10 Core Modules (100%) &amp; Daily Self-Audit</p>
+            </div>
+            <span class="material-symbols-outlined rnc-arrow">chevron_right</span>
+        </div>
+
+        <div class="report-nav-card" onclick="renderTab('weekly')">
+            <div class="rnc-badge rnc-indigo" id="home-weekly-avg-badge">0%</div>
+            <div class="rnc-body">
+                <h3>Weekly Report</h3>
+                <p>7-Day Trend &amp; 10-Module Mastery Radar</p>
+            </div>
+            <span class="material-symbols-outlined rnc-arrow">chevron_right</span>
+        </div>
+
+        <div class="report-nav-card" onclick="renderTab('monthly')">
+            <div class="rnc-badge rnc-gold" id="home-month-name-badge">MONTH</div>
+            <div class="rnc-body">
+                <h3>Monthly Matrix Grid</h3>
+                <p>Color-Coded Calendar, Penalties &amp; Star Vault</p>
+            </div>
+            <span class="material-symbols-outlined rnc-arrow">grid_view</span>
+        </div>
+    </div>
+
+    <!-- FOCUS ADVISOR & TELEMETRY TERMINALS -->
+    <div class="home-utility-bar">
+        <div class="surface-card advisor-strip">
+            <div class="advisor-info">
+                <span class="mono-pill">7-DAY PRIORITY FOCUS</span>
+                <div class="advisor-headline">Needs Boost: <strong id="home-advisor-module">--</strong> (<span id="home-advisor-pct">0%</span>)</div>
+            </div>
+            <button type="button" class="btn btn-emerald btn-sm" onclick="openTodayDailyReport()">Update Now</button>
+        </div>
+
+        <div class="surface-card telemetry-launch-strip">
+            <button type="button" class="btn btn-soft-emerald btn-sm" onclick="openExerciseStatsModal()">
+                <span class="material-symbols-outlined">monitoring</span> Exercise Analytics
+            </button>
+            <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openScreenTimeStatsModal()">
+                <span class="material-symbols-outlined">devices</span> Screen &amp; Penalty Stats
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openTimerModal()">
+                <span class="material-symbols-outlined">timer</span> Study Timer
+            </button>
+        </div>
+    </div>
+
+    <!-- SOVEREIGN CONSTITUTION & 3 PILLARS INSTITUTIONS -->
+    <div class="section-bar">
+        <div>
+            <h2 class="section-heading">Constitutional Chancery &amp; Three Pillars</h2>
+            <p class="section-sub">Distinct Governance Chambers for Enacting, Scrutinizing &amp; Reviewing Rules</p>
+        </div>
+        <button type="button" class="btn btn-gold btn-sm" onclick="openNewDraftModal()">
+            <span class="material-symbols-outlined">post_add</span> Introduce Bill
+        </button>
+    </div>
+
+    <div class="institutions-showcase-grid">
+        <div class="inst-card inst-constitution" onclick="renderTab('constitution')">
+            <div class="inst-icon-wrap"><span class="material-symbols-outlined">menu_book</span></div>
+            <div class="inst-content">
+                <span class="inst-eyebrow">SUPREME CHARTER</span>
+                <h3>Supreme Constitution</h3>
+                <p>Enacted Articles, Rules, Schedules &amp; Official Archive</p>
+            </div>
+            <div class="inst-metric" id="home-const-count">1 Law</div>
+        </div>
+
+        <div class="inst-card inst-ga" onclick="switchSovereignOffice('GA')">
+            <div class="inst-icon-wrap"><span class="material-symbols-outlined">groups</span></div>
+            <div class="inst-content">
+                <span class="inst-eyebrow">LOWER HOUSE • 250 SEATS</span>
+                <h3>General Assembly</h3>
+                <p>Bill Introduction, 25-Question Floor Debate &amp; Division Vote</p>
+            </div>
+            <div class="inst-metric" id="home-ga-count">0 Active</div>
+        </div>
+
+        <div class="inst-card inst-sa" onclick="switchSovereignOffice('SA')">
+            <div class="inst-icon-wrap"><span class="material-symbols-outlined">verified_user</span></div>
+            <div class="inst-content">
+                <span class="inst-eyebrow">UPPER HOUSE • 90 SEATS</span>
+                <h3>Special Assembly</h3>
+                <p>10-Point Constitutional Scrutiny &amp; Upper-House Revision</p>
+            </div>
+            <div class="inst-metric" id="home-sa-count">0 Active</div>
+        </div>
+
+        <div class="inst-card inst-exec" onclick="switchSovereignOffice('Executive')">
+            <div class="inst-icon-wrap"><span class="material-symbols-outlined">workspace_premium</span></div>
+            <div class="inst-content">
+                <span class="inst-eyebrow">CABINET SECRETARIAT</span>
+                <h3>Executive Office</h3>
+                <p>Presidential Assent, Veto, Reconsideration &amp; Enactment Seal</p>
+            </div>
+            <div class="inst-metric" id="home-exec-count">0 On Desk</div>
+        </div>
+
+        <div class="inst-card inst-jud" onclick="switchSovereignOffice('Judiciary')">
+            <div class="inst-icon-wrap"><span class="material-symbols-outlined">gavel</span></div>
+            <div class="inst-content">
+                <span class="inst-eyebrow">CONSTITUTIONAL BENCH • 17 JUDGES</span>
+                <h3>Supreme Court</h3>
+                <p>Basic-Structure Review, 9 Legal Questions &amp; Bench Verdict</p>
+            </div>
+            <div class="inst-metric" id="home-jud-count">0 On Bench</div>
+        </div>
+    </div>
+</section>

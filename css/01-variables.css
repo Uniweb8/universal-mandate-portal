@@ -1,0 +1,68 @@
+/* ==========================================================================
+   01-variables.css — Imperial Kingdom & Instagram Clean Light Design Tokens
+   (Strictly Light Theme Only — Zero Dark Mode)
+   ========================================================================== */
+
+:root {
+    /* Canvas & Surface Colors */
+    --bg-canvas: #FAFAFA;
+    --bg-subtle: #F4F6FA;
+    --bg-surface: #FFFFFF;
+    --bg-hover: #F1F4F9;
+
+    /* Typography Colors */
+    --text-primary: #142442;
+    --text-secondary: #526075;
+    --text-muted: #7B8798;
+
+    /* Borders */
+    --border-light: #E5E9F0;
+    --border-strong: #CBD5E1;
+
+    /* Brand & Institutional Accents (Light-Theme Optimized) */
+    --navy: #142442;
+    --navy-soft: #253B63;
+
+    --gold: #B8860B;
+    --gold-bright: #D4A017;
+    --gold-soft: #FDF8EB;
+    --gold-border: #F2DFAD;
+
+    --emerald: #0F7B55;
+    --emerald-soft: #ECFDF5;
+    --emerald-border: #A7F3D0;
+
+    --crimson: #B42338;
+    --crimson-soft: #FDF1F3;
+    --crimson-border: #FECDD3;
+
+    --indigo: #283593;
+    --indigo-soft: #EEF2FF;
+    --indigo-border: #C7D2FE;
+
+    --violet: #5B21B6;
+    --violet-soft: #F5F3FF;
+    --violet-border: #DDD6FE;
+
+    --saffron: #E66A1F;
+    --insta-gradient: linear-gradient(135deg, #F58529 0%, #DD2A7B 52%, #8134AF 100%);
+    --tricolour-gradient: linear-gradient(90deg, #FF9933 0%, #B8860B 50%, #0F7B55 100%);
+
+    /* Font Stacks */
+    --font-brand: 'Cinzel', Georgia, serif;
+    --font-editorial: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+    /* Elevations & Radii */
+    --shadow-xs: 0 1px 3px rgba(20, 36, 66, 0.04);
+    --shadow-sm: 0 3px 12px rgba(20, 36, 66, 0.05);
+    --shadow-md: 0 10px 28px rgba(20, 36, 66, 0.08);
+    --shadow-lg: 0 20px 48px rgba(20, 36, 66, 0.14);
+
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+}

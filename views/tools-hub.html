@@ -1,0 +1,73 @@
+<!-- COMMAND UTILITIES & TOOLS HUB VIEW (views/tools-hub.html) -->
+<section class="view-section tools-hub-view">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
+            <span class="material-symbols-outlined">arrow_back</span> Home
+        </button>
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-soft-emerald btn-sm" onclick="exportTelemetryToCSV()">
+                <span class="material-symbols-outlined">table_view</span> Export CSV
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportDatabaseBackup()">
+                <span class="material-symbols-outlined">download</span> Backup JSON
+            </button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                <span class="material-symbols-outlined">upload</span> Restore JSON
+                <input type="file" accept=".json" style="display:none;" onchange="importDatabaseBackup(event)">
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                <span class="material-symbols-outlined">picture_as_pdf</span> Print PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- CLEAN HUB HEADER -->
+    <div class="surface-card hub-banner-card">
+        <div>
+            <span class="mono-pill">COMMAND UTILITIES &amp; ARCHIVES</span>
+            <h1 class="editorial-title">Universal Command &amp; Productivity Hub</h1>
+            <p class="muted-sub">Streamlined, non-duplicate utilities for Cloud Backup, Focus Audio, Study Queues &amp; Topic Search</p>
+        </div>
+        <div id="hub-audio-btn-mount"></div>
+    </div>
+
+    <!-- 3 INTERACTIVE WORKSPACES: BACKLOG, REVISION QUEUE & LECTURE TOPIC EXPLORER -->
+    <div class="hub-workspaces-grid">
+        <div class="surface-card workspace-panel">
+            <div class="wp-head">
+                <span class="material-symbols-outlined" style="color:var(--crimson);">assignment_late</span>
+                <h3>Backlog Compensation Register</h3>
+            </div>
+            <div class="inline-input-row">
+                <input type="text" id="backlog-new-input" class="form-input" placeholder="Add pending backlog topic...">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addBacklogItem()">Add</button>
+            </div>
+            <div class="wp-scroll-list" id="hub-backlog-list"></div>
+        </div>
+
+        <div class="surface-card workspace-panel">
+            <div class="wp-head">
+                <span class="material-symbols-outlined" style="color:var(--emerald);">published_with_changes</span>
+                <h3>Active Topic Revision Queue (<span id="hub-revision-count">0</span>)</h3>
+            </div>
+            <div class="wp-scroll-list" id="hub-revision-list"></div>
+        </div>
+
+        <div class="surface-card workspace-panel">
+            <div class="wp-head">
+                <span class="material-symbols-outlined" style="color:var(--indigo);">manage_search</span>
+                <h3>Lecture Topic Archive (<span id="hub-topics-count">0</span>)</h3>
+            </div>
+            <input type="text" id="topic-archive-search-input" class="form-input" placeholder="Search Science, Math, P2I, NCERT topics...">
+            <div class="wp-scroll-list" id="hub-topics-list" style="margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <!-- FILTERABLE GENUINE UTILITIES GRID -->
+    <div class="surface-card hub-filter-bar no-print">
+        <div class="hub-filter-chips" id="hub-category-chips"></div>
+        <input type="text" id="hub-tool-search" class="form-input hub-search-box" placeholder="Search command tools...">
+    </div>
+
+    <div class="tools-cards-grid" id="hub-tools-grid"></div>
+</section>

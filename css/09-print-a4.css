@@ -1,0 +1,103 @@
+/* ==========================================================================
+   09-print-a4.css — Official A4 Bill Dossier & Multi-Page HD Print Engine
+   ========================================================================== */
+
+.a4-paper {
+    background: #FFFFFF;
+    border: 1.5px solid #D6C7A1;
+    border-radius: 12px;
+    padding: 26px 30px;
+    margin: 0 auto 18px auto;
+    max-width: 840px;
+    box-shadow: var(--shadow-xs);
+}
+
+.a4-header {
+    text-align: center;
+    border-bottom: 2px double var(--navy);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+}
+
+.a4-header h1 {
+    font-family: var(--font-editorial);
+    font-size: 1.4rem;
+    color: var(--navy);
+    margin-top: 4px;
+}
+
+.a4-content {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #1E293B;
+    white-space: pre-wrap;
+}
+
+.a4-footer {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-strong);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+@page {
+    size: A4 portrait;
+    margin: 10mm;
+}
+
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    html, body, #app-shell {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+    }
+    .site-header, .primary-nav, .no-print, .view-toolbar, #toast-box, .close-btn {
+        display: none !important;
+    }
+    .main-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    body.printing-modal .main-container {
+        display: none !important;
+    }
+    .overlay-screen {
+        display: none !important;
+    }
+    .overlay-screen.active {
+        display: block !important;
+        position: static !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+    }
+    .overlay-screen.active .overlay-dialog {
+        max-width: 100% !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .overlay-screen.active .overlay-content {
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+    .sticky-progress-wrapper {
+        position: static !important;
+    }
+    .unit-card, .bio-block, .a4-paper, .charter-parchment-card, .weekly-day-row, .stats-kpi-card {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+}

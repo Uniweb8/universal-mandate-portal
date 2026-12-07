@@ -1,0 +1,236 @@
+<!-- ALL 7 OVERLAY MODALS (views/modals.html) -->
+
+<!-- MODAL 1: DATE REPORT INSPECTOR -->
+<div class="overlay-screen" id="date-editor-overlay">
+    <div class="overlay-dialog overlay-xl">
+        <div class="overlay-header">
+            <div>
+                <h2 id="overlay-date-title">Daily Mandate Report</h2>
+                <p>Real-Time Auto-Save Active</p>
+            </div>
+            <div class="overlay-header-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="triggerHDPrint()">
+                    <span class="material-symbols-outlined">picture_as_pdf</span> Print PDF
+                </button>
+                <button type="button" class="close-btn" onclick="closeOverlay('date-editor-overlay')" aria-label="Close">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="overlay-content" id="overlay-report-container"></div>
+    </div>
+</div>
+
+<!-- MODAL 2: LEGISLATIVE DRAFT BILL / AMENDMENT CREATOR -->
+<div class="overlay-screen" id="law-editor-overlay">
+    <div class="overlay-dialog overlay-md">
+        <div class="overlay-header">
+            <div>
+                <h2 id="law-modal-title">Introduce Legislative Draft to General Assembly (250)</h2>
+                <p>Passage Path: General Assembly → Special Assembly → Executive → 17-Judge Supreme Court</p>
+            </div>
+            <button type="button" class="close-btn" onclick="closeOverlay('law-editor-overlay')" aria-label="Close">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="overlay-content">
+            <input type="hidden" id="law-target-amend-id">
+            <div class="form-group">
+                <label class="field-label" for="law-category">Constitutional Category *</label>
+                <select id="law-category" class="form-select">
+                    <option value="New Constitutional Article">New Constitutional Article</option>
+                    <option value="Sub-Clause Addition">Sub-Clause in Existing Article</option>
+                    <option value="Sovereign Rule / Mandate">Sovereign Rule / Mandate</option>
+                    <option value="Official Guidance / Directive">Official Guidance / Directive</option>
+                    <option value="Constitutional Schedule / Penal Code">Constitutional Schedule / Penal Code</option>
+                    <option value="Constitutional Amendment">Amendment to Existing Article</option>
+                    <option value="Repeal / Delete Article">Repeal / Delete Existing Article</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="field-label" for="law-majority-type">Required Parliamentary Majority Tier *</label>
+                <select id="law-majority-type" class="form-select">
+                    <option value="General">General Majority (126/250 GA • 40/90 SA • 9/17 Court) — New Rule / Article</option>
+                    <option value="Special">Special Majority (190/250 GA • 60/90 SA • 12/17 Court) — Amendment</option>
+                    <option value="Exceptional">Exceptional Majority (230/250 GA • 78/90 SA • 15/17 Court) — Supreme / Repeal</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="field-label" for="law-code">Article / Clause Reference Code *</label>
+                <input type="text" id="law-code" class="form-input" placeholder="e.g., Article 2 • Part I • Clause (A)">
+            </div>
+            <div class="form-group">
+                <label class="field-label" for="law-title">Official Heading / Title *</label>
+                <input type="text" id="law-title" class="form-input" placeholder="Enter formal heading of the proposed law">
+            </div>
+            <div class="form-group">
+                <label class="field-label" for="law-content">Complete Provisions, Clauses &amp; Enforcement Text *</label>
+                <textarea id="law-content" class="form-textarea" rows="6" placeholder="Write complete clauses, conditions, schedules and enforcement protocol..."></textarea>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" onclick="submitDraftToGeneralAssembly()">
+                <span class="material-symbols-outlined">send</span> Submit Draft to General Assembly Floor (Start 3-Min Reading)
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 3: CUSTOM H:M:S STUDY TIMER -->
+<div class="overlay-screen" id="timer-modal-overlay">
+    <div class="overlay-dialog overlay-sm">
+        <div class="overlay-header">
+            <div>
+                <h2>Study &amp; Deep-Work Timer</h2>
+                <p>Custom Hours, Minutes &amp; Seconds Countdown</p>
+            </div>
+            <button type="button" class="close-btn" onclick="closeOverlay('timer-modal-overlay')" aria-label="Close">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="overlay-content" style="text-align:center;">
+            <div class="timer-display-card">
+                <span class="mono-pill">LIVE COUNTDOWN</span>
+                <div id="custom-timer-big-display" class="timer-digits">00:25:00</div>
+                <div id="custom-timer-label-display" class="timer-goal-label">Ready for Deep-Work Session</div>
+
+                <div class="timer-inputs-grid">
+                    <div>
+                        <label class="field-label" for="timer-input-hr">Hours</label>
+                        <input type="number" id="timer-input-hr" class="form-input text-center" min="0" max="24" value="0">
+                    </div>
+                    <div>
+                        <label class="field-label" for="timer-input-min">Minutes</label>
+                        <input type="number" id="timer-input-min" class="form-input text-center" min="0" max="59" value="25">
+                    </div>
+                    <div>
+                        <label class="field-label" for="timer-input-sec">Seconds</label>
+                        <input type="number" id="timer-input-sec" class="form-input text-center" min="0" max="59" value="0">
+                    </div>
+                </div>
+
+                <input type="text" id="timer-task-name" class="form-input text-center" style="margin-bottom:14px;" placeholder="Session Goal (e.g., Mathematics PYQs / P2I Revision)">
+
+                <div class="timer-btn-row">
+                    <button type="button" class="btn btn-emerald" onclick="setAndStartCustomTimer()">
+                        <span class="material-symbols-outlined">play_arrow</span> Start
+                    </button>
+                    <button type="button" class="btn btn-gold" onclick="pauseResumeCustomTimer()">
+                        <span class="material-symbols-outlined">pause</span> Pause / Resume
+                    </button>
+                    <button type="button" class="btn btn-danger-outline" onclick="resetCustomTimer()">
+                        <span class="material-symbols-outlined">restart_alt</span> Reset
+                    </button>
+                </div>
+
+                <div class="timer-presets-row">
+                    <button type="button" class="chip-btn" onclick="applyTimerPreset(0, 25, 0)">25m Pomodoro</button>
+                    <button type="button" class="chip-btn" onclick="applyTimerPreset(0, 50, 0)">50m Deep Work</button>
+                    <button type="button" class="chip-btn" onclick="applyTimerPreset(1, 30, 0)">1h 30m Mock</button>
+                    <button type="button" class="chip-btn" onclick="applyTimerPreset(2, 0, 0)">2h Exam</button>
+                    <button type="button" class="chip-btn" onclick="applyTimerPreset(3, 0, 0)">3h Marathon</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 4: MULTI-EXAM TARGET & GOAL MANAGER -->
+<div class="overlay-screen" id="exam-modal-overlay">
+    <div class="overlay-dialog overlay-md">
+        <div class="overlay-header">
+            <div>
+                <h2>Target Examinations &amp; Goal Countdowns</h2>
+                <p>Track D-Day Countdowns on the Home Dashboard</p>
+            </div>
+            <button type="button" class="close-btn" onclick="closeOverlay('exam-modal-overlay')" aria-label="Close">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="overlay-content">
+            <div class="surface-card" style="margin-bottom:16px;">
+                <h3 style="font-size:14px; margin-bottom:10px;">+ Add New Target Examination</h3>
+                <div class="exam-form-grid">
+                    <div>
+                        <label class="field-label" for="exam-title-input">Exam / Goal Title *</label>
+                        <input type="text" id="exam-title-input" class="form-input" placeholder="e.g., UPSC Prelims / BPSC / Semester">
+                    </div>
+                    <div>
+                        <label class="field-label" for="exam-date-input">Target Date *</label>
+                        <input type="date" id="exam-date-input" class="form-input">
+                    </div>
+                    <div>
+                        <label class="field-label" for="exam-note-input">Target Score / Note</label>
+                        <input type="text" id="exam-note-input" class="form-input" placeholder="e.g., Target 115+ Marks">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="addExamTarget()">
+                    <span class="material-symbols-outlined">flag</span> Save Exam Target
+                </button>
+            </div>
+            <h3 class="section-heading" style="margin-bottom:8px;">Active Exam Targets</h3>
+            <div id="exam-modal-list-container"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 5: EXERCISE TELEMETRY & ANALYTICS -->
+<div class="overlay-screen" id="exercise-stats-overlay">
+    <div class="overlay-dialog overlay-xl">
+        <div class="overlay-header">
+            <div>
+                <h2>Exercise Analytics, Trend Curves &amp; Telemetry Matrix</h2>
+                <p>Running Caps (3K/4K/5K+), Split Times, Activity Share Pie &amp; Silver Stars</p>
+            </div>
+            <div class="overlay-header-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="triggerHDPrint()">
+                    <span class="material-symbols-outlined">picture_as_pdf</span> Print PDF
+                </button>
+                <button type="button" class="close-btn" onclick="closeOverlay('exercise-stats-overlay')" aria-label="Close">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="overlay-content" id="exercise-stats-container"></div>
+    </div>
+</div>
+
+<!-- MODAL 6: SCREEN TIME & PENALTY ANALYTICS -->
+<div class="overlay-screen" id="screentime-stats-overlay">
+    <div class="overlay-dialog overlay-xl">
+        <div class="overlay-header">
+            <div>
+                <h2>Mobile Penalty Engine, Device Share &amp; Trend Analytics</h2>
+                <p>Mobile Deductions (0% to -80%), Tablet &amp; Earbuds Telemetry</p>
+            </div>
+            <div class="overlay-header-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="triggerHDPrint()">
+                    <span class="material-symbols-outlined">picture_as_pdf</span> Print PDF
+                </button>
+                <button type="button" class="close-btn" onclick="closeOverlay('screentime-stats-overlay')" aria-label="Close">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="overlay-content" id="screentime-stats-container"></div>
+    </div>
+</div>
+
+<!-- MODAL 7: CONSTITUTIONAL A4 BILL LIFECYCLE DOSSIER -->
+<div class="overlay-screen" id="bill-dossier-overlay">
+    <div class="overlay-dialog overlay-xl">
+        <div class="overlay-header">
+            <div>
+                <h2 id="dossier-modal-title">Official Constitutional Bill Lifecycle Dossier</h2>
+                <p>Complete A4 Record from General Assembly Introduction to Enactment</p>
+            </div>
+            <div class="overlay-header-actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                    <span class="material-symbols-outlined">picture_as_pdf</span> Print HD A4 PDF
+                </button>
+                <button type="button" class="close-btn" onclick="closeOverlay('bill-dossier-overlay')" aria-label="Close">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="overlay-content" id="bill-dossier-container"></div>
+    </div>
+</div>

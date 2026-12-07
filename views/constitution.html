@@ -1,0 +1,64 @@
+<!-- SUPREME CONSTITUTION CHANCERY VIEW (views/constitution.html) -->
+<section class="view-section constitution-view">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
+            <span class="material-symbols-outlined">arrow_back</span> Home
+        </button>
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-gold btn-sm" onclick="openNewDraftModal()">
+                <span class="material-symbols-outlined">post_add</span> Introduce Bill in GA (250)
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                <span class="material-symbols-outlined">picture_as_pdf</span> Print Constitution PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- INSTITUTION SWITCHER RIBBON -->
+    <div id="const-office-switcher-mount" class="no-print"></div>
+
+    <!-- DISTINCT CHANCERY MASTHEAD -->
+    <div class="chancery-masthead">
+        <div class="chancery-brand">
+            <img src="assets/emblem-crest.png" alt="Official Emblem" class="chancery-emblem">
+            <div>
+                <span class="mono-pill pill-gold">SUPREME CONSTITUTIONAL CHANCERY</span>
+                <h1 class="editorial-title">The Sovereign Universal Constitution</h1>
+                <p class="muted-sub">Codified Articles, Sub-Clauses, Sovereign Mandates, Schedules &amp; Amendments</p>
+            </div>
+        </div>
+        <div class="chancery-counters">
+            <div class="chancery-stat">
+                <span>ENACTED ARTICLES</span>
+                <strong id="const-total-laws-count">1</strong>
+            </div>
+            <div class="chancery-stat clickable" onclick="switchSovereignOffice('History')">
+                <span>BILL ARCHIVE</span>
+                <strong id="const-total-bills-count">0</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- PENDING TRANSFERS / ENFORCEMENT BANNER -->
+    <div id="const-transferring-mount"></div>
+
+    <!-- DISTINCT 2-COLUMN BOOK & DIRECTORY INTERFACE -->
+    <div class="chancery-two-col">
+        <aside class="chancery-sidebar no-print">
+            <div class="surface-card sidebar-card">
+                <label class="field-label" for="const-search-input">Search Constitutional Text</label>
+                <input type="text" id="const-search-input" class="form-input" placeholder="Search Article, code or clause...">
+
+                <div class="sidebar-divider"></div>
+                <div class="field-label">Filter by Section Category</div>
+                <div class="category-vertical-list" id="const-category-list"></div>
+
+                <div class="sidebar-divider"></div>
+                <div class="field-label">Table of Enacted Articles</div>
+                <div class="toc-article-list" id="const-toc-list"></div>
+            </div>
+        </aside>
+
+        <div class="chancery-reader-pane" id="const-articles-mount"></div>
+    </div>
+</section>

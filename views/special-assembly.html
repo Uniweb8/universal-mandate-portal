@@ -1,0 +1,37 @@
+<!-- SPECIAL ASSEMBLY (90-MEMBER UPPER HOUSE / SENATE) VIEW (views/special-assembly.html) -->
+<section class="view-section sa-senate-view">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
+            <span class="material-symbols-outlined">arrow_back</span> Home
+        </button>
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchSovereignOffice('GA')">
+                <span class="material-symbols-outlined">swap_horiz</span> Go to General Assembly (250)
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleOfficeLogDrawer()">
+                <span class="material-symbols-outlined">history</span> Senate Journal (<span id="sa-log-count">0</span>)
+            </button>
+        </div>
+    </div>
+
+    <div id="sa-office-switcher-mount" class="no-print"></div>
+
+    <!-- DISTINCT UPPER-HOUSE SENATE COUNCIL HEADER -->
+    <div class="sa-senate-banner">
+        <div class="sa-banner-main">
+            <span class="chamber-tag tag-crimson-solid">UPPER HOUSE SENATE • CONSTITUTIONAL REVISION COUNCIL</span>
+            <h1 class="editorial-title">Special Assembly Chamber (90 Senators)</h1>
+            <p class="muted-sub">Receives Bills Passed by General Assembly • 10 Anti-Misuse Scrutiny Questions • Thresholds: 40 General | 60 Special | 78 Exceptional</p>
+        </div>
+        <div class="sa-council-seal">
+            <div class="senate-ring">
+                <strong id="sa-senate-count-num">90</strong>
+                <span>SENATORS</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="sa-history-drawer-mount"></div>
+    <div id="sa-bill-tabs-mount"></div>
+    <div id="sa-senate-workspace-mount"></div>
+</section>

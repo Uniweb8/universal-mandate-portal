@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Mandate Portal — Sovereign Mandate OS</title>
+    <link rel="icon" type="image/png" href="assets/emblem-crest.png">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Typography: Cinzel, Playfair Display, Plus Jakarta Sans, JetBrains Mono & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+
+    <!-- Firebase Realtime Database SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <!-- Modular Light-Theme CSS Architecture -->
+    <link rel="stylesheet" href="css/01-variables.css">
+    <link rel="stylesheet" href="css/02-layout-responsive.css">
+    <link rel="stylesheet" href="css/03-header-nav.css">
+    <link rel="stylesheet" href="css/04-home.css">
+    <link rel="stylesheet" href="css/05-daily-report.css">
+    <link rel="stylesheet" href="css/06-analytics-monthly.css">
+    <link rel="stylesheet" href="css/07-constitution-pillars.css">
+    <link rel="stylesheet" href="css/08-tools-modals.css">
+    <link rel="stylesheet" href="css/09-print-a4.css">
+</head>
+<body>
+    <div id="app-shell">
+        <!-- TOP HEADER -->
+        <header class="site-header">
+            <div class="header-inner">
+                <div class="header-brand" onclick="renderTab('home')" title="Return to Home Dashboard">
+                    <img src="assets/emblem-crest.png" alt="Official Emblem" class="header-emblem">
+                    <div class="brand-text-col">
+                        <div class="brand-title">UNIVERSAL MANDATE</div>
+                        <div class="brand-sub-row">
+                            <span class="brand-subtitle">Sovereign Mandate OS</span>
+                            <span class="cloud-sync-pill" id="cloud-status-pill">
+                                <span class="cloud-dot" id="cloud-status-dot"></span>
+                                <span id="cloud-status-text">LIVE SYNC</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CENTER LIVE DATE, CLOCK & TODAY ACTIVITY -->
+                <div class="header-center-clock">
+                    <div class="live-date-text" id="top-date-display">--</div>
+                    <div class="live-time-box" id="top-time-display">--:--:--</div>
+                    <button type="button" class="today-activity-pill" onclick="openTodayDailyReport()" title="Open Today's Daily Report">
+                        <span class="material-symbols-outlined">bolt</span>
+                        <span>TODAY: <strong id="center-header-today-pct">0%</strong></span>
+                    </button>
+                </div>
+
+                <!-- RIGHT CORNER ACTIONS: TIMER, TODAY % & PDF -->
+                <div class="header-actions">
+                    <button type="button" class="hdr-btn" onclick="openTimerModal()" title="Study & Focus Timer">
+                        <span class="material-symbols-outlined" style="color:var(--gold);">timer</span>
+                        <span id="header-timer-mini">Timer</span>
+                    </button>
+                    <button type="button" class="hdr-btn hdr-btn-pdf" onclick="triggerHDPrint()" title="Print / Save HD A4 PDF">
+                        <span class="material-symbols-outlined">picture_as_pdf</span>
+                        <span>PDF</span>
+                    </button>
+                    <button type="button" class="hdr-btn hdr-btn-primary" onclick="openTodayDailyReport()" title="Today's Mandate Score">
+                        <span class="material-symbols-outlined">task_alt</span>
+                        <span id="header-today-pct">0%</span>
+                    </button>
+                </div>
+            </div>
+            <div class="header-accent-line"></div>
+        </header>
+
+        <!-- PRIMARY NAVIGATION BAR (Adapts cleanly to Desktop, Tablet & Mobile) -->
+        <nav class="primary-nav" aria-label="Main Navigation">
+            <div class="primary-nav-inner">
+                <button type="button" class="nav-item active" data-tab="home" onclick="renderTab('home')">
+                    <span class="material-symbols-outlined">home</span>
+                    <span>Home</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="daily" onclick="openTodayDailyReport()">
+                    <span class="material-symbols-outlined">fact_check</span>
+                    <span>Daily Report</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="weekly" onclick="renderTab('weekly')">
+                    <span class="material-symbols-outlined">bar_chart</span>
+                    <span>Weekly</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="monthly" onclick="renderTab('monthly')">
+                    <span class="material-symbols-outlined">calendar_month</span>
+                    <span>Monthly Grid</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="constitution" onclick="renderTab('constitution')">
+                    <span class="material-symbols-outlined">menu_book</span>
+                    <span>Constitution</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="governance" onclick="renderTab('governance')">
+                    <span class="material-symbols-outlined">account_balance</span>
+                    <span>3 Pillars</span>
+                </button>
+                <button type="button" class="nav-item" data-tab="features" onclick="renderTab('features')">
+                    <span class="material-symbols-outlined">widgets</span>
+                    <span>Command Hub</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- DYNAMIC VIEW MOUNT -->
+        <main id="main-content" class="main-container"></main>
+
+        <!-- MODALS MOUNT (Loaded from views/modals.html) -->
+        <div id="modals-root"></div>
+
+        <!-- TOAST NOTIFICATION -->
+        <div id="toast-box" role="status" aria-live="polite">
+            <span class="material-symbols-outlined toast-icon">check_circle</span>
+            <span id="toast-msg">Saved</span>
+        </div>
+    </div>
+
+    <!-- Modular JavaScript Architecture (Ordered by Dependency Layer) -->
+    <script src="js/config/schema.js"></script>
+    <script src="js/config/question-banks.js"></script>
+    <script src="js/core/utils.js"></script>
+    <script src="js/core/scoring.js"></script>
+    <script src="js/core/storage-firebase.js"></script>
+    <script src="js/core/audio-tts.js"></script>
+    <script src="js/core/templates-fallback.js"></script>
+    <script src="js/core/template-loader.js"></script>
+    <script src="js/views/analytics-modals.js"></script>
+    <script src="js/views/home.js"></script>
+    <script src="js/views/daily-report.js"></script>
+    <script src="js/views/weekly-report.js"></script>
+    <script src="js/views/monthly-grid.js"></script>
+    <script src="js/governance/engine.js"></script>
+    <script src="js/governance/constitution-view.js"></script>
+    <script src="js/governance/pillars-views.js"></script>
+    <script src="js/views/tools-hub.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

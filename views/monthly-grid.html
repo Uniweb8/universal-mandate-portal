@@ -1,0 +1,31 @@
+<!-- MONTHLY MATRIX GRID VIEW (views/monthly-grid.html) -->
+<section class="view-section monthly-grid-view">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
+            <span class="material-symbols-outlined">arrow_back</span> Home
+        </button>
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-soft-emerald btn-sm" onclick="openExerciseStatsModal('monthly')">
+                <span class="material-symbols-outlined">monitoring</span> Exercise Analytics
+            </button>
+            <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openScreenTimeStatsModal('monthly')">
+                <span class="material-symbols-outlined">devices</span> Screen &amp; Penalty Stats
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                <span class="material-symbols-outlined">picture_as_pdf</span> Save Grid PDF
+            </button>
+        </div>
+    </div>
+
+    <div class="surface-card month-header-bar">
+        <div>
+            <span class="mono-pill">MONTHLY PERFORMANCE MATRIX</span>
+            <h2 class="editorial-title" id="monthly-title-heading">Month Year</h2>
+        </div>
+        <div class="month-controls-row" id="monthly-selectors-mount"></div>
+    </div>
+
+    <div class="surface-card month-legend-strip" id="monthly-legend-mount"></div>
+
+    <div class="monthly-calendar-grid" id="monthly-cells-mount"></div>
+</section>

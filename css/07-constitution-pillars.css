@@ -1,0 +1,527 @@
+/* ==========================================================================
+   07-constitution-pillars.css — 5 Distinct Redesigned Light-Theme Interfaces
+   (1. Chancery Book | 2. GA Hemicycle | 3. SA Senate | 4. Executive | 5. Court)
+   ========================================================================== */
+
+/* Shared Switcher Ribbon */
+.office-switcher-ribbon {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 4px 0 10px 0;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+}
+.office-switcher-ribbon::-webkit-scrollbar { display: none; }
+
+.office-tab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    background: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.77rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+}
+.office-tab-pill:hover { background: var(--bg-hover); color: var(--navy); }
+.office-tab-pill.active-const { background: var(--gold-soft); color: #8A6200; border-color: var(--gold); }
+.office-tab-pill.active-ga    { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald); }
+.office-tab-pill.active-sa    { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson); }
+.office-tab-pill.active-exec  { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo); }
+.office-tab-pill.active-jud   { background: var(--violet-soft); color: var(--violet); border-color: var(--violet); }
+.office-tab-pill.active-hist  { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+
+.chamber-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+.tag-emerald-solid { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.tag-crimson-solid { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+.tag-indigo-solid  { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); }
+.tag-violet-solid  { background: var(--violet-soft); color: var(--violet); border: 1px solid var(--violet-border); }
+
+/* ==========================================================================
+   INTERFACE 1: SUPREME CONSTITUTION CHANCERY (Ivory & Gold 2-Column Book)
+   ========================================================================== */
+.chancery-masthead {
+    background: linear-gradient(135deg, #FFFDF7 0%, #FDF8EB 100%);
+    border: 1.5px solid var(--gold-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.chancery-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.chancery-emblem {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    border: 1px solid var(--gold-border);
+    background: #FFFFFF;
+    padding: 3px;
+    object-fit: contain;
+}
+
+.chancery-counters {
+    display: flex;
+    gap: 10px;
+}
+
+.chancery-stat {
+    background: #FFFFFF;
+    border: 1px solid var(--gold-border);
+    border-radius: 12px;
+    padding: 9px 15px;
+    text-align: center;
+}
+.chancery-stat.clickable { cursor: pointer; }
+.chancery-stat span { display: block; font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; color: var(--text-secondary); }
+.chancery-stat strong { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 800; color: var(--gold); }
+
+.chancery-two-col {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.sidebar-card { position: sticky; top: 76px; }
+.sidebar-divider { height: 1px; background: var(--border-light); margin: 12px 0; }
+
+.category-vertical-list, .toc-article-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.cat-nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-align: left;
+}
+.cat-nav-row:hover { background: var(--bg-subtle); color: var(--navy); }
+.cat-nav-row.active { background: var(--gold-soft); color: #8A6200; border-color: var(--gold-border); }
+
+.toc-link-item {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--navy);
+    padding: 6px 8px;
+    border-radius: 7px;
+    border-left: 2px solid var(--gold-border);
+    background: var(--bg-subtle);
+    cursor: pointer;
+}
+.toc-link-item:hover { border-left-color: var(--gold); background: var(--gold-soft); }
+
+/* Parchment Charter Article Card */
+.charter-parchment-card {
+    background: #FFFEFA;
+    border: 1.5px solid #E6D8B5;
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 18px rgba(184, 134, 11, 0.06);
+}
+
+.charter-top-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 2px double #E6D8B5;
+}
+
+.charter-heading {
+    font-family: var(--font-editorial);
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+}
+
+.charter-body-text {
+    font-size: 0.9rem;
+    line-height: 1.72;
+    color: #1F2937;
+    white-space: pre-wrap;
+    padding: 12px 14px;
+    background: #FFFFFF;
+    border: 1px solid #EFE6CE;
+    border-radius: 10px;
+}
+
+.charter-footer-seal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #EFE6CE;
+}
+
+/* ==========================================================================
+   INTERFACE 2: GENERAL ASSEMBLY (250-SEAT LOWER-HOUSE HEMICYCLE)
+   ========================================================================== */
+.ga-hemicycle-banner {
+    background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%);
+    border: 1.5px solid var(--emerald-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    align-items: center;
+}
+
+.ga-seat-meter-box {
+    background: #FFFFFF;
+    border: 1px solid var(--emerald-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.seat-meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--emerald);
+    margin-bottom: 7px;
+}
+
+.hemicycle-bar {
+    position: relative;
+    height: 12px;
+    background: var(--bg-subtle);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    overflow: hidden;
+}
+
+.hemicycle-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #34D399, #0F7B55);
+    transition: width 0.25s ease;
+}
+
+.thresh-tick {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: var(--navy);
+}
+
+.seat-meter-legend {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    margin-top: 5px;
+}
+
+/* GA 5-Step Pipeline Stepper */
+.stage-pipeline-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.pipeline-step {
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    padding: 7px 10px;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.pipeline-step.active {
+    background: var(--emerald-soft);
+    border-color: var(--emerald);
+    color: var(--emerald);
+}
+.pipeline-step.done {
+    background: var(--bg-subtle);
+    color: var(--navy);
+    border-color: var(--border-strong);
+}
+
+.ga-split-floor {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    align-items: start;
+}
+
+/* ==========================================================================
+   INTERFACE 3: SPECIAL ASSEMBLY (90-SENATOR UPPER-HOUSE REVISION COUNCIL)
+   ========================================================================== */
+.sa-senate-banner {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FFF1F3 100%);
+    border: 1.5px solid var(--crimson-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.senate-ring {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 3px solid var(--crimson);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.senate-ring strong { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 800; color: var(--crimson); line-height: 1; }
+.senate-ring span   { font-family: var(--font-mono); font-size: 0.56rem; font-weight: 800; color: var(--text-secondary); margin-top: 2px; }
+
+/* Distinct Senate Dossier + Scrutiny Audit Matrix */
+.senate-scrutiny-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.senate-checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.senate-q-pill {
+    padding: 6px;
+    border-radius: 8px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    border: 1px solid var(--border-light);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+}
+.senate-q-pill.answered {
+    background: var(--crimson-soft);
+    border-color: var(--crimson-border);
+    color: var(--crimson);
+}
+
+/* ==========================================================================
+   INTERFACE 4: EXECUTIVE SECRETARIAT (CABINET DISPATCH FOLDER)
+   ========================================================================== */
+.exec-cabinet-banner {
+    background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
+    border: 1.5px solid var(--indigo-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.exec-crest {
+    width: 58px;
+    height: 58px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--indigo-border);
+    padding: 4px;
+    object-fit: contain;
+}
+
+.exec-protocol-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.75rem;
+}
+.exec-protocol-pills span {
+    background: #FFFFFF;
+    border: 1px solid var(--indigo-border);
+    padding: 4px 10px;
+    border-radius: 8px;
+    color: var(--navy);
+}
+
+.executive-dispatch-folder {
+    background: #FFFFFF;
+    border: 1.5px solid var(--indigo-border);
+    border-top: 4px solid var(--indigo);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   INTERFACE 5: SUPREME COURT (17-JUDGE CONSTITUTIONAL COURTROOM)
+   ========================================================================== */
+.jud-court-banner {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F5F3FF 100%);
+    border: 1.5px solid var(--violet-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.jud-scales-badge {
+    background: #FFFFFF;
+    border: 1.5px solid var(--violet-border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    text-align: center;
+    color: var(--violet);
+    flex-shrink: 0;
+}
+.jud-scales-badge .material-symbols-outlined { font-size: 26px; display: block; }
+.jud-scales-badge span:last-child { font-family: var(--font-mono); font-size: 0.64rem; font-weight: 800; }
+
+.courtroom-docket-card {
+    background: #FFFFFF;
+    border: 1.5px solid var(--violet-border);
+    border-top: 4px solid var(--violet);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* 17-Judge Bench Arc Grid (Chief Justice Center Highlight + 16 Associate Justices) */
+.judge-seats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.judge-seat {
+    padding: 7px 5px;
+    border-radius: 9px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    border: 1px solid var(--border-light);
+    background: var(--bg-subtle);
+}
+.judge-seat.chief-seat {
+    border-width: 2px;
+}
+.judge-seat.aye {
+    background: var(--emerald-soft);
+    border-color: var(--emerald-border);
+    color: var(--emerald);
+}
+.judge-seat.nay {
+    background: var(--crimson-soft);
+    border-color: var(--crimson-border);
+    color: var(--crimson);
+}
+
+/* Shared Floor Feed & Control Boxes (Light Theme) */
+.chamber-feed-card, .chamber-podium-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow-xs);
+}
+
+.hansard-stream {
+    max-height: 410px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding-right: 4px;
+    margin-top: 10px;
+}
+
+.hansard-entry {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-left: 3px solid var(--navy);
+    border-radius: 0 9px 9px 0;
+    padding: 9px 12px;
+}
+
+.countdown-readout {
+    font-family: var(--font-mono);
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--navy);
+    text-align: center;
+    padding: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    margin: 8px 0;
+}
+
+@media (max-width: 960px) {
+    .chancery-two-col,
+    .ga-hemicycle-banner,
+    .ga-split-floor,
+    .senate-scrutiny-layout {
+        grid-template-columns: 1fr;
+    }
+    .sidebar-card { position: static; }
+    .stage-pipeline-bar { grid-template-columns: repeat(2, 1fr); }
+}
