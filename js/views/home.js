@@ -36,12 +36,6 @@ async function renderHome(container) {
     setTxt('banner-today-pct-val', `${todayPct}%`);
 
     setTxt('home-daily-bar-pct', `${todayPct}%`);
-    setTxt(
-        'home-daily-subtext',
-        comp.isDayPassed
-            ? `Passed Today (${todayPct}% • Mandatory Completed ✓)`
-            : `Mandatory: Science (8–9 AM), Parcham (6–9 PM) & Min 33%`
-    );
     setTxt('home-weekly-avg-badge', `${weekAvg}%`);
     setTxt('home-month-name-badge', currentMonthShort);
 
@@ -51,9 +45,7 @@ async function renderHome(container) {
         if (!portalDB.exams || portalDB.exams.length === 0) {
             examsBox.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span style="font-size:0.82rem; color:var(--text-secondary); font-weight:600;">
-                        Target Examination Countdowns — Set upcoming exam dates to track D-Day countdowns.
-                    </span>
+                    <span class="section-heading" style="font-size:0.86rem;">Target Examinations</span>
                     <button type="button" class="btn btn-outline btn-sm" onclick="openOverlay('exam-modal-overlay')">
                         <span class="material-symbols-outlined">flag</span> + Add Exam Goal
                     </button>

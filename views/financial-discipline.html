@@ -1,0 +1,28 @@
+<!-- FINANCIAL DISCIPLINE OS VIEW (views/financial-discipline.html) -->
+<section class="view-section financial-view">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
+            <span class="material-symbols-outlined">arrow_back</span> Home
+        </button>
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchFinancialSection('rules')">
+                <span class="material-symbols-outlined">policy</span> Rule Book
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchFinancialSection('banks')">
+                <span class="material-symbols-outlined">account_balance</span> Banking System
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchFinancialSection('statement')">
+                <span class="material-symbols-outlined">receipt_long</span> Bank Statement
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                <span class="material-symbols-outlined">picture_as_pdf</span> Print A4 PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- QUICK LAYER SWITCHER RIBBON (1-Click Jump to Any Bank, Fund, Rule Book or Statement) -->
+    <div id="fin-quick-ribbon-mount" class="no-print"></div>
+
+    <!-- DYNAMIC FINANCIAL WORKSPACE -->
+    <div id="fin-workspace-mount"></div>
+</section>

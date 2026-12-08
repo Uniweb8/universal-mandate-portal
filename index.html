@@ -17,16 +17,17 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
-    <!-- Modular Light-Theme CSS Architecture (Cache-Busted v3.0) -->
-    <link rel="stylesheet" href="css/01-variables.css?v=3.0">
-    <link rel="stylesheet" href="css/02-layout-responsive.css?v=3.0">
-    <link rel="stylesheet" href="css/03-header-nav.css?v=3.0">
-    <link rel="stylesheet" href="css/04-home.css?v=3.0">
-    <link rel="stylesheet" href="css/05-daily-report.css?v=3.0">
-    <link rel="stylesheet" href="css/06-analytics-monthly.css?v=3.0">
-    <link rel="stylesheet" href="css/07-constitution-pillars.css?v=3.0">
-    <link rel="stylesheet" href="css/08-tools-modals.css?v=3.0">
-    <link rel="stylesheet" href="css/09-print-a4.css?v=3.0">
+    <!-- Modular Light-Theme CSS Architecture (Cache-Busted v4.0) -->
+    <link rel="stylesheet" href="css/01-variables.css?v=4.0">
+    <link rel="stylesheet" href="css/02-layout-responsive.css?v=4.0">
+    <link rel="stylesheet" href="css/03-header-nav.css?v=4.0">
+    <link rel="stylesheet" href="css/04-home.css?v=4.0">
+    <link rel="stylesheet" href="css/05-daily-report.css?v=4.0">
+    <link rel="stylesheet" href="css/06-analytics-monthly.css?v=4.0">
+    <link rel="stylesheet" href="css/07-constitution-pillars.css?v=4.0">
+    <link rel="stylesheet" href="css/08-tools-modals.css?v=4.0">
+    <link rel="stylesheet" href="css/09-print-a4.css?v=4.0">
+    <link rel="stylesheet" href="css/10-financial-discipline.css?v=4.0">
 </head>
 <body>
     <div id="app-shell">
@@ -93,6 +94,14 @@
                         <span class="material-symbols-outlined">account_balance</span>
                         <span>3 Pillars</span>
                     </button>
+                    <button type="button" class="nav-item" data-tab="financial" onclick="renderTab('financial')">
+                        <span class="material-symbols-outlined">account_balance_wallet</span>
+                        <span>Financial Discipline</span>
+                    </button>
+                    <button type="button" class="nav-item" data-tab="iirs" onclick="renderTab('iirs')">
+                        <span class="material-symbols-outlined">satellite_alt</span>
+                        <span>IIRS Portal</span>
+                    </button>
 
                     <div class="nav-group-label">Utilities</div>
                     <button type="button" class="nav-item" data-tab="features" onclick="renderTab('features')">
@@ -120,28 +129,29 @@
         </div>
     </div>
 
-    <!-- Modular JavaScript Architecture (Ordered by Dependency Layer, Cache-Busted v3.0) -->
-    <script src="js/config/schema.js?v=3.0"></script>
-    <script src="js/config/question-banks.js?v=3.0"></script>
-    <script src="js/core/utils.js?v=3.0"></script>
-    <script src="js/core/scoring.js?v=3.0"></script>
-    <script src="js/core/storage-firebase.js?v=3.0"></script>
-    <script src="js/core/insights-engine.js?v=3.0"></script>
-    <script src="js/core/audio-tts.js?v=3.0"></script>
-    <script src="js/core/apk-tech.js?v=3.0"></script>
-    <script src="js/core/templates-fallback.js?v=3.0"></script>
-    <script src="js/core/template-loader.js?v=3.0"></script>
-    <script src="js/views/analytics-modals.js?v=3.0"></script>
-    <script src="js/views/answer-writing-board.js?v=3.0"></script>
-    <script src="js/views/customizer-reportcard.js?v=3.0"></script>
-    <script src="js/views/home.js?v=3.0"></script>
-    <script src="js/views/daily-report.js?v=3.0"></script>
-    <script src="js/views/weekly-report.js?v=3.0"></script>
-    <script src="js/views/monthly-grid.js?v=3.0"></script>
-    <script src="js/governance/engine.js?v=3.0"></script>
-    <script src="js/governance/constitution-view.js?v=3.0"></script>
-    <script src="js/governance/pillars-views.js?v=3.0"></script>
-    <script src="js/views/tools-hub.js?v=3.0"></script>
-    <script src="js/app.js?v=3.0"></script>
+    <!-- Modular JavaScript Architecture (Ordered by Dependency Layer, Cache-Busted v4.0) -->
+    <script src="js/config/schema.js?v=4.0"></script>
+    <script src="js/config/question-banks.js?v=4.0"></script>
+    <script src="js/core/utils.js?v=4.0"></script>
+    <script src="js/core/scoring.js?v=4.0"></script>
+    <script src="js/core/storage-firebase.js?v=4.0"></script>
+    <script src="js/core/insights-engine.js?v=4.0"></script>
+    <script src="js/core/audio-tts.js?v=4.0"></script>
+    <script src="js/core/apk-tech.js?v=4.0"></script>
+    <script src="js/core/templates-fallback.js?v=4.0"></script>
+    <script src="js/core/template-loader.js?v=4.0"></script>
+    <script src="js/views/analytics-modals.js?v=4.0"></script>
+    <script src="js/views/answer-writing-board.js?v=4.0"></script>
+    <script src="js/views/customizer-reportcard.js?v=4.0"></script>
+    <script src="js/views/financial-discipline.js?v=4.0"></script>
+    <script src="js/views/home.js?v=4.0"></script>
+    <script src="js/views/daily-report.js?v=4.0"></script>
+    <script src="js/views/weekly-report.js?v=4.0"></script>
+    <script src="js/views/monthly-grid.js?v=4.0"></script>
+    <script src="js/governance/engine.js?v=4.0"></script>
+    <script src="js/governance/constitution-view.js?v=4.0"></script>
+    <script src="js/governance/pillars-views.js?v=4.0"></script>
+    <script src="js/views/tools-hub.js?v=4.0"></script>
+    <script src="js/app.js?v=4.0"></script>
 </body>
 </html>

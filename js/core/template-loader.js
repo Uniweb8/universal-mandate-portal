@@ -2,7 +2,7 @@
    js/core/template-loader.js — Cache-Busted HTML View Loader & HD Print
    ========================================================================== */
 
-const APP_ASSET_VERSION = '3.0';
+const APP_ASSET_VERSION = '4.0';
 const viewTemplateCache = {};
 
 async function loadViewTemplate(viewFileName) {

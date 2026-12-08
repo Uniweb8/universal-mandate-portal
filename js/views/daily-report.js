@@ -273,7 +273,6 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <div class="unit-num">${escHtml(unit.codeLabel)}</div>
                         <div class="unit-title-group">
                             <h4>${escHtml(unit.title)}</h4>
-                            <p>${escHtml(unit.subtitle)}</p>
                         </div>
                     </div>
                     <div class="unit-right">
@@ -464,7 +463,6 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                 <h4>${escHtml(unit.title)}</h4>
                                 ${unit.mandatory ? `<span class="mono-pill ${isFull ? 'pill-emerald' : 'pill-crimson'}">MANDATORY • ${escHtml(unit.mandatorySlot || 'DAILY')}</span>` : ''}
                             </div>
-                            <p>${escHtml(unit.subtitle)}</p>
                         </div>
                     </div>
                     <div class="unit-right">
@@ -492,7 +490,6 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <div class="unit-num">${escHtml(unit.codeLabel)}</div>
                         <div class="unit-title-group">
                             <h4>${escHtml(unit.title)}</h4>
-                            <p>${escHtml(unit.subtitle)}</p>
                         </div>
                     </div>
                     <div class="unit-right">
@@ -563,7 +560,6 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <div class="unit-num">${escHtml(unit.codeLabel)}</div>
                         <div class="unit-title-group">
                             <h4>${escHtml(unit.title)}</h4>
-                            <p>${escHtml(unit.subtitle)}</p>
                         </div>
                     </div>
                     <div class="unit-right">
@@ -654,7 +650,6 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <div class="unit-num">${escHtml(unit.codeLabel)}</div>
                         <div class="unit-title-group">
                             <h4>${escHtml(unit.title)}</h4>
-                            <p>${escHtml(unit.subtitle || '')}</p>
                         </div>
                     </div>
                     <div class="unit-right">
@@ -682,8 +677,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
         <div class="bio-audit-card">
             <div class="bio-audit-header">
                 <div>
-                    <span class="mono-pill">BIO-RHYTHM &amp; MULTI-DEVICE SCREEN LOG</span>
-                    <h3 class="editorial-title" style="margin-top:3px;">Sleep, Discipline, Reflection &amp; Screen Time (0% Penalty)</h3>
+                    <h3 class="editorial-title">Health and Focus Discipline</h3>
                 </div>
                 <button type="button" class="btn btn-outline btn-sm" onclick="openScreenTimeStatsModal()">
                     <span class="material-symbols-outlined">devices</span> Screen Analytics

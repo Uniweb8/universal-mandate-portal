@@ -29,13 +29,12 @@
     <!-- EXAM TARGET COUNTDOWNS -->
     <div class="surface-card exam-strip-card" id="home-exams-container"></div>
 
-    <!-- PRIMARY 3 REPORT MODULES -->
+    <!-- PRIMARY 3 REPORT MODULES (CLEAN: NO EXTRA SUBTITLE LINES) -->
     <div class="home-reports-grid">
         <div class="report-nav-card" onclick="openTodayDailyReport()">
             <div class="rnc-badge rnc-emerald" id="home-daily-bar-pct">0%</div>
             <div class="rnc-body">
                 <h3>Daily Activity Report</h3>
-                <p id="home-daily-subtext">Exercise &amp; Health (18.5%) + 10 Study Modules (81.5%)</p>
             </div>
             <span class="material-symbols-outlined rnc-arrow">chevron_right</span>
         </div>
@@ -44,7 +43,6 @@
             <div class="rnc-badge rnc-navy" id="home-weekly-avg-badge">0%</div>
             <div class="rnc-body">
                 <h3>Weekly Progress</h3>
-                <p>Monday to Sunday Schedule &amp; Mandatory Status</p>
             </div>
             <span class="material-symbols-outlined rnc-arrow">chevron_right</span>
         </div>
@@ -53,7 +51,6 @@
             <div class="rnc-badge rnc-blue" id="home-month-name-badge">MONTH</div>
             <div class="rnc-body">
                 <h3>Monthly Calendar Grid</h3>
-                <p>33% Passing Standard, Mandatory Audit &amp; Stars</p>
             </div>
             <span class="material-symbols-outlined rnc-arrow">calendar_month</span>
         </div>
@@ -83,9 +80,9 @@
         </div>
     </div>
 
-    <!-- SOVEREIGN CONSTITUTION & 3 PILLARS: CLEAN ICON BUTTON FORMAT -->
+    <!-- 7 INSTITUTIONAL PORTAL BUTTONS (5 Governance + 6th Financial Discipline + 7th IIRS Portal) -->
     <div class="section-bar">
-        <h2 class="section-heading">Constitutional Chancery &amp; Three Pillars</h2>
+        <h2 class="section-heading">Institutional Portals &amp; Governance</h2>
         <button type="button" class="btn btn-outline btn-sm" onclick="openNewDraftModal()">
             <span class="material-symbols-outlined">post_add</span> Introduce Bill
         </button>
@@ -115,6 +112,16 @@
         <button type="button" class="inst-clean-btn" onclick="switchSovereignOffice('Judiciary')">
             <span class="material-symbols-outlined inst-big-icon">gavel</span>
             <span class="inst-btn-label">Supreme Court</span>
+        </button>
+
+        <button type="button" class="inst-clean-btn inst-finance-btn" onclick="renderTab('financial')">
+            <span class="material-symbols-outlined inst-big-icon">account_balance_wallet</span>
+            <span class="inst-btn-label">Financial Discipline</span>
+        </button>
+
+        <button type="button" class="inst-clean-btn inst-iirs-btn" onclick="renderTab('iirs')">
+            <span class="material-symbols-outlined inst-big-icon">satellite_alt</span>
+            <span class="inst-btn-label">IIRS Portal</span>
         </button>
     </div>
 </section>

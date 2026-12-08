@@ -1,0 +1,303 @@
+/* ==========================================================================
+   10-financial-discipline.css — Clean Institutional Financial Discipline OS,
+   Quick Switcher Ribbon, 5 Bank Terminals, 3 Funds Vault & A4 Statement
+   ========================================================================== */
+
+.fin-quick-ribbon {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+}
+
+.fin-q-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-subtle);
+    color: var(--navy);
+    font-family: var(--font-net-score);
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s ease;
+}
+.fin-q-pill .material-symbols-outlined { font-size: 16px; }
+.fin-q-pill small { font-weight: 700; opacity: 0.8; }
+.fin-q-pill:hover { border-color: var(--navy); background: #FFFFFF; }
+.fin-q-pill.active {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-color: var(--navy);
+}
+.fin-q-pill.pill-low-warn:not(.active) {
+    border-color: var(--crimson-border);
+    background: var(--crimson-soft);
+    color: var(--crimson);
+}
+.low-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--crimson);
+    display: inline-block;
+}
+.fin-q-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border-strong);
+    margin: 0 2px;
+}
+
+/* Hero & 3 Pillars */
+.fin-hero-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-top: 3px solid var(--navy);
+    margin-bottom: 14px;
+}
+
+.fin-hero-kpis {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.fin-kpi-tile {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 8px 14px;
+    min-width: 125px;
+}
+.fin-kpi-tile span {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+}
+.fin-kpi-tile strong {
+    font-size: 1.06rem;
+    font-weight: 800;
+}
+
+.fin-three-pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.fin-pillar-btn {
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-radius: 13px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-net-score);
+    box-shadow: var(--shadow-xs);
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fin-pillar-btn:hover {
+    border-color: var(--navy);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.fp-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.fin-pillar-btn:hover .fp-icon-box {
+    background: var(--navy);
+    color: #FFFFFF;
+}
+.fp-text { flex: 1; min-width: 0; }
+.fp-text h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy); }
+.fp-text span { font-size: 0.74rem; color: var(--text-secondary); display: block; margin-top: 2px; }
+
+/* Mandatory Minimum Balance Shortfall Alert Board */
+.fin-alert-board {
+    background: #FFFDFD;
+    border: 1.5px solid var(--crimson-border);
+    border-radius: 13px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+.fab-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--crimson);
+    font-size: 0.88rem;
+    margin-bottom: 10px;
+}
+.fab-alerts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px;
+}
+.fab-alert-item {
+    background: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    border-radius: 9px;
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.14s ease;
+}
+.fab-alert-item:hover { transform: translateY(-1px); }
+.fab-alert-item strong { font-size: 0.8rem; color: var(--navy); }
+.fab-sub { font-size: 0.7rem; color: #991B1B; font-weight: 600; }
+
+/* Overview Split */
+.fin-overview-split {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+.fin-mini-list { display: flex; flex-direction: column; gap: 7px; }
+.fin-mini-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    background: var(--bg-subtle);
+    cursor: pointer;
+    transition: border-color 0.14s ease;
+}
+.fin-mini-row:hover { border-color: var(--blue); background: #FFFFFF; }
+
+/* Bank Terminal Card */
+.bank-terminal-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+}
+.bank-terminal-card.bank-low-border { border-top: 4px solid var(--crimson); }
+.bank-terminal-card.bank-ok-border  { border-top: 4px solid var(--emerald); }
+
+.btc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+.btc-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.btc-balance-box {
+    text-align: right;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 11px;
+    padding: 9px 16px;
+}
+.btc-balance-box span { display: block; font-size: 0.64rem; font-weight: 800; color: var(--text-muted); }
+.btc-balance-box strong { font-size: 1.45rem; font-weight: 800; }
+
+.min-bal-monitor {
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+}
+.min-bal-monitor.mbm-warn { background: var(--crimson-soft); border-color: var(--crimson-border); color: #B91C1C; }
+.min-bal-monitor.mbm-ok   { background: var(--emerald-soft); border-color: var(--emerald-border); color: #065F46; }
+
+/* Transaction + Denomination Layout */
+.fin-tx-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.denom-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+.denom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+/* 3 Reserve Funds Grid */
+.fin-funds-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+}
+.fund-vault-card.fund-ok  { border-top: 3.5px solid var(--emerald); }
+.fund-vault-card.fund-low { border-top: 3.5px solid var(--crimson); }
+.fv-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rule-repealed {
+    opacity: 0.72;
+    border-color: var(--crimson-border) !important;
+}
+
+@media (max-width: 980px) {
+    .fin-three-pillars-grid, .fin-overview-split, .fin-funds-grid { grid-template-columns: 1fr; }
+}

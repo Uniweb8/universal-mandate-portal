@@ -177,6 +177,53 @@ function ensureReportStructure(rep) {
     return rep;
 }
 
+function buildDefaultFinancialDB() {
+    const today = getRealTodayStr();
+    return {
+        banks: {
+            SBI:  { id: 'SBI',  shortName: 'SBI',  fullName: 'State Bank of India',             type: 'bank', balance: 0, minBalance: 1000, icon: 'account_balance',  accent: '#0B5ED7' },
+            UBGB: { id: 'UBGB', shortName: 'UBGB', fullName: 'Uttar Bihar Gramin Bank',         type: 'bank', balance: 0, minBalance: 1000, icon: 'account_balance',  accent: '#059669' },
+            BOB:  { id: 'BOB',  shortName: 'BOB',  fullName: 'Bank of Baroda',                  type: 'bank', balance: 0, minBalance: 1000, icon: 'account_balance',  accent: '#D97706' },
+            UMBI: { id: 'UMBI', shortName: 'UMBI', fullName: 'Universal Mandate Bank of India', type: 'bank', balance: 0, minBalance: 1000, icon: 'assured_workload', accent: '#0B2545' },
+            PC:   {
+                id: 'PC', shortName: 'PC', fullName: 'Physical Cash (Online-Controlled Wallet)',
+                type: 'cash', balance: 0, minBalance: 1500, icon: 'payments', accent: '#B45309',
+                denominations: { '500': 0, '200': 0, '100': 0, '50': 0, '20': 0, '10': 0, 'coins': 0 }
+            }
+        },
+        funds: {
+            EMERGENCY: { id: 'EMERGENCY', name: 'Emergency Fund', minBalance: 5000,  balance: 0, purpose: 'Medical, Urgent & Unforeseen Crisis Reserve', icon: 'health_and_safety' },
+            FUTURE:    { id: 'FUTURE',    name: 'Future Fund',    minBalance: 2000,  balance: 0, purpose: 'Exams, Career Milestones & Equipment Reserve', icon: 'rocket_launch' },
+            SAVING:    { id: 'SAVING',    name: 'Saving Fund',    minBalance: 10000, balance: 0, purpose: 'Long-Term Sovereign Wealth & Security Reserve', icon: 'savings' }
+        },
+        rules: [
+            {
+                id: 'fin_rule_1',
+                code: 'FIN-ACT-01 • PART I',
+                category: 'Mandatory Minimum Reserve',
+                title: 'Mandatory Minimum Balance Protocol (Banks, Physical Cash & Sovereign Funds)',
+                status: 'ACTIVE',
+                version: 1,
+                enactedDate: today,
+                clauses: 'CLAUSE 1 — BANK ACCOUNTS MINIMUM:\nEvery active bank account (SBI, UBGB, BOB, and UMBI) shall maintain a strict minimum balance of ₹1,000 at all times.\n\nCLAUSE 2 — PHYSICAL CASH WALLET MINIMUM:\nPhysical Cash (PC) controlled via online ledger shall maintain a minimum reserve of ₹1,500 for immediate offline contingencies.\n\nCLAUSE 3 — SOVEREIGN RESERVE FUNDS MINIMUM:\n(a) Future Fund: Minimum ₹2,000\n(b) Emergency Fund: Minimum ₹5,000\n(c) Saving Fund: Minimum ₹10,000\nAny shortfall below mandatory threshold triggers a priority replenishment alert.',
+                amendments: []
+            },
+            {
+                id: 'fin_rule_2',
+                code: 'FIN-ACT-02 • PART II',
+                category: 'Spending & Audit Discipline',
+                title: 'Zero-Unrecorded Transaction & Reason-Backed Withdrawal Charter',
+                status: 'ACTIVE',
+                version: 1,
+                enactedDate: today,
+                clauses: 'CLAUSE 1 — MANDATORY REASON ENTRY:\nEvery deposit, withdrawal, inter-bank transfer, or fund adjustment must state an explicit, truthful reason and category.\n\nCLAUSE 2 — EMERGENCY FUND PROTECTION:\nEmergency Fund (₹5,000 min) shall never be used for impulse or non-essential purchases.\n\nCLAUSE 3 — PERMANENT AUDIT STATEMENT:\nAll transactions and rule enactments/amendments/repeals are permanently logged in the Master Bank Statement for A4 PDF review.',
+                amendments: []
+            }
+        ],
+        ledger: []
+    };
+}
+
 function buildCleanDefaultDatabase() {
     return {
         reports: {},
@@ -220,9 +267,12 @@ function buildCleanDefaultDatabase() {
         spacedRevisionsDone: {},
         settings: {
             strictMode: false,
-            activePreset: 'upsc_default'
+            activePreset: 'upsc_default',
+            notificationsEnabled: false,
+            showFloatingButton: true
         },
-        customSchema: null
+        customSchema: null,
+        financial: buildDefaultFinancialDB()
     };
 }
 
@@ -265,6 +315,31 @@ function normalizeDatabase(db) {
     if (!db.spacedRevisionsDone || typeof db.spacedRevisionsDone !== 'object') db.spacedRevisionsDone = {};
     if (!db.settings || typeof db.settings !== 'object') db.settings = { strictMode: false, activePreset: 'upsc_default' };
     if (db.customSchema !== null && !Array.isArray(db.customSchema)) db.customSchema = null;
+
+    // Normalize Financial Discipline DB (5 Banks, 3 Funds, Rule Book, Master Ledger)
+    const defFin = buildDefaultFinancialDB();
+    if (!db.financial || typeof db.financial !== 'object') {
+        db.financial = defFin;
+    } else {
+        if (!db.financial.banks || typeof db.financial.banks !== 'object') db.financial.banks = defFin.banks;
+        Object.keys(defFin.banks).forEach(k => {
+            if (!db.financial.banks[k]) {
+                db.financial.banks[k] = defFin.banks[k];
+            } else {
+                db.financial.banks[k] = { ...defFin.banks[k], ...db.financial.banks[k] };
+                if (k === 'PC' && !db.financial.banks.PC.denominations) {
+                    db.financial.banks.PC.denominations = { ...defFin.banks.PC.denominations };
+                }
+            }
+        });
+        if (!db.financial.funds || typeof db.financial.funds !== 'object') db.financial.funds = defFin.funds;
+        Object.keys(defFin.funds).forEach(k => {
+            if (!db.financial.funds[k]) db.financial.funds[k] = defFin.funds[k];
+            else db.financial.funds[k] = { ...defFin.funds[k], ...db.financial.funds[k] };
+        });
+        if (!Array.isArray(db.financial.rules) || db.financial.rules.length === 0) db.financial.rules = defFin.rules;
+        if (!Array.isArray(db.financial.ledger)) db.financial.ledger = [];
+    }
     return db;
 }
 
