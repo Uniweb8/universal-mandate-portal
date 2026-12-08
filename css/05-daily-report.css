@@ -396,6 +396,96 @@
     gap: 6px;
 }
 
+/* 24-Hour Anti-Cheating Day Lock Banner */
+.day-lock-banner {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FFEDD5 100%);
+    border: 1.5px solid #F59E0B;
+    border-radius: 13px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.dlb-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #92400E;
+}
+.dlb-left .material-symbols-outlined { font-size: 24px; color: #D97706; }
+.dlb-sub { font-size: 0.76rem; color: #B45309; margin-top: 2px; }
+
+.locked-report-body {
+    pointer-events: none;
+    opacity: 0.62;
+    user-select: none;
+}
+
+/* Morning Plan: 3 Non-Negotiable Daily Targets */
+.morning-ritual-card {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 55%, #FFEDD5 100%);
+    border: 1.5px solid #FBBF24;
+    border-radius: var(--radius-md);
+    padding: 15px 17px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+}
+.mr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.mr-header h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy); margin-top: 3px; }
+.mr-count {
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: #FFFFFF;
+    color: #B45309;
+    border: 1px solid #F59E0B;
+}
+.morning-targets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 9px;
+}
+.morning-target-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #FCD34D;
+    border-radius: 10px;
+    padding: 6px 8px;
+}
+.morning-target-item.done-target {
+    background: #ECFDF5;
+    border-color: #6EE7B7;
+}
+.morning-target-item.done-target .form-input {
+    text-decoration: line-through;
+    color: var(--emerald);
+}
+
+/* Night 2-Minute Closure Ritual */
+.night-closure-card {
+    background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 55%, #E0E7FF 100%);
+    border: 1.5px solid #A78BFA;
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-top: 14px;
+    box-shadow: var(--shadow-xs);
+}
+.nc-header { margin-bottom: 10px; }
+.nc-header h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy); margin-top: 3px; }
+
 @media (max-width: 767px) {
     .sticky-progress-wrapper { top: 52px; }
     .sub-grid-2col { grid-template-columns: 1fr; }

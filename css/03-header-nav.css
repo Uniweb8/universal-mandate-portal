@@ -278,10 +278,8 @@
     }
     .nav-item .material-symbols-outlined { font-size: 19px; }
     .nav-item.active {
-        background: var(--indigo-soft);
-        color: var(--indigo);
-        border-color: var(--indigo-border);
-        box-shadow: none;
+        color: #FFFFFF !important;
+        box-shadow: 0 3px 10px rgba(79, 70, 229, 0.22);
     }
-    .nav-item.active .material-symbols-outlined { color: var(--indigo); }
+    .nav-item.active .material-symbols-outlined { color: #FFFFFF !important; }
 }

@@ -92,9 +92,37 @@
             <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openScreenTimeStatsModal()">
                 <span class="material-symbols-outlined">devices</span> Screen &amp; Penalty Stats
             </button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openModuleCustomizerModal()">
+                <span class="material-symbols-outlined">tune</span> Customize Modules
+            </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="openTimerModal()">
                 <span class="material-symbols-outlined">timer</span> Study Timer
             </button>
+        </div>
+    </div>
+
+    <!-- SMART LEARNING & PSYCHOLOGY STRIP: SPACED REPETITION + BEHAVIORAL INSIGHTS -->
+    <div class="home-smart-grid">
+        <div class="surface-card spaced-rev-card">
+            <div class="smart-card-head">
+                <div>
+                    <span class="mono-pill" style="background:#EEF2FF; color:#4F46E5; border-color:#C7D2FE;">SPACED REPETITION (DAY +1, +3, +7, +21)</span>
+                    <h3 style="margin-top:4px;">Due Revisions Today (<span id="home-due-rev-count">0</span>)</h3>
+                </div>
+                <span class="mono-pill pill-gold" id="home-points-pill">0 Mandate Pts</span>
+            </div>
+            <div id="home-spaced-rev-list" class="smart-scroll-box"></div>
+        </div>
+
+        <div class="surface-card insights-card">
+            <div class="smart-card-head">
+                <div>
+                    <span class="mono-pill" style="background:#ECFDF5; color:#059669; border-color:#A7F3D0;">PERSONAL BEHAVIORAL MIRROR</span>
+                    <h3 style="margin-top:4px;">Data-Driven Insights</h3>
+                </div>
+                <span class="mono-pill" id="home-deepwork-pill">Deep Work: 0m</span>
+            </div>
+            <div id="home-insights-list" class="smart-scroll-box"></div>
         </div>
     </div>
 

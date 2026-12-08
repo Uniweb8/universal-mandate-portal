@@ -93,6 +93,16 @@ function createBlankReport(instructionText = '') {
             earbudsHr: '',
             earbudsMin: ''
         },
+        morningPlan: [
+            { text: '', done: false },
+            { text: '', done: false },
+            { text: '', done: false }
+        ],
+        nightClosure: {
+            todayWin: '',
+            tomorrowFix: '',
+            sealed: false
+        },
         updatedAt: new Date().toISOString()
     };
 }
@@ -135,6 +145,16 @@ function ensureReportStructure(rep) {
             if (rep.bioAudit[k] === undefined) rep.bioAudit[k] = defB[k];
         });
     }
+    if (!Array.isArray(rep.morningPlan) || rep.morningPlan.length < 3) {
+        rep.morningPlan = [
+            { text: '', done: false },
+            { text: '', done: false },
+            { text: '', done: false }
+        ];
+    }
+    if (!rep.nightClosure || typeof rep.nightClosure !== 'object') {
+        rep.nightClosure = { todayWin: '', tomorrowFix: '', sealed: false };
+    }
     return rep;
 }
 
@@ -166,7 +186,24 @@ function buildCleanDefaultDatabase() {
         exams: [],
         backlogs: [],
         revisionQueue: [],
-        victoryLedger: []
+        victoryLedger: [],
+        streakFreezes: {},
+        waiverLog: [],
+        dayLockOverrides: {},
+        studySessions: [],
+        rewards: [
+            { id: 'rew_1', title: '1 Hour Guilt-Free Break / Gaming', cost: 75, icon: 'sports_esports' },
+            { id: 'rew_2', title: 'Watch 1 Favorite Movie', cost: 120, icon: 'movie' },
+            { id: 'rew_3', title: 'Favorite Cheat Meal / Treat', cost: 150, icon: 'restaurant' }
+        ],
+        redeemedRewards: [],
+        spentPoints: 0,
+        spacedRevisionsDone: {},
+        settings: {
+            strictMode: false,
+            activePreset: 'upsc_default'
+        },
+        customSchema: null
     };
 }
 
@@ -191,6 +228,16 @@ function normalizeDatabase(db) {
     if (!Array.isArray(db.backlogs)) db.backlogs = [];
     if (!Array.isArray(db.revisionQueue)) db.revisionQueue = [];
     if (!Array.isArray(db.victoryLedger)) db.victoryLedger = [];
+    if (!db.streakFreezes || typeof db.streakFreezes !== 'object') db.streakFreezes = {};
+    if (!Array.isArray(db.waiverLog)) db.waiverLog = [];
+    if (!db.dayLockOverrides || typeof db.dayLockOverrides !== 'object') db.dayLockOverrides = {};
+    if (!Array.isArray(db.studySessions)) db.studySessions = [];
+    if (!Array.isArray(db.rewards) || db.rewards.length === 0) db.rewards = buildCleanDefaultDatabase().rewards;
+    if (!Array.isArray(db.redeemedRewards)) db.redeemedRewards = [];
+    if (typeof db.spentPoints !== 'number') db.spentPoints = 0;
+    if (!db.spacedRevisionsDone || typeof db.spacedRevisionsDone !== 'object') db.spacedRevisionsDone = {};
+    if (!db.settings || typeof db.settings !== 'object') db.settings = { strictMode: false, activePreset: 'upsc_default' };
+    if (db.customSchema !== null && !Array.isArray(db.customSchema)) db.customSchema = null;
     return db;
 }
 

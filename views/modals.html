@@ -107,7 +107,12 @@
                     </div>
                 </div>
 
-                <input type="text" id="timer-task-name" class="form-input text-center" style="margin-bottom:14px;" placeholder="Session Goal (e.g., Mathematics PYQs / P2I Revision)">
+                <div class="timer-subject-row" style="margin-bottom:10px; text-align:left;">
+                    <label class="field-label" for="timer-module-select">Linked Study Module (Auto-Logs Deep-Work Hours +10 Pts)</label>
+                    <select id="timer-module-select" class="form-select"></select>
+                </div>
+
+                <input type="text" id="timer-task-name" class="form-input text-center" style="margin-bottom:12px;" placeholder="Session Goal (e.g., Mathematics PYQs / P2I Revision)">
 
                 <div class="timer-btn-row">
                     <button type="button" class="btn btn-emerald" onclick="setAndStartCustomTimer()">
@@ -116,9 +121,16 @@
                     <button type="button" class="btn btn-gold" onclick="pauseResumeCustomTimer()">
                         <span class="material-symbols-outlined">pause</span> Pause / Resume
                     </button>
+                    <button type="button" class="btn btn-soft-indigo" onclick="logCurrentTimerSessionManually()">
+                        <span class="material-symbols-outlined">task_alt</span> Log Session
+                    </button>
                     <button type="button" class="btn btn-danger-outline" onclick="resetCustomTimer()">
                         <span class="material-symbols-outlined">restart_alt</span> Reset
                     </button>
+                </div>
+
+                <div id="timer-today-deepwork-pill" class="mono-pill" style="margin-top:10px; background:var(--indigo-soft); color:var(--indigo); border-color:var(--indigo-border);">
+                    Today Deep Work: 0h 0m
                 </div>
 
                 <div class="timer-presets-row">
@@ -232,5 +244,42 @@
             </div>
         </div>
         <div class="overlay-content" id="bill-dossier-container"></div>
+    </div>
+</div>
+
+<!-- MODAL 8: UNIVERSAL MODULE & WEIGHTAGE CUSTOMIZER -->
+<div class="overlay-screen" id="module-customizer-overlay">
+    <div class="overlay-dialog overlay-lg">
+        <div class="overlay-header">
+            <div>
+                <h2>Universal Module &amp; Subject Customizer</h2>
+                <p>Switch Exam Presets or Customize Module Names &amp; Weightages (Auto-Validated to 100.00%)</p>
+            </div>
+            <button type="button" class="close-btn" onclick="closeOverlay('module-customizer-overlay')" aria-label="Close">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="overlay-content" id="module-customizer-container"></div>
+    </div>
+</div>
+
+<!-- MODAL 9: 1-CLICK MONTHLY EXECUTIVE A4 REPORT CARD -->
+<div class="overlay-screen" id="monthly-reportcard-overlay">
+    <div class="overlay-dialog overlay-xl">
+        <div class="overlay-header">
+            <div>
+                <h2>Monthly Executive A4 Report Card</h2>
+                <p>Comprehensive KPI Summary, Module Mastery, Behavioral Mirror &amp; Victory Highlights</p>
+            </div>
+            <div class="overlay-header-actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                    <span class="material-symbols-outlined">picture_as_pdf</span> Print HD A4 PDF
+                </button>
+                <button type="button" class="close-btn" onclick="closeOverlay('monthly-reportcard-overlay')" aria-label="Close">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="overlay-content" id="monthly-reportcard-container"></div>
     </div>
 </div>

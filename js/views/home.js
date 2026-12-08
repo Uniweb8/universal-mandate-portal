@@ -66,6 +66,50 @@ async function renderHome(container) {
     setTxt('home-exec-count', `${execActive} On Desk`);
     setTxt('home-jud-count', `${judActive} On Bench`);
 
+    // Mandate Points & Today Deep-Work Pill
+    setTxt('home-points-pill', `${calculateAvailableMandatePoints()} Mandate Pts`);
+    const dwToday = getDeepWorkStats('today', TODAY_STR);
+    setTxt('home-deepwork-pill', `Deep Work: ${formatSecToHMS(dwToday.totalSec)}`);
+
+    // Spaced Repetition Due Revisions (Day +1, +3, +7, +21)
+    const dueRevs = getDueSpacedRevisions(TODAY_STR);
+    const pendingRevs = dueRevs.filter(r => !r.done);
+    setTxt('home-due-rev-count', `${pendingRevs.length}`);
+    const revBox = document.getElementById('home-spaced-rev-list');
+    if (revBox) {
+        if (dueRevs.length === 0) {
+            revBox.innerHTML = `<div class="muted-sub" style="padding:8px 0;">No topics due today. Log lecture topics in Daily Report and they will automatically appear here on Day +1, +3, +7 &amp; +21.</div>`;
+        } else {
+            revBox.innerHTML = dueRevs.slice(0, 8).map(r => `
+                <div class="smart-item-row ${r.done ? 'rev-done' : ''}">
+                    <div style="min-width:0;">
+                        <span class="mono-pill" style="font-size:0.6rem; padding:1px 6px;">${escHtml(r.stageLabel)}</span>
+                        <strong style="font-size:0.8rem; color:var(--navy); margin-left:4px;">${escHtml(r.topic)}</strong>
+                        <div style="font-size:0.7rem; color:var(--text-secondary);">${escHtml(r.moduleLabel)} (${formatShortDate(r.srcDate)})</div>
+                    </div>
+                    <button type="button" class="btn ${r.done ? 'btn-soft-emerald' : 'btn-outline'} btn-sm" onclick="toggleSpacedRevisionDone('${escHtml(r.revKey)}')">
+                        ${r.done ? 'Revised ✓' : 'Revise'}
+                    </button>
+                </div>
+            `).join('');
+        }
+    }
+
+    // Behavioral Insights Mirror
+    const insights = computeBehavioralInsights();
+    const insBox = document.getElementById('home-insights-list');
+    if (insBox) {
+        insBox.innerHTML = insights.map(ins => `
+            <div class="insight-mini-row tone-${ins.tone}">
+                <span class="material-symbols-outlined">${ins.icon}</span>
+                <div>
+                    <div style="font-size:0.79rem; font-weight:800; color:var(--navy);">${escHtml(ins.title)}</div>
+                    <div style="font-size:0.74rem; color:var(--text-secondary); line-height:1.4;">${escHtml(ins.text)}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
     // Exam Target Countdowns
     const examsBox = document.getElementById('home-exams-container');
     if (examsBox) {

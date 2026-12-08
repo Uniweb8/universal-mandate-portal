@@ -222,3 +222,154 @@ const MANDATE_SCHEMA = [
         ]
     }
 ];
+
+/* ==========================================================================
+   UNIVERSAL PRESET PACKS (All Auto-Balanced to 100.00%)
+   ========================================================================== */
+const UNIVERSAL_SCHEMA_PRESETS = {
+    upsc_default: {
+        name: 'UPSC / State PCS Standard (10 Modules)',
+        description: 'Exercise 18.5% + Science, Math, Reasoning, NCERT, English, CAP, P2I, Parcham & Deep Learning.',
+        build: () => JSON.parse(JSON.stringify(MANDATE_SCHEMA))
+    },
+    ssc_banking: {
+        name: 'SSC / Banking / Railway Focus (6 Modules)',
+        description: 'Exercise 18.5% + Quantitative Aptitude 25%, Reasoning 16.5%, English 15%, General Awareness 15%, Mock & Analysis 10%.',
+        build: () => [
+            JSON.parse(JSON.stringify(MANDATE_SCHEMA[0])),
+            {
+                id: 'ssc_quant', number: 2, codeLabel: '01', title: 'Quantitative Aptitude', weight: 25.0, type: 'subitems_with_topics',
+                subtitle: 'Concept Lecture (10%) • Speed Practice Set (10%) • Formula & Shortcuts (5%)',
+                subItems: [
+                    { id: 'ssc_q_lec', name: 'Quant Concept Lecture', weight: 10.0, hasTopic: true },
+                    { id: 'ssc_q_prac', name: 'Timed Practice Questions', weight: 10.0, hasTopic: false },
+                    { id: 'ssc_q_form', name: 'Formula & Calculation Drills', weight: 5.0, hasTopic: false }
+                ]
+            },
+            {
+                id: 'ssc_reas', number: 3, codeLabel: '02', title: 'General Intelligence & Reasoning', weight: 16.5, type: 'subitems_with_topics',
+                subtitle: 'Reasoning Class (8%) • Puzzle / PYQ Drill (6.5%) • Error Log (2%)',
+                subItems: [
+                    { id: 'ssc_r_lec', name: 'Reasoning Lecture', weight: 8.0, hasTopic: true },
+                    { id: 'ssc_r_pyq', name: 'PYQ & Puzzle Set', weight: 6.5, hasTopic: false },
+                    { id: 'ssc_r_err', name: 'Error Notebook Review', weight: 2.0, hasTopic: false }
+                ]
+            },
+            {
+                id: 'ssc_eng', number: 4, codeLabel: '03', title: 'English & Vocabulary', weight: 15.0, type: 'subitems_with_topics',
+                subtitle: 'Grammar/Class (6%) • Vocab/Idioms (4%) • Editorial & Cloze Test (5%)',
+                subItems: [
+                    { id: 'ssc_e_lec', name: 'Grammar & Rules Class', weight: 6.0, hasTopic: true },
+                    { id: 'ssc_e_voc', name: 'Daily Vocab & OWS', weight: 4.0, hasTopic: false },
+                    { id: 'ssc_e_rc', name: 'Editorial Reading & RC', weight: 5.0, hasTopic: false }
+                ]
+            },
+            {
+                id: 'ssc_ga', number: 5, codeLabel: '04', title: 'General Awareness & CA', weight: 15.0, type: 'subitems_with_topics',
+                subtitle: 'GS Core Subject (8%) • Daily Current Affairs (4%) • Static GK (3%)',
+                subItems: [
+                    { id: 'ssc_ga_gs', name: 'GS Core Topic', weight: 8.0, hasTopic: true },
+                    { id: 'ssc_ga_ca', name: 'Current Affairs Digest', weight: 4.0, hasTopic: true },
+                    { id: 'ssc_ga_st', name: 'Static GK Revision', weight: 3.0, hasTopic: false }
+                ]
+            },
+            {
+                id: 'ssc_mock', number: 6, codeLabel: '05', title: 'Full Mock & Analysis', weight: 10.0, type: 'subitems_with_topics',
+                subtitle: 'Full Timed Mock Test (6%) • Deep Mistake Analysis (4%)',
+                subItems: [
+                    { id: 'ssc_m_test', name: 'Full Timed Mock Test', weight: 6.0, hasTopic: false },
+                    { id: 'ssc_m_ana', name: 'Detailed Question Analysis', weight: 4.0, hasTopic: true }
+                ]
+            }
+        ]
+    },
+    jee_neet: {
+        name: 'JEE / NEET Science Mastery (5 Modules)',
+        description: 'Exercise 18.5% + Physics 25%, Chemistry 25%, Math/Biology 25%, PYQ & Test 6.5%.',
+        build: () => [
+            JSON.parse(JSON.stringify(MANDATE_SCHEMA[0])),
+            {
+                id: 'jn_phy', number: 2, codeLabel: '01', title: 'Physics', weight: 25.0, type: 'subitems_with_topics',
+                subtitle: 'Lecture (10%) • Numericals & DPP (10%) • Formula Notes (5%)',
+                subItems: [
+                    { id: 'jn_p_lec', name: 'Physics Lecture', weight: 10.0, hasTopic: true },
+                    { id: 'jn_p_dpp', name: 'Numericals & DPP Sheet', weight: 10.0, hasTopic: false },
+                    { id: 'jn_p_rev', name: 'Short Notes & Derivations', weight: 5.0, hasTopic: false }
+                ]
+            },
+            {
+                id: 'jn_chem', number: 3, codeLabel: '02', title: 'Chemistry (Phys/Org/Inorg)', weight: 25.0, type: 'subitems_with_topics',
+                subtitle: 'Lecture (10%) • NCERT Reading (8%) • Reaction/Problem Practice (7%)',
+                subItems: [
+                    { id: 'jn_c_lec', name: 'Chemistry Lecture', weight: 10.0, hasTopic: true },
+                    { id: 'jn_c_nc', name: 'NCERT Line-by-Line', weight: 8.0, hasTopic: false },
+                    { id: 'jn_c_pr', name: 'Mechanisms & Problems', weight: 7.0, hasTopic: false }
+                ]
+            },
+            {
+                id: 'jn_mb', number: 4, codeLabel: '03', title: 'Mathematics / Biology', weight: 25.0, type: 'subitems_with_topics',
+                subtitle: 'Lecture (10%) • Problem / Diagram Drill (10%) • Revision (5%)',
+                subItems: [
+                    { id: 'jn_m_lec', name: 'Core Lecture', weight: 10.0, hasTopic: true },
+                    { id: 'jn_m_pr', name: 'Practice Problems / MCQs', weight: 10.0, hasTopic: false },
+                    { id: 'jn_m_rev', name: 'Summary & Error Revision', weight: 5.0, hasTopic: false }
+                ]
+            },
+            {
+                id: 'jn_pyq', number: 5, codeLabel: '04', title: 'PYQ Archive & Mock Drill', weight: 6.5, type: 'subitems_with_topics',
+                subtitle: 'Previous Year Questions (4%) • Mistake Logbook (2.5%)',
+                subItems: [
+                    { id: 'jn_pyq_1', name: 'Chapter PYQs Solved', weight: 4.0, hasTopic: true },
+                    { id: 'jn_pyq_2', name: 'Mistake Logbook Review', weight: 2.5, hasTopic: false }
+                ]
+            }
+        ]
+    },
+    developer_pro: {
+        name: 'Software Engineering & Deep Work (5 Modules)',
+        description: 'Exercise 18.5% + Deep Coding 35%, DSA / Architecture 20%, Reading & Docs 15%, Ship & Review 11.5%.',
+        build: () => [
+            JSON.parse(JSON.stringify(MANDATE_SCHEMA[0])),
+            {
+                id: 'dev_build', number: 2, codeLabel: '01', title: 'Deep Project Engineering', weight: 35.0, type: 'subitems_with_topics',
+                subtitle: 'Core Feature Coding (20%) • Testing & Debugging (10%) • Clean Commit (5%)',
+                subItems: [
+                    { id: 'dev_b_code', name: 'Deep Coding Block', weight: 20.0, hasTopic: true },
+                    { id: 'dev_b_test', name: 'Testing & Verification', weight: 10.0, hasTopic: false },
+                    { id: 'dev_b_git', name: 'Git Push & Documentation', weight: 5.0, hasTopic: false }
+                ]
+            },
+            {
+                id: 'dev_dsa', number: 3, codeLabel: '02', title: 'DSA & System Design', weight: 20.0, type: 'subitems_with_topics',
+                subtitle: 'Problem Solving (12%) • System Architecture Study (8%)',
+                subItems: [
+                    { id: 'dev_d_prob', name: 'Algorithm / DSA Practice', weight: 12.0, hasTopic: true },
+                    { id: 'dev_d_sys', name: 'System Design Case Study', weight: 8.0, hasTopic: true }
+                ]
+            },
+            {
+                id: 'dev_learn', number: 4, codeLabel: '03', title: 'Technical Reading & Research', weight: 15.0, type: 'subitems_with_topics',
+                subtitle: 'Documentation / Book (10%) • Personal Tech Notes (5%)',
+                subItems: [
+                    { id: 'dev_l_read', name: 'Technical Book / Docs', weight: 10.0, hasTopic: true },
+                    { id: 'dev_l_note', name: 'Knowledge Base Notes', weight: 5.0, hasTopic: false }
+                ]
+            },
+            {
+                id: 'dev_review', number: 5, codeLabel: '04', title: 'Planning & Career Growth', weight: 11.5, type: 'subitems_with_topics',
+                subtitle: 'Daily Plan Execution (6.5%) • Portfolio / Communication (5%)',
+                subItems: [
+                    { id: 'dev_r_plan', name: 'Milestone Execution Check', weight: 6.5, hasTopic: false },
+                    { id: 'dev_r_grow', name: 'Writing / Communication', weight: 5.0, hasTopic: false }
+                ]
+            }
+        ]
+    }
+};
+
+function getActiveMandateSchema() {
+    if (typeof portalDB !== 'undefined' && portalDB && Array.isArray(portalDB.customSchema) && portalDB.customSchema.length > 0) {
+        return portalDB.customSchema;
+    }
+    return MANDATE_SCHEMA;
+}

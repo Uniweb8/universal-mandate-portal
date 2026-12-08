@@ -8,14 +8,107 @@ let toolSearchQuery = '';
 let topicSearchQueryText = '';
 
 function waiveTodayMobilePenaltyForStudy() {
+    const ym = TODAY_STR.slice(0, 7);
+    const usedThisMonth = getMonthlyWaiverCount(ym);
+    if (usedThisMonth >= 3) {
+        showToast('Monthly Waiver Cap Reached (3/3 used this month). Discipline rules strictly enforced!');
+        return;
+    }
+    const reason = window.prompt(
+        `Academic Study Waiver (${usedThisMonth + 1} of 3 allowed this month).\nSpecify exact study purpose (e.g., 2hr Online Polity Lecture on Mobile):`,
+        ''
+    );
+    if (!reason || reason.trim().length < 6) {
+        showToast('Waiver cancelled — enter a genuine study reason (min 6 characters).');
+        return;
+    }
     const rep = ensureReportStructure(portalDB.reports[TODAY_STR]);
     rep.bioAudit.mobileHr = '0';
     rep.bioAudit.mobileMin = '45';
     rep.bioAudit.mobilePenaltyTierId = 'PEN_0';
-    rep.bioAudit.screenRemark = 'Academic Study Waiver: Mobile used strictly for academic lectures.';
+    rep.bioAudit.screenRemark = `Academic Study Waiver (${usedThisMonth + 1}/3): ${reason.trim()}`;
+    if (!Array.isArray(portalDB.waiverLog)) portalDB.waiverLog = [];
+    portalDB.waiverLog.unshift({
+        date: TODAY_STR,
+        reason: reason.trim(),
+        appliedAt: new Date().toISOString()
+    });
     saveDB(false);
     if (currentTab === 'features') renderToolsHubView();
-    showToast('Mobile Penalty Waived Under Academic Study Clause (0%)');
+    showToast(`Study Waiver Applied (${usedThisMonth + 1}/3 this month) — Penalty 0%`);
+}
+
+function triggerPWAInstall() {
+    if (window.deferredInstallPrompt) {
+        window.deferredInstallPrompt.prompt();
+        window.deferredInstallPrompt.userChoice.then((choice) => {
+            if (choice && choice.outcome === 'accepted') {
+                showToast('Installing Universal Mandate Portal App ✓');
+            }
+            window.deferredInstallPrompt = null;
+        });
+    } else {
+        showToast('Tip: Use Browser Menu (⋮) → "Install App" / "Add to Home Screen" on live HTTPS site.');
+    }
+}
+
+function addCustomRewardItem() {
+    const titleEl = document.getElementById('reward-title-input');
+    const costEl = document.getElementById('reward-cost-input');
+    const title = titleEl ? titleEl.value.trim() : '';
+    const cost = Math.max(10, parseInt(costEl ? costEl.value : '100', 10) || 100);
+    if (!title) {
+        showToast('Enter a reward name first.');
+        return;
+    }
+    if (!Array.isArray(portalDB.rewards)) portalDB.rewards = [];
+    portalDB.rewards.unshift({ id: 'rew_' + Date.now(), title, cost, icon: 'redeem' });
+    if (titleEl) titleEl.value = '';
+    saveDB(false);
+    renderToolsHubView();
+    showToast(`Reward Added (${cost} Pts)`);
+}
+
+function redeemRewardItem(rewId) {
+    const rew = (portalDB.rewards || []).find(r => r.id === rewId);
+    if (!rew) return;
+    const avail = calculateAvailableMandatePoints();
+    if (avail < rew.cost) {
+        showToast(`Need ${rew.cost - avail} more Mandate Points to unlock "${rew.title}". Keep grinding!`);
+        return;
+    }
+    const ok = window.confirm(`Redeem "${rew.title}" for ${rew.cost} Mandate Points? You earned it!`);
+    if (!ok) return;
+    portalDB.spentPoints = (portalDB.spentPoints || 0) + rew.cost;
+    if (!Array.isArray(portalDB.redeemedRewards)) portalDB.redeemedRewards = [];
+    portalDB.redeemedRewards.unshift({
+        id: 'red_' + Date.now(),
+        title: rew.title,
+        cost: rew.cost,
+        date: TODAY_STR
+    });
+    playTacticalSound('fanfare');
+    saveDB(false);
+    renderToolsHubView();
+    showToast(`🎉 Redeemed: ${rew.title} (-${rew.cost} Pts)`);
+}
+
+function addManualVictoryEntry() {
+    const input = document.getElementById('victory-new-input');
+    const text = input ? input.value.trim() : '';
+    if (!text) return;
+    if (!Array.isArray(portalDB.victoryLedger)) portalDB.victoryLedger = [];
+    portalDB.victoryLedger.unshift({
+        id: 'win_' + Date.now(),
+        date: TODAY_STR,
+        win: text,
+        score: calculateReportPercentage(TODAY_STR)
+    });
+    input.value = '';
+    playTacticalSound('tick');
+    saveDB(false);
+    renderToolsHubView();
+    showToast('Victory Logged (+10 Mandate Points) 🏆');
 }
 
 function getAllLoggedLectureTopics() {
@@ -83,6 +176,55 @@ async function renderToolsHubView(container) {
                 <span>${isFocusNoisePlaying ? 'Stop Focus Audio' : 'Play Brown-Noise Focus Audio'}</span>
             </button>
         `;
+    }
+
+    // Strict Mode Button Sync
+    const isStrict = Boolean(portalDB.settings && portalDB.settings.strictMode);
+    const strictBtn = document.getElementById('hub-strict-mode-btn');
+    const strictLbl = document.getElementById('hub-strict-mode-label');
+    if (strictBtn) strictBtn.className = `btn ${isStrict ? 'btn-crimson' : 'btn-outline'} btn-sm`;
+    if (strictLbl) strictLbl.textContent = `Strict Mode: ${isStrict ? 'ON' : 'OFF'}`;
+
+    // Reward Store & Mandate Points Balance
+    const availPts = calculateAvailableMandatePoints();
+    const ptsBadge = document.getElementById('hub-points-balance');
+    if (ptsBadge) ptsBadge.textContent = `${availPts} Pts Available`;
+
+    const rewardsList = document.getElementById('hub-rewards-list');
+    if (rewardsList) {
+        const rews = portalDB.rewards || [];
+        rewardsList.innerHTML = rews.length === 0
+            ? `<div class="muted-sub">Add a healthy guilt-free reward above to unlock with earned points!</div>`
+            : rews.map(r => {
+                const canAfford = availPts >= r.cost;
+                return `
+                    <div class="wp-list-row">
+                        <div>
+                            <strong style="color:var(--navy);">${escHtml(r.title)}</strong>
+                            <div style="font-size:0.7rem; color:var(--gold); font-weight:700;">Cost: ${r.cost} Mandate Pts</div>
+                        </div>
+                        <button type="button" class="btn ${canAfford ? 'btn-emerald' : 'btn-outline'} btn-sm" onclick="redeemRewardItem('${r.id}')">
+                            ${canAfford ? 'Redeem ✓' : `Need ${r.cost - availPts}`}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+    }
+
+    // Victory Ledger
+    const wins = portalDB.victoryLedger || [];
+    const winCountEl = document.getElementById('hub-victory-count');
+    if (winCountEl) winCountEl.textContent = wins.length;
+    const winList = document.getElementById('hub-victory-list');
+    if (winList) {
+        winList.innerHTML = wins.length === 0
+            ? `<div class="muted-sub" style="padding:8px 0;">Log today's #1 win here or during your Night Closure Ritual in Daily Report.</div>`
+            : wins.slice(0, 20).map(w => `
+                <div class="wp-list-row">
+                    <span><b style="color:var(--emerald);">[${escHtml(w.date)}]</b> ${escHtml(w.win)}</span>
+                    <span class="mono-pill" style="font-size:0.66rem;">${w.score !== undefined ? w.score + '%' : 'WIN'}</span>
+                </div>
+            `).join('');
     }
 
     // 1. Backlog List
@@ -166,7 +308,10 @@ async function renderToolsHubView(container) {
         { id: 't10', cat: 'STUDY',      icon: 'volume_up',       title: 'Tactical UI Sound Feedback',   desc: `Toggle completion & checkbox chime feedback (${soundEnabled ? 'Enabled' : 'Muted'}).`, btn: soundEnabled ? 'Mute Chimes' : 'Enable Chimes', action: () => { soundEnabled = !soundEnabled; renderToolsHubView(); } },
         { id: 't11', cat: 'ANALYTICS',  icon: 'monitoring',      title: 'Exercise Analytics Terminal',  desc: 'Trend curves, activity share pie chart, and 1.6KM / 5KM personal bests.', btn: 'Open Terminal', action: () => openExerciseStatsModal('monthly') },
         { id: 't12', cat: 'ANALYTICS',  icon: 'devices',         title: 'Screen & Penalty Analytics',   desc: 'Mobile hours curve, device share pie, and 14-slab constitutional deductions.', btn: 'Open Screen Stats', action: () => openScreenTimeStatsModal('monthly') },
-        { id: 't13', cat: 'ANALYTICS',  icon: 'emoji_events',    title: 'Academic Screen-Penalty Waiver', desc: 'Waive today\'s mobile deduction if mobile was used strictly for lectures.', btn: 'Apply Study Waiver', action: () => waiveTodayMobilePenaltyForStudy() },
+        { id: 't13', cat: 'ANALYTICS',  icon: 'emoji_events',    title: 'Academic Screen-Penalty Waiver', desc: `Waive today's mobile deduction for genuine lectures (${getMonthlyWaiverCount()}/3 used this month).`, btn: 'Apply Study Waiver', action: () => waiveTodayMobilePenaltyForStudy() },
+        { id: 't17', cat: 'ANALYTICS',  icon: 'assignment',      title: 'Monthly Executive A4 Report Card', desc: 'Generate 1-click printable Monthly Dossier with KPIs, Mastery & Behavioral Mirror.', btn: 'Open Report Card', action: () => openMonthlyExecutiveReportCard() },
+        { id: 't18', cat: 'STUDY',      icon: 'tune',            title: 'Universal Module Customizer',  desc: 'Switch presets (UPSC, SSC, JEE/NEET, Coding) or edit custom modules & weightages.', btn: 'Customize Modules', action: () => openModuleCustomizerModal() },
+        { id: 't19', cat: 'GOVERNANCE', icon: 'gpp_good',        title: 'Strict Discipline Mode',       desc: `Lock Skip Timer & Verify All shortcuts in Parliament (${isStrict ? 'CURRENTLY ON' : 'CURRENTLY OFF'}).`, btn: isStrict ? 'Turn Strict OFF' : 'Turn Strict ON', action: () => toggleStrictDisciplineMode() },
         { id: 't14', cat: 'GOVERNANCE', icon: 'post_add',        title: 'Introduce Legislative Bill',   desc: 'Draft a new Article, Rule, or Amendment for the 250-Member General Assembly.', btn: 'Draft Bill', action: () => openNewDraftModal() },
         { id: 't15', cat: 'GOVERNANCE', icon: 'menu_book',       title: 'Supreme Constitution Chancery', desc: 'Browse enacted Articles, Rules & Schedules in the 2-column Charter reader.', btn: 'Open Chancery', action: () => renderTab('constitution') },
         { id: 't16', cat: 'GOVERNANCE', icon: 'history_edu',     title: 'A4 Bill Lifecycle Archive',    desc: 'Inspect full passage transcripts, vote tallies & judicial orders.', btn: 'View Archive', action: () => switchSovereignOffice('History') }
@@ -244,9 +389,73 @@ async function renderToolsHubView(container) {
    ========================================================================== */
 let customTimerInterval = null;
 let customTimerTotalSeconds = 25 * 60;
+let customTimerElapsedSeconds = 0;
 let customTimerRunning = false;
 
+function populateStudyTimerModuleSelect() {
+    const sel = document.getElementById('timer-module-select');
+    if (!sel) return;
+    const prev = sel.value;
+    const schema = getActiveMandateSchema();
+    sel.innerHTML = schema.map(u => `<option value="${escHtml(u.id)}">${escHtml(u.title)} (${u.weight}%)</option>`).join('')
+        + `<option value="general_deep_work">General Deep-Work / Mock Exam</option>`;
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    updateTimerTodayDeepWorkPill();
+}
+
+function updateTimerTodayDeepWorkPill() {
+    const pill = document.getElementById('timer-today-deepwork-pill');
+    if (!pill || typeof getDeepWorkStats !== 'function') return;
+    const dwToday = getDeepWorkStats('today', TODAY_STR);
+    const dwWeek = getDeepWorkStats('weekly', TODAY_STR);
+    const dayMin = Math.floor((dwToday.totalSec || 0) / 60);
+    const weekMin = Math.floor((dwWeek.totalSec || 0) / 60);
+    pill.textContent = `Today Deep Work: ${Math.floor(dayMin / 60)}h ${dayMin % 60}m • 7-Day Total: ${Math.floor(weekMin / 60)}h ${weekMin % 60}m`;
+}
+
+function recordCompletedStudySession(minutesSpent) {
+    const mins = Math.max(1, Math.round(minutesSpent));
+    const sel = document.getElementById('timer-module-select');
+    const unitId = sel ? sel.value : 'general_deep_work';
+    const unitTitle = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : 'Deep Work';
+    const goal = document.getElementById('timer-task-name')?.value.trim() || 'Focused Study Session';
+    if (!Array.isArray(portalDB.studySessions)) portalDB.studySessions = [];
+    portalDB.studySessions.unshift({
+        id: 'ss_' + Date.now(),
+        date: TODAY_STR,
+        unitId,
+        unitTitle,
+        moduleTitle: unitTitle,
+        goal,
+        minutes: mins,
+        durationSec: mins * 60,
+        loggedAt: new Date().toISOString()
+    });
+    saveDB(false);
+    updateTimerTodayDeepWorkPill();
+    showToast(`Deep-Work Logged: ${mins}m under ${unitTitle} (+10 Mandate Pts)`);
+}
+
+function logCurrentTimerSessionManually() {
+    const mins = Math.floor(customTimerElapsedSeconds / 60);
+    if (mins < 1) {
+        const plannedMin = (parseInt(document.getElementById('timer-input-hr')?.value) || 0) * 60
+            + (parseInt(document.getElementById('timer-input-min')?.value) || 0);
+        if (plannedMin <= 0) {
+            showToast('Run the timer or enter minutes to log a Deep-Work session.');
+            return;
+        }
+        const ok = window.confirm(`Timer hasn't elapsed 1 full minute yet. Log ${plannedMin} minutes manually?`);
+        if (!ok) return;
+        recordCompletedStudySession(plannedMin);
+        return;
+    }
+    recordCompletedStudySession(mins);
+    customTimerElapsedSeconds = 0;
+}
+
 function openTimerModal() {
+    populateStudyTimerModuleSelect();
     openOverlay('timer-modal-overlay');
 }
 
@@ -264,6 +473,7 @@ function setAndStartCustomTimer() {
     const goal = document.getElementById('timer-task-name').value.trim() || 'Deep-Work Session';
 
     customTimerTotalSeconds = (hr * 3600) + (min * 60) + sec;
+    customTimerElapsedSeconds = 0;
     if (customTimerTotalSeconds <= 0) {
         showToast('Enter a duration greater than 0.');
         return;
@@ -279,12 +489,18 @@ function setAndStartCustomTimer() {
     customTimerInterval = setInterval(() => {
         if (customTimerTotalSeconds > 0) {
             customTimerTotalSeconds--;
+            customTimerElapsedSeconds++;
             updateCustomTimerDisplay();
         } else {
             clearInterval(customTimerInterval);
             customTimerRunning = false;
             playTacticalSound('fanfare');
-            showToast('Study Timer Completed!');
+            if (customTimerElapsedSeconds >= 60) {
+                recordCompletedStudySession(customTimerElapsedSeconds / 60);
+                customTimerElapsedSeconds = 0;
+            } else {
+                showToast('Study Timer Completed!');
+            }
             const miniEl = document.getElementById('header-timer-mini');
             if (miniEl) miniEl.textContent = 'Done!';
         }
@@ -303,12 +519,18 @@ function pauseResumeCustomTimer() {
         customTimerInterval = setInterval(() => {
             if (customTimerTotalSeconds > 0) {
                 customTimerTotalSeconds--;
+                customTimerElapsedSeconds++;
                 updateCustomTimerDisplay();
             } else {
                 clearInterval(customTimerInterval);
                 customTimerRunning = false;
                 playTacticalSound('fanfare');
-                showToast('Study Timer Completed!');
+                if (customTimerElapsedSeconds >= 60) {
+                    recordCompletedStudySession(customTimerElapsedSeconds / 60);
+                    customTimerElapsedSeconds = 0;
+                } else {
+                    showToast('Study Timer Completed!');
+                }
             }
         }, 1000);
         showToast('Timer Resumed');
@@ -319,6 +541,7 @@ function resetCustomTimer() {
     if (customTimerInterval) clearInterval(customTimerInterval);
     customTimerRunning = false;
     customTimerTotalSeconds = 25 * 60;
+    customTimerElapsedSeconds = 0;
     const hrEl = document.getElementById('timer-input-hr');
     const minEl = document.getElementById('timer-input-min');
     const secEl = document.getElementById('timer-input-sec');

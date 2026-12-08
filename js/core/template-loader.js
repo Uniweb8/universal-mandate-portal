@@ -1,9 +1,8 @@
 /* ==========================================================================
-   js/core/template-loader.js — Modular HTML View Loader & HD Print Trigger
-   Loads separate HTML files from views/*.html over HTTP/HTTPS (GitHub Pages
-   & Live Preview), with embedded fallback support for offline file:// / APK.
+   js/core/template-loader.js — Cache-Busted HTML View Loader & HD Print
    ========================================================================== */
 
+const APP_ASSET_VERSION = '2.1';
 const viewTemplateCache = {};
 
 async function loadViewTemplate(viewFileName) {
@@ -11,7 +10,7 @@ async function loadViewTemplate(viewFileName) {
         return viewTemplateCache[viewFileName];
     }
     try {
-        const resp = await fetch(`views/${viewFileName}`, { cache: 'no-cache' });
+        const resp = await fetch(`views/${viewFileName}?v=${APP_ASSET_VERSION}`, { cache: 'no-store' });
         if (resp.ok) {
             const html = await resp.text();
             viewTemplateCache[viewFileName] = html;

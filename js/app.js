@@ -8,6 +8,27 @@ let currentTab = 'home';
 let calMonth = new Date().getMonth();
 let calYear = new Date().getFullYear();
 window.hasInitialBootRendered = false;
+window.deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    window.deferredInstallPrompt = e;
+});
+
+// Register Offline PWA Service Worker on production origins ONLY (skip localhost for instant live dev preview)
+if ('serviceWorker' in navigator) {
+    const isLocalPreview = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.protocol === 'file:';
+    if (!isLocalPreview) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    } else {
+        // Ensure no stale service worker interferes with local live preview
+        navigator.serviceWorker.getRegistrations().then(regs => {
+            regs.forEach(r => r.unregister());
+        }).catch(() => {});
+    }
+}
 
 function updateLiveClock() {
     const now = new Date();
@@ -97,10 +118,13 @@ window.addEventListener('DOMContentLoaded', async () => {
     calMonth = new Date().getMonth();
     calYear = new Date().getFullYear();
 
-    // Mount all 7 Overlay Modals from views/modals.html
+    // Mount all Overlay Modals from views/modals.html
     const modalsRoot = document.getElementById('modals-root');
     if (modalsRoot) {
         modalsRoot.innerHTML = await loadViewTemplate('modals.html');
+        if (typeof populateStudyTimerModuleSelect === 'function') {
+            populateStudyTimerModuleSelect();
+        }
     }
 
     triggerAutoWakeupSensingForToday();

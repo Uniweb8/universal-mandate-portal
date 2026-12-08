@@ -26,9 +26,72 @@
         <div>
             <span class="mono-pill">COMMAND UTILITIES &amp; ARCHIVES</span>
             <h1 class="editorial-title">Universal Command &amp; Productivity Hub</h1>
-            <p class="muted-sub">Streamlined, non-duplicate utilities for Cloud Backup, Focus Audio, Study Queues &amp; Topic Search</p>
+            <p class="muted-sub">Reward Store, Victory Ledger, PWA &amp; APK Downloads, Strict Mode, Cloud Backup &amp; Topic Search</p>
         </div>
-        <div id="hub-audio-btn-mount"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div id="hub-audio-btn-mount"></div>
+            <button type="button" id="hub-strict-mode-btn" class="btn btn-outline btn-sm" onclick="toggleStrictDisciplineMode()">
+                <span class="material-symbols-outlined">gpp_good</span>
+                <span id="hub-strict-mode-label">Strict Mode: OFF</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- APP INSTALL (PWA) & DIRECT ANDROID APK DOWNLOAD CENTER -->
+    <div class="surface-card pwa-apk-banner">
+        <div class="pwa-apk-left">
+            <div class="pwa-apk-icon">
+                <span class="material-symbols-outlined">install_mobile</span>
+            </div>
+            <div>
+                <span class="mono-pill" style="background:#E0F2FE; color:#0284C7; border-color:#7DD3FC;">OFFLINE PWA &amp; ANDROID APP</span>
+                <h3 style="margin-top:3px; color:var(--navy); font-size:1rem;">Install as Native App or Download Latest APK</h3>
+                <p class="muted-sub">Works offline with instant background sync. Install directly on Phone / Desktop or grab the signed APK release from GitHub.</p>
+            </div>
+        </div>
+        <div class="pwa-apk-actions">
+            <button type="button" id="pwa-install-btn" class="btn btn-primary btn-sm" onclick="triggerPWAInstall()">
+                <span class="material-symbols-outlined">download_for_offline</span> Install Web App (PWA)
+            </button>
+            <a class="btn btn-emerald btn-sm" href="https://github.com/Uniweb8/universal-mandate-portal/releases/latest" target="_blank" rel="noopener">
+                <span class="material-symbols-outlined">android</span> Download Android APK
+            </a>
+        </div>
+    </div>
+
+    <!-- POSITIVE DOPAMINE ECONOMY: REWARD STORE & VICTORY LEDGER -->
+    <div class="hub-dopamine-grid">
+        <div class="surface-card reward-store-card">
+            <div class="wp-head" style="justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="material-symbols-outlined" style="color:var(--gold);">redeem</span>
+                    <h3>Earned Reward Store</h3>
+                </div>
+                <span class="mono-pill pill-gold" id="hub-points-balance">0 Pts Available</span>
+            </div>
+            <p class="muted-sub" style="margin-bottom:8px;">Earn points from Gold Stars (+50), Silver Stars (+25), Study Sessions (+10), Victories (+10), &amp; Revisions (+5).</p>
+            <div class="inline-input-row" style="margin-bottom:10px;">
+                <input type="text" id="reward-title-input" class="form-input" placeholder="New reward (e.g., 1 Hr Cricket / Outing)...">
+                <input type="number" id="reward-cost-input" class="form-input" style="max-width:90px;" min="10" step="5" value="100" placeholder="Pts">
+                <button type="button" class="btn btn-gold btn-sm" onclick="addCustomRewardItem()">Add</button>
+            </div>
+            <div class="wp-scroll-list" id="hub-rewards-list"></div>
+        </div>
+
+        <div class="surface-card victory-ledger-card">
+            <div class="wp-head" style="justify-content:space-between;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="material-symbols-outlined" style="color:var(--emerald);">military_tech</span>
+                    <h3>Personal Victory Ledger (<span id="hub-victory-count">0</span>)</h3>
+                </div>
+                <span class="mono-pill" style="background:var(--emerald-soft); color:var(--emerald);">+10 Pts / Win</span>
+            </div>
+            <div class="inline-input-row" style="margin-bottom:10px;">
+                <input type="text" id="victory-new-input" class="form-input" placeholder="Log a genuine daily win or breakthrough...">
+                <button type="button" class="btn btn-emerald btn-sm" onclick="addManualVictoryEntry()">Log Win</button>
+            </div>
+            <div class="wp-scroll-list" id="hub-victory-list"></div>
+        </div>
     </div>
 
     <!-- 3 INTERACTIVE WORKSPACES: BACKLOG, REVISION QUEUE & LECTURE TOPIC EXPLORER -->

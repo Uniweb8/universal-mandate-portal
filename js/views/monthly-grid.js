@@ -48,11 +48,13 @@ async function renderMonthlyReport(container) {
         const isFuture = dateStr > TODAY_STR;
 
         // Rich per-day micro-metrics
+        const activeSchema = getActiveMandateSchema();
+        const isFrozen = Boolean(portalDB.streakFreezes && portalDB.streakFreezes[dateStr]);
         let completedModules = 0;
         let runKm = 0;
         if (rep) {
             const safeRep = ensureReportStructure(rep);
-            MANDATE_SCHEMA.forEach(u => {
+            activeSchema.forEach(u => {
                 if (getUnitEarnedPercentage(safeRep, u) > 0) completedModules++;
             });
             runKm = parseFloat(safeRep.runningData.totalRunDistanceKm || safeRep.runningData.runKm) || 0;
@@ -61,7 +63,10 @@ async function renderMonthlyReport(container) {
 
         let cellClass = '';
         let barColor = '#CBD5E1';
-        if (isFuture && !isTouched) {
+        if (isFrozen) {
+            cellClass = 'tier-shield-freeze';
+            barColor = '#0284C7';
+        } else if (isFuture && !isTouched) {
             cellClass = 'tier-future-neutral';
             neutralFutureCount++;
         } else if (pct <= 33) {
@@ -105,8 +110,11 @@ async function renderMonthlyReport(container) {
         let metaChipsHtml = '';
         if (showData) {
             const chips = [];
+            if (isFrozen) {
+                chips.push(`<span class="cell-chip chip-shield">🛡️ Shield</span>`);
+            }
             if (completedModules > 0) {
-                chips.push(`<span class="cell-chip chip-mod">${completedModules}/10 Mod</span>`);
+                chips.push(`<span class="cell-chip chip-mod">${completedModules}/${activeSchema.length} Mod</span>`);
             }
             if (runKm > 0) {
                 chips.push(`<span class="cell-chip chip-run">${runKm} km</span>`);

@@ -35,6 +35,13 @@ function renderDailyReportPage(container, dateStr, isModal = false) {
     const silverStar = getDayBoxingSilverStar(dateStr);
     const domScope = isModal ? 'modal' : 'page';
 
+    const activeSchema = getActiveMandateSchema();
+    const isLocked = isPastDateLocked(dateStr);
+    const isFrozen = Boolean(portalDB.streakFreezes && portalDB.streakFreezes[dateStr]);
+    const monthFreezesUsed = getMonthlyFreezeCount(dateStr.slice(0, 7));
+    const dwTodayMin = (typeof getDeepWorkStats === 'function') ? Math.floor((getDeepWorkStats('today', dateStr).totalSec || 0) / 60) : 0;
+    const dwTodayTxt = dwTodayMin > 0 ? ` • Deep Work: ${Math.floor(dwTodayMin / 60)}h ${dwTodayMin % 60}m` : '';
+
     let html = `
         ${!isModal ? `
         <div class="view-toolbar no-print">
@@ -65,8 +72,9 @@ function renderDailyReportPage(container, dateStr, isModal = false) {
                         Daily Mandate Completion
                         <span id="fg-stars-${domScope}" style="color:#D97706;">${starsStr}</span>
                         <span id="fg-silver-${domScope}">${silverStar ? ' 🥈★' : ''}</span>
+                        ${isFrozen ? '<span class="mono-pill" style="background:#E0F2FE; color:#0284C7; border-color:#7DD3FC; margin-left:6px;">🛡️ Streak Shield</span>' : ''}
                     </div>
-                    <div class="fp-date">${formatDisplayDate(dateStr)}${dateStr === TODAY_STR ? ' (Today)' : ''}</div>
+                    <div class="fp-date">${formatDisplayDate(dateStr)}${dateStr === TODAY_STR ? ' (Today)' : ''}${dwTodayTxt}</div>
                     <div class="fp-breakdown" id="fg-penalty-breakdown-${domScope}">
                         Earned: ${rawPct}% &nbsp;|&nbsp; Penalty: -${penaltyPct}% &nbsp;|&nbsp; Net: ${totalPct}%
                     </div>
@@ -83,7 +91,21 @@ function renderDailyReportPage(container, dateStr, isModal = false) {
             </div>
         </div>
 
-        <!-- DATE SELECTOR, 05:00 AM WAKEUP & PRIMARY DIRECTIVE -->
+        ${isLocked ? `
+        <div class="day-lock-banner no-print">
+            <div class="dlb-left">
+                <span class="material-symbols-outlined">lock</span>
+                <div>
+                    <strong>24-Hour Anti-Cheating Seal Active</strong>
+                    <div class="dlb-sub">Past reports older than yesterday are sealed to keep your discipline record authentic.</div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" onclick="unlockPastDateWithReason('${dateStr}', ${isModal})">
+                <span class="material-symbols-outlined">lock_open</span> Unlock with Reason
+            </button>
+        </div>` : ''}
+
+        <!-- DATE SELECTOR, 05:00 AM WAKEUP, STREAK SHIELD & PRIMARY DIRECTIVE -->
         <div class="surface-card" style="margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -93,27 +115,55 @@ function renderDailyReportPage(container, dateStr, isModal = false) {
                     ${dateStr !== TODAY_STR ? `<button type="button" class="btn btn-gold btn-sm" onclick="changeActiveReportDate('${TODAY_STR}', ${isModal})">Today</button>` : ''}
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn ${report.checks['ex_wakeup'] ? 'btn-emerald' : 'btn-outline'} btn-sm" onclick="logWakeupTime('${dateStr}', ${isModal})">
+                    <button type="button" class="btn ${report.checks['ex_wakeup'] ? 'btn-emerald' : 'btn-outline'} btn-sm" ${isLocked ? 'disabled' : ''} onclick="logWakeupTime('${dateStr}', ${isModal})">
                         <span class="material-symbols-outlined">wb_twilight</span>
                         <span id="wakeup-btn-txt-${domScope}">${report.checks['ex_wakeup'] ? `05:00 AM Dawn (${report.wakeupLog || 'Logged'}) ✓` : 'Log 05:00 AM Wakeup (0.5%)'}</span>
                     </button>
-                    <button type="button" class="btn btn-soft-emerald btn-sm" onclick="markAllUnits('${dateStr}', true, ${isModal})">
+                    <button type="button" class="btn ${isFrozen ? 'btn-soft-indigo' : 'btn-outline'} btn-sm" onclick="toggleStreakFreezeForDate('${dateStr}', ${isModal})" title="Protect active streak during genuine illness or travel (Max 2/month)">
+                        <span class="material-symbols-outlined">shield</span>
+                        <span>${isFrozen ? 'Shield Active ✓' : `Sick Shield (${2 - monthFreezesUsed}/2)`}</span>
+                    </button>
+                    <button type="button" class="btn btn-soft-emerald btn-sm" ${isLocked ? 'disabled' : ''} onclick="confirmAndMarkAllUnits('${dateStr}', ${isModal})">
                         <span class="material-symbols-outlined">done_all</span> Check All
                     </button>
-                    <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteDayReport('${dateStr}', ${isModal})">
+                    <button type="button" class="btn btn-danger-outline btn-sm" ${isLocked ? 'disabled' : ''} onclick="deleteDayReport('${dateStr}', ${isModal})">
                         <span class="material-symbols-outlined">restart_alt</span> Reset Day
                     </button>
                 </div>
             </div>
 
-            <input type="text" class="form-input" value="${escHtml(report.instruction || '')}"
+            <input type="text" class="form-input" value="${escHtml(report.instruction || '')}" ${isLocked ? 'disabled' : ''}
                 placeholder="Primary Daily Directive / Focus Summary (shown on Weekly & Monthly views)..."
                 oninput="updateDayInstruction('${dateStr}', this.value)">
         </div>
+
+        <div class="${isLocked ? 'locked-report-body' : ''}">
+
+        <!-- MORNING PLAN: 3 NON-NEGOTIABLE TARGETS -->
+        <div class="morning-ritual-card">
+            <div class="mr-header">
+                <div>
+                    <span class="mono-pill pill-gold">MORNING RITUAL • 3 NON-NEGOTIABLES</span>
+                    <h3>Today's Top 3 Mission Targets</h3>
+                </div>
+                <span class="mr-count">${report.morningPlan.filter(t => t.done).length} / 3 Completed</span>
+            </div>
+            <div class="morning-targets-grid">
+                ${report.morningPlan.slice(0, 3).map((tgt, idx) => `
+                    <div class="morning-target-item ${tgt.done ? 'done-target' : ''}">
+                        <button type="button" class="mandate-checkbox ${tgt.done ? 'checked' : ''}" onclick="toggleMorningTarget('${dateStr}', ${idx}, ${isModal})" aria-label="Toggle Target ${idx + 1}">
+                            <span class="material-symbols-outlined">check</span>
+                        </button>
+                        <input type="text" class="form-input" placeholder="Non-Negotiable #${idx + 1} (e.g., 50 Math PYQs / 5KM Run)..."
+                            value="${escHtml(tgt.text || '')}" oninput="saveMorningTargetText('${dateStr}', ${idx}, this.value)">
+                    </div>
+                `).join('')}
+            </div>
+        </div>
     `;
 
-    // RENDER ALL 10 MODULES
-    MANDATE_SCHEMA.forEach(unit => {
+    // RENDER ALL ACTIVE MODULES
+    activeSchema.forEach(unit => {
         const earned = getUnitEarnedPercentage(report, unit);
         const isFull = Math.abs(earned - unit.weight) < 0.02;
         const unitNoteVal = (report.unitNotes && report.unitNotes[unit.id]) ? report.unitNotes[unit.id] : '';
@@ -722,7 +772,29 @@ function renderDailyReportPage(container, dateStr, isModal = false) {
             </div>
         </div>
 
-        <button type="button" class="btn btn-primary btn-block" style="margin-top:16px;" onclick="submitAndConfirmReport('${dateStr}', ${isModal})">
+        <!-- NIGHT 2-MINUTE CLOSURE RITUAL (VICTORY LEDGER FEED) -->
+        <div class="night-closure-card">
+            <div class="nc-header">
+                <span class="mono-pill" style="background:#EDE9FE; color:#6D28D9; border-color:#C4B5FD;">NIGHT 2-MINUTE CLOSURE RITUAL</span>
+                <h3>Seal the Day &amp; Log Your Victory</h3>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+                <div>
+                    <label class="field-label" style="color:var(--emerald);">Today's #1 Win (Auto-Saved to Victory Ledger +10 Pts)</label>
+                    <input type="text" class="form-input" placeholder="e.g., Finished 5KM run + 2 Math chapters without phone distraction"
+                        value="${escHtml(report.nightClosure.todayWin || '')}" oninput="updateNightClosureField('${dateStr}', 'todayWin', this.value)">
+                </div>
+                <div>
+                    <label class="field-label" style="color:var(--indigo);">Tomorrow's #1 Improvement Focus</label>
+                    <input type="text" class="form-input" placeholder="e.g., Start P2I lecture immediately at 07:00 AM"
+                        value="${escHtml(report.nightClosure.tomorrowFix || '')}" oninput="updateNightClosureField('${dateStr}', 'tomorrowFix', this.value)">
+                </div>
+            </div>
+        </div>
+
+        </div><!-- /.locked-report-body -->
+
+        <button type="button" class="btn btn-primary btn-block" style="margin-top:16px;" ${isLocked ? 'disabled' : ''} onclick="submitAndConfirmReport('${dateStr}', ${isModal})">
             <span class="material-symbols-outlined">verified</span>
             Save &amp; Seal Complete Daily Report (Net: <span id="bottom-btn-pct-${domScope}">${totalPct}%</span>)
         </button>
@@ -795,7 +867,7 @@ function refreshReportDOMSurgically(dateStr, isModal) {
         boxSubTextEl.textContent = report.boxingMinutes !== '' ? `${report.boxingMinutes} Min (${boxInfo.weight}%${boxInfo.silverStar ? ' + Silver Star' : ''})` : 'Select Duration (0–40m)';
     }
 
-    MANDATE_SCHEMA.forEach(unit => {
+    getActiveMandateSchema().forEach(unit => {
         const earned = getUnitEarnedPercentage(report, unit);
         const isFull = Math.abs(earned - unit.weight) < 0.02;
 
@@ -881,9 +953,11 @@ function switchMathSectionMode(dateStr, newMode, isModal) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport();
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.mathActiveMode = newMode;
-    const mathUnit = MANDATE_SCHEMA.find(u => u.id === 'unit_3_math');
-    if (newMode === 'lecture') mathUnit.practiceItems.forEach(i => rep.checks[i.id] = false);
-    else mathUnit.lectureItems.forEach(i => rep.checks[i.id] = false);
+    const mathUnit = getActiveMandateSchema().find(u => u.type === 'math_special');
+    if (mathUnit) {
+        if (newMode === 'lecture') mathUnit.practiceItems.forEach(i => rep.checks[i.id] = false);
+        else mathUnit.lectureItems.forEach(i => rep.checks[i.id] = false);
+    }
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
 }
@@ -900,7 +974,7 @@ function selectParchamCompletionTier(dateStr, tierId, isModal) {
 function toggleUnitMasterAll(dateStr, unitId, isModal) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport();
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
-    const unit = MANDATE_SCHEMA.find(u => u.id === unitId);
+    const unit = getActiveMandateSchema().find(u => u.id === unitId);
     if (!unit) return;
 
     const turnOn = getUnitEarnedPercentage(rep, unit) < unit.weight;
@@ -924,8 +998,9 @@ function toggleGroupMaster(dateStr, groupType, isModal) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport();
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     if (groupType === 'exercise') {
-        const turnOn = getUnitEarnedPercentage(rep, MANDATE_SCHEMA[0]) < 18.5;
-        MANDATE_SCHEMA[0].subItems.forEach(s => rep.checks[s.id] = turnOn);
+        const exUnit = getActiveMandateSchema().find(u => u.type === 'exercise_complex') || MANDATE_SCHEMA[0];
+        const turnOn = getUnitEarnedPercentage(rep, exUnit) < exUnit.weight;
+        exUnit.subItems.forEach(s => rep.checks[s.id] = turnOn);
         rep.runningData.runningCapTier = turnOn ? '5KM_PLUS' : '';
         rep.fullSetChoice = turnOn ? 'YES' : '';
         rep.meditationMinutes = turnOn ? '40' : '';
@@ -937,10 +1012,16 @@ function toggleGroupMaster(dateStr, groupType, isModal) {
     }
 }
 
+function confirmAndMarkAllUnits(dateStr, isModal) {
+    const ok = window.confirm(`Confirm: Mark ALL modules as 100% completed for ${formatDisplayDate(dateStr)}? Only confirm if you genuinely completed every target.`);
+    if (!ok) return;
+    markAllUnits(dateStr, true, isModal);
+}
+
 function markAllUnits(dateStr, state, isModal) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport();
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
-    MANDATE_SCHEMA.forEach(unit => {
+    getActiveMandateSchema().forEach(unit => {
         if (unit.type === 'exercise_complex') {
             unit.subItems.forEach(s => rep.checks[s.id] = state);
             rep.runningData.runningCapTier = state ? '5KM_PLUS' : '';
@@ -965,10 +1046,92 @@ function markAllUnits(dateStr, state, isModal) {
 }
 
 function deleteDayReport(dateStr, isModal) {
+    const ok = window.confirm(`Reset ALL checks, notes, and telemetry for ${formatDisplayDate(dateStr)}? You can undo within 5 seconds.`);
+    if (!ok) return;
+    const backupSnapshot = JSON.parse(JSON.stringify(portalDB.reports[dateStr] || createBlankReport('')));
     portalDB.reports[dateStr] = createBlankReport('');
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
-    showToast('Daily Report Reset');
+    showToast(`Report Reset for ${formatDisplayDate(dateStr)}`, {
+        undoLabel: 'Undo Reset',
+        duration: 5500,
+        onUndo: () => {
+            portalDB.reports[dateStr] = ensureReportStructure(backupSnapshot);
+            saveDB(false);
+            renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
+            showToast('Daily Report Restored ✓');
+        }
+    });
+}
+
+function unlockPastDateWithReason(dateStr, isModal) {
+    const reason = window.prompt(`Enter genuine reason to unlock past report (${formatDisplayDate(dateStr)}):`, '');
+    if (!reason || reason.trim().length < 5) {
+        showToast('Unlock cancelled — enter a valid reason (min 5 characters).');
+        return;
+    }
+    if (!portalDB.dayLockOverrides) portalDB.dayLockOverrides = {};
+    portalDB.dayLockOverrides[dateStr] = {
+        reason: reason.trim(),
+        unlockedAt: new Date().toISOString()
+    };
+    saveDB(false);
+    renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
+    showToast(`Past Date Unlocked & Logged in Audit Trail`);
+}
+
+function toggleStreakFreezeForDate(dateStr, isModal) {
+    if (!portalDB.streakFreezes) portalDB.streakFreezes = {};
+    const ym = dateStr.slice(0, 7);
+    if (portalDB.streakFreezes[dateStr]) {
+        delete portalDB.streakFreezes[dateStr];
+        saveDB(false);
+        renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
+        showToast('Streak Shield Removed for ' + formatDisplayDate(dateStr));
+        return;
+    }
+    const used = getMonthlyFreezeCount(ym);
+    if (used >= 2) {
+        showToast('Monthly limit reached: Max 2 Sick/Emergency Shields per month.');
+        return;
+    }
+    const reason = window.prompt('Emergency / Sick-Day Shield protects your active streak without awarding stars. Enter reason (e.g., Fever / Exam Travel):', 'Rest & Recovery');
+    if (reason === null) return;
+    portalDB.streakFreezes[dateStr] = {
+        reason: (reason || 'Recovery Shield').trim(),
+        appliedAt: new Date().toISOString()
+    };
+    playTacticalSound('tick');
+    saveDB(false);
+    renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
+    showToast('🛡️ Streak Shield Activated for ' + formatDisplayDate(dateStr));
+}
+
+function toggleMorningTarget(dateStr, idx, isModal) {
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    if (rep.morningPlan[idx]) {
+        rep.morningPlan[idx].done = !rep.morningPlan[idx].done;
+        playTacticalSound('tick');
+        saveDB(false);
+        renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
+    }
+}
+
+function saveMorningTargetText(dateStr, idx, text) {
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    if (rep.morningPlan[idx]) {
+        rep.morningPlan[idx].text = text;
+        saveDB(false);
+    }
+}
+
+function updateNightClosureField(dateStr, field, val) {
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    rep.nightClosure[field] = val;
+    saveDB(false);
 }
 
 function updateDayInstruction(dateStr, text) {
@@ -1157,8 +1320,26 @@ function changeActiveReportDate(newDateStr, isModal) {
 }
 
 function submitAndConfirmReport(dateStr, isModal) {
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const winTxt = (rep.nightClosure && rep.nightClosure.todayWin) ? rep.nightClosure.todayWin.trim() : '';
+    if (winTxt) {
+        rep.nightClosure.sealed = true;
+        if (!Array.isArray(portalDB.victoryLedger)) portalDB.victoryLedger = [];
+        const existingIdx = portalDB.victoryLedger.findIndex(v => v.date === dateStr);
+        if (existingIdx !== -1) {
+            portalDB.victoryLedger[existingIdx].win = winTxt;
+            portalDB.victoryLedger[existingIdx].score = calculateReportPercentage(dateStr);
+        } else {
+            portalDB.victoryLedger.unshift({
+                id: 'win_' + Date.now(),
+                date: dateStr,
+                win: winTxt,
+                score: calculateReportPercentage(dateStr)
+            });
+        }
+    }
     saveDB(false);
     playTacticalSound('fanfare');
-    showToast(`Daily Report Sealed • Net Score: ${calculateReportPercentage(dateStr)}%`);
+    showToast(`Daily Report Sealed • Net Score: ${calculateReportPercentage(dateStr)}%${winTxt ? ' • Victory Logged (+10 Pts)' : ''}`);
     if (isModal) closeOverlay('date-editor-overlay');
 }

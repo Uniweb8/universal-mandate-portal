@@ -404,7 +404,88 @@
     .hero-kpi-strip { grid-template-columns: repeat(3, 1fr); }
     .home-reports-grid { grid-template-columns: 1fr; }
     .home-utility-bar { grid-template-columns: 1fr; }
+    .home-smart-grid { grid-template-columns: 1fr; }
 }
+
+/* Home Smart Strip: Spaced Repetition (#8) & Personal Behavioral Mirror (#10) */
+.home-smart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 14px 0 18px 0;
+}
+
+.spaced-rev-card {
+    background: linear-gradient(155deg, #FFFFFF 0%, #EEF2FF 55%, #E0E7FF 100%);
+    border: 1.5px solid #A5B4FC;
+    padding: 16px 18px;
+}
+
+.insights-card {
+    background: linear-gradient(155deg, #FFFFFF 0%, #F5F3FF 55%, #FDF2F8 100%);
+    border: 1.5px solid #D8B4FE;
+    padding: 16px 18px;
+}
+
+.smart-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.smart-card-head h3 {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-top: 3px;
+}
+
+.smart-scroll-box {
+    max-height: 195px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.smart-item-row {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 8px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.79rem;
+}
+
+.insight-mini-row {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--indigo);
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+.insight-mini-row .material-symbols-outlined { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.insight-mini-row strong { display: block; color: var(--navy); font-size: 0.8rem; margin-bottom: 1px; }
+.insight-mini-row span { color: var(--text-secondary); }
+.insight-mini-row.tone-indigo  { border-left-color: #4F46E5; }
+.insight-mini-row.tone-indigo .material-symbols-outlined { color: #4F46E5; }
+.insight-mini-row.tone-violet  { border-left-color: #7C3AED; }
+.insight-mini-row.tone-violet .material-symbols-outlined { color: #7C3AED; }
+.insight-mini-row.tone-emerald { border-left-color: #059669; }
+.insight-mini-row.tone-emerald .material-symbols-outlined { color: #059669; }
+.insight-mini-row.tone-crimson { border-left-color: #E11D48; }
+.insight-mini-row.tone-crimson .material-symbols-outlined { color: #E11D48; }
+.insight-mini-row.tone-gold    { border-left-color: #D97706; }
+.insight-mini-row.tone-gold .material-symbols-outlined { color: #D97706; }
 
 @media (max-width: 600px) {
     .home-hero-card { padding: 16px; }

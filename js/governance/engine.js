@@ -380,7 +380,26 @@ function updateLiveChamberCountdownDOM() {
     });
 }
 
+function isStrictDisciplineModeActive() {
+    return Boolean(portalDB && portalDB.settings && portalDB.settings.strictMode);
+}
+
+function toggleStrictDisciplineMode() {
+    if (!portalDB.settings) portalDB.settings = { strictMode: false, activePreset: 'upsc_default' };
+    portalDB.settings.strictMode = !portalDB.settings.strictMode;
+    saveDB(false);
+    showToast(portalDB.settings.strictMode
+        ? 'Strict Discipline Mode ON — Skip Timer & Verify All Qs locked!'
+        : 'Strict Discipline Mode OFF — Standard mode active');
+    if (currentTab === 'features') renderToolsHubView();
+    else if (currentTab === 'governance') renderTab('governance', true);
+}
+
 function fastForwardBillStageTimer(billId) {
+    if (isStrictDisciplineModeActive()) {
+        showToast('Strict Discipline Mode Active: Skipping chamber timers is disabled.');
+        return;
+    }
     const bill = (portalDB.parliamentBills || []).find(b => b.id === billId);
     if (!bill) return;
     const nowMs = Date.now() - 1000;
@@ -399,6 +418,10 @@ function submitChamberQuestionAnswer(billId, chamber) {
     const ansText = inputEl ? inputEl.value.trim() : '';
     if (!ansText) {
         showToast('Please enter a response to the question.');
+        return;
+    }
+    if (isStrictDisciplineModeActive() && ansText.length < 20) {
+        showToast('Strict Mode requires a thoughtful justification (at least 20 characters).');
         return;
     }
 
@@ -458,6 +481,10 @@ function fillQuickTemplateAnswer(billId, templateText) {
 }
 
 function completeAllRemainingQuestionsBatch(billId, chamber) {
+    if (isStrictDisciplineModeActive()) {
+        showToast('Strict Discipline Mode Active: Batch-verifying questions is disabled. Answer thoughtfully one by one.');
+        return;
+    }
     const bill = (portalDB.parliamentBills || []).find(b => b.id === billId);
     if (!bill) return;
     const nowMs = Date.now();

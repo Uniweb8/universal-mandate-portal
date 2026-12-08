@@ -165,20 +165,25 @@ async function renderGeneralAssemblyView(container) {
                 ${bill.stage === 'GA_QUESTION_HOUR' ? `
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                         <span class="mono-pill" style="background:var(--emerald-soft); color:var(--emerald);">QUESTION ${qIndex + 1} OF 25</span>
-                        <button type="button" class="btn btn-soft-emerald btn-sm" onclick="completeAllRemainingQuestionsBatch('${bill.id}', 'GA')">Verify All 25 Qs</button>
+                        ${isStrictDisciplineModeActive()
+                            ? `<span class="mono-pill" style="background:var(--crimson-soft); color:var(--crimson);">Strict Mode: Min 20 Chars</span>`
+                            : `<button type="button" class="btn btn-soft-emerald btn-sm" onclick="completeAllRemainingQuestionsBatch('${bill.id}', 'GA')">Verify All 25 Qs</button>`}
                     </div>
                     <div style="font-size:0.88rem; font-weight:800; color:var(--navy); margin-bottom:10px; line-height:1.45;">${escHtml(activeQText)}</div>
                     <textarea id="q-ans-input-${bill.id}" class="form-textarea" rows="4" placeholder="State your floor justification before the 250 Members..."></textarea>
+                    ${isStrictDisciplineModeActive() ? '' : `
                     <div class="chip-row" style="margin:8px 0 12px 0;">
                         <button type="button" class="chip-btn" onclick="fillQuickTemplateAnswer('${bill.id}', 'Strictly necessary for daily discipline, zero negative side-effects, and aligned with the 10-Module Standard.')">+ Standard Affirmation</button>
-                    </div>
+                    </div>`}
                     <button type="button" class="btn btn-emerald btn-block" onclick="submitChamberQuestionAnswer('${bill.id}', 'GA')">
                         Submit Floor Response (${qIndex + 1}/25) →
                     </button>
                 ` : `
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="field-label" style="margin:0;">Active Floor Stage: ${escHtml(bill.stage)}</span>
-                        <button type="button" class="btn btn-gold btn-sm" onclick="fastForwardBillStageTimer('${bill.id}')">Skip Timer</button>
+                        ${isStrictDisciplineModeActive()
+                            ? `<span class="mono-pill" style="background:var(--crimson-soft); color:var(--crimson);">Strict Timer Locked</span>`
+                            : `<button type="button" class="btn btn-gold btn-sm" onclick="fastForwardBillStageTimer('${bill.id}')">Skip Timer</button>`}
                     </div>
                     <div class="countdown-readout" data-bill-countdown="${bill.id}">00m : 00s</div>
                     ${bill.gaVoteResult ? `
@@ -285,20 +290,25 @@ async function renderSpecialAssemblyView(container) {
                 ${bill.stage === 'SA_QUESTION_HOUR' ? `
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                         <span class="mono-pill" style="background:var(--crimson-soft); color:var(--crimson);">SENATE SCRUTINY ${qIndex + 1} OF 10</span>
-                        <button type="button" class="btn btn-outline btn-sm" onclick="completeAllRemainingQuestionsBatch('${bill.id}', 'SA')">Verify All 10 Qs</button>
+                        ${isStrictDisciplineModeActive()
+                            ? `<span class="mono-pill" style="background:var(--crimson-soft); color:var(--crimson);">Strict Mode: Min 20 Chars</span>`
+                            : `<button type="button" class="btn btn-outline btn-sm" onclick="completeAllRemainingQuestionsBatch('${bill.id}', 'SA')">Verify All 10 Qs</button>`}
                     </div>
                     <div style="font-size:0.88rem; font-weight:800; color:var(--navy); margin-bottom:10px; line-height:1.45;">${escHtml(activeQText)}</div>
                     <textarea id="q-ans-input-${bill.id}" class="form-textarea" rows="4" placeholder="Enter constitutional safeguard justification before the 90 Senators..."></textarea>
+                    ${isStrictDisciplineModeActive() ? '' : `
                     <div class="chip-row" style="margin:8px 0 12px 0;">
                         <button type="button" class="chip-btn" onclick="fillQuickTemplateAnswer('${bill.id}', 'Strict anti-misuse safeguards are embedded and equilibrium across the 10 modules is preserved.')">+ Senate Safeguard Affirmation</button>
-                    </div>
+                    </div>`}
                     <button type="button" class="btn btn-crimson btn-block" onclick="submitChamberQuestionAnswer('${bill.id}', 'SA')">
                         Submit Senate Scrutiny (${qIndex + 1}/10) →
                     </button>
                 ` : `
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="field-label" style="margin:0;">Senate Stage: ${escHtml(bill.stage)}</span>
-                        <button type="button" class="btn btn-gold btn-sm" onclick="fastForwardBillStageTimer('${bill.id}')">Skip Timer</button>
+                        ${isStrictDisciplineModeActive()
+                            ? `<span class="mono-pill" style="background:var(--crimson-soft); color:var(--crimson);">Strict Timer Locked</span>`
+                            : `<button type="button" class="btn btn-gold btn-sm" onclick="fastForwardBillStageTimer('${bill.id}')">Skip Timer</button>`}
                     </div>
                     <div class="countdown-readout" data-bill-countdown="${bill.id}">00m : 00s</div>
                 `}
@@ -371,7 +381,9 @@ async function renderExecutiveCabinetView(container) {
                             ${bill.stage === 'CONST_TRANSFER_32M' ? '32-Minute Constitutional Transfer in Progress' : 'Transferred to Constitution • 24-Hour Enforcement Active'}
                         </div>
                         <div class="countdown-readout" data-bill-countdown="${bill.id}" style="background:#FFFFFF;">00m : 00s</div>
-                        <button type="button" class="btn btn-emerald btn-sm" onclick="fastForwardBillStageTimer('${bill.id}')">Complete Timer Now</button>
+                        ${isStrictDisciplineModeActive()
+                            ? `<span class="mono-pill" style="background:var(--crimson-soft); color:var(--crimson);">Strict Timer Active</span>`
+                            : `<button type="button" class="btn btn-emerald btn-sm" onclick="fastForwardBillStageTimer('${bill.id}')">Complete Timer Now</button>`}
                     </div>
                 ` : isFinalOnlyAccept ? `
                     <div class="surface-card" style="background:var(--emerald-soft); border-color:var(--emerald-border);">
@@ -493,19 +505,24 @@ async function renderJudiciaryCourtView(container) {
                             ${bill.stage === 'JUD_WAIT_1M' ? '1-Minute Judicial Chambers Review' : '29-Second 17-Justice Division Ballot'}
                         </div>
                         <div class="countdown-readout" data-bill-countdown="${bill.id}">00m : 00s</div>
-                        <button type="button" class="btn btn-gold btn-sm" onclick="fastForwardBillStageTimer('${bill.id}')">Complete Timer Now</button>
+                        ${isStrictDisciplineModeActive()
+                            ? `<span class="mono-pill" style="background:var(--crimson-soft); color:var(--crimson);">Strict Timer Locked</span>`
+                            : `<button type="button" class="btn btn-gold btn-sm" onclick="fastForwardBillStageTimer('${bill.id}')">Complete Timer Now</button>`}
                     </div>
                 ` : bill.stage === 'JUD_QUESTION_HOUR' ? `
                     <div class="surface-card" style="border-color:var(--violet-border);">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                             <span class="mono-pill" style="background:var(--violet-soft); color:var(--violet);">JUDICIAL SUBMISSION ${qIndex + 1} OF 9</span>
-                            <button type="button" class="btn btn-outline btn-sm" onclick="completeAllRemainingQuestionsBatch('${bill.id}', 'JUD')">Verify All 9 Qs</button>
+                            ${isStrictDisciplineModeActive()
+                                ? `<span class="mono-pill" style="background:var(--crimson-soft); color:var(--crimson);">Strict Mode: Min 20 Chars</span>`
+                                : `<button type="button" class="btn btn-outline btn-sm" onclick="completeAllRemainingQuestionsBatch('${bill.id}', 'JUD')">Verify All 9 Qs</button>`}
                         </div>
                         <div style="font-size:0.88rem; font-weight:800; color:var(--navy); margin-bottom:8px;">${escHtml(activeQText)}</div>
                         <textarea id="q-ans-input-${bill.id}" class="form-textarea" rows="3" placeholder="Enter constitutional submission before the 17-Justice Bench..."></textarea>
+                        ${isStrictDisciplineModeActive() ? '' : `
                         <div class="chip-row" style="margin:8px 0 10px 0;">
                             <button type="button" class="chip-btn" onclick="fillQuickTemplateAnswer('${bill.id}', 'Complies 100% with the Basic Structure Doctrine, Natural Justice, and Article 1 of the Sovereign Constitution.')">+ Basic Structure Affirmation</button>
-                        </div>
+                        </div>`}
                         <button type="button" class="btn btn-primary btn-block" onclick="submitChamberQuestionAnswer('${bill.id}', 'JUD')">
                             Submit Legal Argument (${qIndex + 1}/9) →
                         </button>

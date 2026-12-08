@@ -39,32 +39,54 @@ async function renderWeeklyReport(container) {
 
     const radarGrid = document.getElementById('weekly-unit-radar-grid');
     if (radarGrid) {
-        radarGrid.innerHTML = MANDATE_SCHEMA.map(u => {
+        const schema = getActiveMandateSchema();
+        const barColors = ['#059669', '#0284C7', '#4F46E5', '#7C3AED', '#D97706', '#DB2777', '#0D9488', '#6D28D9', '#EA580C', '#2563EB'];
+        radarGrid.innerHTML = schema.map((u, idx) => {
             let sumEarned = 0;
             for (let i = 0; i < 7; i++) {
                 const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
                 const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
                 const earned = getUnitEarnedPercentage(portalDB.reports[ds], u);
-                sumEarned += (earned / u.weight) * 100;
+                sumEarned += (earned / Math.max(0.1, u.weight)) * 100;
             }
             const unitAvgPct = Math.round(sumEarned / 7);
+            const col = barColors[idx % barColors.length];
             return `
                 <div class="radar-unit-tile">
                     <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; margin-bottom:5px;">
                         <span>${escHtml(u.title)} (${u.weight}%)</span>
-                        <span style="font-family:var(--font-mono); color:${unitAvgPct >= 75 ? 'var(--emerald)' : 'var(--navy)'};">${unitAvgPct}%</span>
+                        <span style="color:${col};">${unitAvgPct}%</span>
                     </div>
-                    <div style="width:100%; height:6px; background:#E2E8F0; border-radius:99px; overflow:hidden;">
-                        <div style="height:100%; width:${unitAvgPct}%; background:${unitAvgPct >= 75 ? 'var(--emerald)' : 'var(--indigo)'}; border-radius:99px;"></div>
+                    <div style="width:100%; height:7px; background:#E2E8F0; border-radius:99px; overflow:hidden;">
+                        <div style="height:100%; width:${unitAvgPct}%; background:${col}; border-radius:99px;"></div>
                     </div>
                 </div>
             `;
         }).join('');
     }
 
+    const dwWeek = getDeepWorkStats('weekly');
     const daysList = document.getElementById('weekly-days-list');
     if (daysList) {
-        daysList.innerHTML = days.map(d => `
+        const dwCard = `
+            <div class="surface-card" style="margin-bottom:8px; background:linear-gradient(135deg, #EEF2FF, #F5F3FF); border-color:#C4B5FD;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div>
+                        <span class="mono-pill" style="background:#FFFFFF; color:var(--indigo);">7-DAY DEEP-WORK STUDY TIMER LOG</span>
+                        <div style="font-size:0.9rem; font-weight:800; color:var(--navy); margin-top:4px;">
+                            Total Focused Time: ${formatSecToHMS(dwWeek.totalSec)} (${dwWeek.sessionCount} Sessions)
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openTimerModal()">+ Start Study Session</button>
+                </div>
+                ${dwWeek.breakdown.length > 0 ? `
+                    <div class="chip-row" style="margin-top:8px;">
+                        ${dwWeek.breakdown.map(b => `<span class="select-chip" style="background:#FFFFFF;">${escHtml(b.title)}: <b>${formatSecToHMS(b.durationSec)}</b></span>`).join('')}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+        daysList.innerHTML = dwCard + days.map(d => `
             <div class="weekly-day-row" onclick="openDailyReportModal('${d.dateStr}')">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <div>

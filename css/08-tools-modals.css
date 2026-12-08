@@ -162,8 +162,9 @@
     flex-direction: column;
     overflow: hidden;
 }
-.overlay-sm { max-width: 480px; }
+.overlay-sm { max-width: 500px; }
 .overlay-md { max-width: 680px; }
+.overlay-lg { max-width: 860px; }
 .overlay-xl { max-width: 1120px; }
 
 .overlay-header {
@@ -284,12 +285,119 @@
 }
 #toast-box.show {
     opacity: 1;
+    pointer-events: auto;
     transform: translateX(-50%) translateY(0);
 }
 .toast-icon { color: var(--emerald); font-size: 18px; }
+.toast-undo-btn {
+    margin-left: 6px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--indigo);
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+.toast-undo-btn:hover { background: var(--indigo); color: #FFFFFF; }
+
+/* PWA & Direct APK Download Banner */
+.pwa-apk-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 55%, #ECFDF5 100%);
+    border: 1.5px solid #7DD3FC;
+}
+.pwa-apk-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 240px;
+}
+.pwa-apk-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--grad-ocean);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.pwa-apk-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Reward Store & Victory Ledger */
+.hub-dopamine-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.reward-store-card {
+    background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 45%);
+    border: 1.5px solid #FCD34D;
+}
+.victory-ledger-card {
+    background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 45%);
+    border: 1.5px solid #6EE7B7;
+}
+
+/* Universal Module Customizer Rows */
+.customizer-modules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 46vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+.customizer-row {
+    display: grid;
+    grid-template-columns: 74px 1fr 94px auto;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 8px 10px;
+}
+.cr-code {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--indigo);
+    background: var(--indigo-soft);
+    border-radius: 7px;
+    padding: 6px;
+    text-align: center;
+}
+.cr-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+.cr-weight {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.cr-pct-sym { font-weight: 800; color: var(--navy); font-size: 0.82rem; }
 
 @media (max-width: 960px) {
-    .hub-workspaces-grid { grid-template-columns: 1fr; }
+    .hub-workspaces-grid, .hub-dopamine-grid { grid-template-columns: 1fr; }
+    .customizer-row { grid-template-columns: 1fr; }
+    .cr-fields { grid-template-columns: 1fr; }
 }
 @media (max-width: 767px) {
     .overlay-screen { padding: 8px; }

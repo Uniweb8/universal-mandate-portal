@@ -142,7 +142,7 @@ function calculateRawReportPercentage(dateStr) {
     const rep = ensureReportStructure(report);
 
     let total = 0;
-    MANDATE_SCHEMA.forEach(unit => {
+    getActiveMandateSchema().forEach(unit => {
         total += getUnitEarnedPercentage(rep, unit);
     });
     return Math.min(100, Math.round(total * 100) / 100);
@@ -194,17 +194,51 @@ function getStarsForPercentage(pct) {
 function calculateActiveStreak() {
     let streak = 0;
     const now = new Date();
+    const freezes = (portalDB && portalDB.streakFreezes) ? portalDB.streakFreezes : {};
     for (let i = 0; i < 365; i++) {
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
         const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const pct = calculateReportPercentage(ds);
-        if (pct > 0) {
+        const isFrozen = Boolean(freezes[ds]);
+        if (pct > 0 || isFrozen) {
             streak++;
         } else if (i > 0) {
             break;
         }
     }
     return streak;
+}
+
+/* ==========================================================================
+   MANDATE POINTS ECONOMY, WAIVER CAP, STREAK SHIELD & 24H DAY-LOCK HELPERS
+   ========================================================================== */
+function calculateEarnedMandatePoints() {
+    const goldPts = calculateTotalStarsEarned() * 50;
+    const silverPts = calculateTotalSilverStars() * 25;
+    const sessionPts = ((portalDB.studySessions || []).length) * 10;
+    const revPts = Object.values(portalDB.spacedRevisionsDone || {}).filter(Boolean).length * 5;
+    const winPts = ((portalDB.victoryLedger || []).length) * 10;
+    return goldPts + silverPts + sessionPts + revPts + winPts;
+}
+
+function calculateAvailableMandatePoints() {
+    return Math.max(0, calculateEarnedMandatePoints() - (portalDB.spentPoints || 0));
+}
+
+function getMonthlyWaiverCount(ymPrefix = TODAY_STR.slice(0, 7)) {
+    return (portalDB.waiverLog || []).filter(w => w.date && w.date.startsWith(ymPrefix)).length;
+}
+
+function getMonthlyFreezeCount(ymPrefix = TODAY_STR.slice(0, 7)) {
+    return Object.keys(portalDB.streakFreezes || {}).filter(ds => ds.startsWith(ymPrefix)).length;
+}
+
+function isPastDateLocked(dateStr) {
+    if (!dateStr || dateStr >= TODAY_STR) return false;
+    if (portalDB.dayLockOverrides && portalDB.dayLockOverrides[dateStr]) return false;
+    // Allow editing yesterday freely; lock dates strictly older than 1 day unless unlocked with reason
+    const yesterdayStr = getDateOffsetStr(TODAY_STR, -1);
+    return dateStr < yesterdayStr;
 }
 
 function calculateTotalStarsEarned() {
@@ -226,17 +260,18 @@ function getSovereignRankTitle() {
 }
 
 function getWeakestUnitAdvisory() {
-    let lowestUnit = MANDATE_SCHEMA[0];
+    const schema = getActiveMandateSchema();
+    let lowestUnit = schema[0];
     let lowestPct = 101;
     const now = new Date();
-    MANDATE_SCHEMA.forEach(u => {
+    schema.forEach(u => {
         let sum = 0;
         for (let i = 0; i < 7; i++) {
             const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
             const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             const rep = portalDB.reports[ds];
             const earned = getUnitEarnedPercentage(rep, u);
-            sum += (earned / u.weight) * 100;
+            sum += (earned / Math.max(0.1, u.weight)) * 100;
         }
         const avg = sum / 7;
         if (avg < lowestPct) {
