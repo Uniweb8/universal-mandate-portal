@@ -778,7 +778,7 @@ function openBillDossierModal(billId) {
     container.innerHTML = `
         <div class="a4-paper">
             <div class="a4-header">
-                <img src="assets/emblem-crest.png" alt="Official Emblem" style="width:46px; height:46px; object-fit:contain; margin-bottom:6px;">
+                <img src="assets/state-emblem-india.svg" alt="Official Emblem" style="width:46px; height:46px; object-fit:contain; margin-bottom:6px;">
                 <div class="mono-pill pill-gold">UNIVERSAL SOVEREIGN CONSTITUTION • OFFICIAL BILL LIFECYCLE DOSSIER</div>
                 <h1>${escHtml(bill.title)}</h1>
                 <p style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px; font-weight:700;">

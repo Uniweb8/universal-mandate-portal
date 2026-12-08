@@ -130,7 +130,7 @@ async function renderConstitutionView(container) {
                                     <button type="button" class="btn btn-outline btn-sm" onclick="triggerHDPrint()"><span class="material-symbols-outlined">print</span> Print</button>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:8px;">
-                                    <img src="assets/emblem-crest.png" alt="Seal" style="width:28px; height:28px; object-fit:contain;">
+                                    <img src="assets/state-emblem-india.svg" alt="Seal" style="width:28px; height:28px; object-fit:contain;">
                                     <div style="text-align:right;">
                                         <div style="font-family:var(--font-editorial); font-style:italic; font-weight:700; font-size:0.86rem; color:var(--navy);">Sovereign Chancery Seal</div>
                                         <div style="font-family:var(--font-mono); font-size:0.63rem; color:var(--text-muted);">Enacted: ${escHtml(rec.date)}</div>
