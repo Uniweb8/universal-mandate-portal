@@ -143,8 +143,8 @@
 .month-kpi-card {
     background: #FFFFFF;
     border: 1px solid var(--border-light);
-    border-radius: 12px;
-    padding: 12px 14px;
+    border-radius: 13px;
+    padding: 13px 15px;
     display: flex;
     flex-direction: column;
     gap: 3px;
@@ -155,10 +155,25 @@
     transform: translateY(-2px);
     box-shadow: var(--shadow-sm);
 }
-.month-kpi-card.mk-accent-green {
-    background: var(--emerald-soft);
-    border-color: var(--emerald-border);
-}
+.month-kpi-card:nth-child(1) { background: linear-gradient(135deg, #EFF6FF, #DBEAFE); border-color: #93C5FD; }
+.month-kpi-card:nth-child(1) .mk-lbl { color: #1D4ED8; }
+.month-kpi-card:nth-child(1) .mk-val { color: #1E3A8A; }
+
+.month-kpi-card:nth-child(2) { background: linear-gradient(135deg, #ECFDF5, #D1FAE5); border-color: #6EE7B7; }
+.month-kpi-card:nth-child(2) .mk-lbl { color: #047857; }
+.month-kpi-card:nth-child(2) .mk-val { color: #065F46; }
+
+.month-kpi-card:nth-child(3) { background: linear-gradient(135deg, #F5F3FF, #EDE9FE); border-color: #C4B5FD; }
+.month-kpi-card:nth-child(3) .mk-lbl { color: #6D28D9; }
+.month-kpi-card:nth-child(3) .mk-val { color: #4C1D95; }
+
+.month-kpi-card:nth-child(4) { background: linear-gradient(135deg, #FEFCE8, #FEF3C7); border-color: #FCD34D; }
+.month-kpi-card:nth-child(4) .mk-lbl { color: #B45309; }
+.month-kpi-card:nth-child(4) .mk-val { color: #92400E; }
+
+.month-kpi-card:nth-child(5) { background: linear-gradient(135deg, #FFF7ED, #FFEDD5); border-color: #FDBA74; }
+.month-kpi-card:nth-child(5) .mk-lbl { color: #C2410C; }
+.month-kpi-card:nth-child(5) .mk-val { color: #9A3412; }
 
 .mk-lbl {
     font-size: 0.68rem;
@@ -223,9 +238,13 @@
 }
 .calendar-weekdays-row span {
     text-align: center;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 800;
-    color: var(--text-muted);
+    color: var(--indigo);
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border: 1px solid var(--indigo-border);
+    border-radius: 8px;
+    padding: 5px 0;
     letter-spacing: 0.06em;
 }
 
@@ -288,12 +307,12 @@
     animation-delay: calc(var(--i, 1) * 14ms), 0.5s;
 }
 
-/* Crisp Soft Light Pastel Tiers */
+/* Crisp Vibrant Light Jewel-Pastel Tiers */
 .tier-future-neutral { background: #FFFFFF; border-color: var(--border-light); }
-.tier-red            { background: linear-gradient(180deg, #FFF5F6 0%, #FFF0F2 100%); border-color: #FECDD3; }
-.tier-orange         { background: linear-gradient(180deg, #FFF9F2 0%, #FFF3E6 100%); border-color: #FED7AA; }
-.tier-light-green    { background: linear-gradient(180deg, #F4FDF7 0%, #EAFBF0 100%); border-color: #BBF7D0; }
-.tier-dark-green     { background: linear-gradient(180deg, #E8FCEF 0%, #D9F9E6 100%); border-color: #86EFAC; }
+.tier-red            { background: linear-gradient(160deg, #FFF1F2 0%, #FFE4E6 100%); border-color: #FDA4AF; }
+.tier-orange         { background: linear-gradient(160deg, #FFF7ED 0%, #FFEDD5 100%); border-color: #FDBA74; }
+.tier-light-green    { background: linear-gradient(160deg, #F0FDF4 0%, #DCFCE7 100%); border-color: #86EFAC; }
+.tier-dark-green     { background: linear-gradient(160deg, #D1FAE5 0%, #A7F3D0 100%); border-color: #34D399; }
 
 .cell-top-date {
     display: flex;

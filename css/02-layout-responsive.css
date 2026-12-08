@@ -11,6 +11,12 @@
 
 html, body {
     background-color: var(--bg-canvas);
+    background-image:
+        radial-gradient(at 0% 0%, rgba(199, 210, 254, 0.35) 0px, transparent 42%),
+        radial-gradient(at 100% 0%, rgba(254, 243, 199, 0.42) 0px, transparent 40%),
+        radial-gradient(at 100% 100%, rgba(167, 243, 208, 0.30) 0px, transparent 45%),
+        radial-gradient(at 0% 100%, rgba(251, 207, 232, 0.25) 0px, transparent 45%);
+    background-attachment: fixed;
     color: var(--text-primary);
     font-family: var(--font-net-score);
     font-size: 15px;
@@ -25,7 +31,7 @@ html, body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background: var(--bg-canvas);
+    background: transparent;
 }
 
 /* Breathable Desktop Sidebar + Content Layout */
@@ -165,17 +171,17 @@ html, body {
 .btn-sm .material-symbols-outlined { font-size: 15px; }
 .btn-block { width: 100%; padding: 12px 18px; font-size: 0.9rem; }
 
-.btn-primary { background: var(--navy); color: #FFFFFF; }
-.btn-primary:hover { background: var(--navy-soft); transform: translateY(-1px); }
+.btn-primary { background: var(--grad-primary); color: #FFFFFF; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.22); }
+.btn-primary:hover { filter: brightness(1.04); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28); }
 
-.btn-emerald { background: var(--emerald); color: #FFFFFF; }
-.btn-emerald:hover { filter: brightness(0.95); transform: translateY(-1px); }
+.btn-emerald { background: var(--grad-emerald); color: #FFFFFF; box-shadow: 0 3px 10px rgba(5, 150, 105, 0.2); }
+.btn-emerald:hover { filter: brightness(1.04); transform: translateY(-1px); }
 
-.btn-gold { background: var(--gold-soft); color: #8A6200; border-color: var(--gold-border); }
-.btn-gold:hover { background: #F9EED0; }
+.btn-gold { background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #92400E; border-color: #F59E0B; }
+.btn-gold:hover { filter: brightness(0.97); transform: translateY(-1px); }
 
-.btn-crimson { background: var(--crimson); color: #FFFFFF; }
-.btn-crimson:hover { filter: brightness(0.95); }
+.btn-crimson { background: var(--grad-rose); color: #FFFFFF; box-shadow: 0 3px 10px rgba(225, 29, 72, 0.2); }
+.btn-crimson:hover { filter: brightness(1.04); transform: translateY(-1px); }
 
 .btn-outline { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong); }
 .btn-outline:hover { background: var(--bg-hover); }

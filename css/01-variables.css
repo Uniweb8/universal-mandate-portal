@@ -1,5 +1,5 @@
 /* ==========================================================================
-   01-variables.css — Saved "Net Score Font" & Clean Light Design Tokens
+   01-variables.css — Saved "Net Score Font" & Vibrant Light Color System
    (Strictly Light Theme Only — Normal Digits, Normal "&", Zero Dark Mode)
    ========================================================================== */
 
@@ -7,64 +7,90 @@
     /* SAVED USER FONT PREFERENCE: "Net Score Font" */
     --font-net-score: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-    /* Unified Clean Font Stacks (All powered by Net Score Font — normal 0 & normal &) */
+    /* Unified Clean Font Stacks */
     --font-brand: var(--font-net-score);
     --font-editorial: var(--font-net-score);
     --font-sans: var(--font-net-score);
     --font-mono: var(--font-net-score);
 
-    /* Canvas & Surface Colors (Calm, Airy Instagram + Imperial Light) */
-    --bg-canvas: #F8F9FB;
-    --bg-subtle: #F3F5F9;
+    /* Luminous Light Canvas & Surfaces */
+    --bg-canvas: #F6F8FF;
+    --bg-subtle: #F2F5FC;
     --bg-surface: #FFFFFF;
-    --bg-hover: #EEF2F7;
+    --bg-hover: #EDF2FF;
 
     /* Typography Colors */
     --text-primary: #142442;
-    --text-secondary: #56657A;
-    --text-muted: #8290A2;
+    --text-secondary: #4B5B73;
+    --text-muted: #7B8AA0;
 
     /* Borders */
-    --border-light: #E6EAF0;
-    --border-strong: #D0D7E2;
+    --border-light: #E2E8F4;
+    --border-strong: #CBD5E7;
 
-    /* Institutional Accents */
-    --navy: #142442;
-    --navy-soft: #253B63;
+    /* Vibrant Institutional & Pastel Accents */
+    --navy: #1E2952;
+    --navy-soft: #31447B;
 
-    --gold: #B07D09;
-    --gold-bright: #D4A017;
-    --gold-soft: #FDF9EE;
-    --gold-border: #EFE0B8;
+    --sky: #0284C7;
+    --sky-soft: #F0F9FF;
+    --sky-border: #BAE6FD;
 
-    --emerald: #0F7B55;
-    --emerald-soft: #ECFDF5;
-    --emerald-border: #A7F3D0;
+    --blue: #2563EB;
+    --blue-soft: #EFF6FF;
+    --blue-border: #BFDBFE;
 
-    --crimson: #B42338;
-    --crimson-soft: #FDF2F4;
-    --crimson-border: #FECDD3;
-
-    --indigo: #2B3A99;
+    --indigo: #4F46E5;
     --indigo-soft: #EEF2FF;
     --indigo-border: #C7D2FE;
 
-    --violet: #5B21B6;
+    --violet: #7C3AED;
     --violet-soft: #F5F3FF;
     --violet-border: #DDD6FE;
 
-    --saffron: #E66A1F;
+    --pink: #DB2777;
+    --pink-soft: #FDF2F8;
+    --pink-border: #FBCFE8;
+
+    --crimson: #E11D48;
+    --crimson-soft: #FFF1F2;
+    --crimson-border: #FECDD3;
+
+    --orange: #EA580C;
+    --orange-soft: #FFF7ED;
+    --orange-border: #FED7AA;
+
+    --gold: #B45309;
+    --gold-bright: #F59E0B;
+    --gold-soft: #FFFBEB;
+    --gold-border: #FDE68A;
+
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --emerald-border: #A7F3D0;
+
+    --teal: #0D9488;
+    --teal-soft: #F0FDFA;
+    --teal-border: #99F6E4;
+
+    /* Vibrant Gradients */
+    --grad-primary: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    --grad-emerald: linear-gradient(135deg, #059669 0%, #10B981 100%);
+    --grad-sunset: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+    --grad-rose: linear-gradient(135deg, #E11D48 0%, #EC4899 100%);
+    --grad-ocean: linear-gradient(135deg, #0284C7 0%, #2563EB 100%);
+    --grad-rainbow: linear-gradient(90deg, #F59E0B 0%, #EC4899 28%, #7C3AED 55%, #2563EB 78%, #10B981 100%);
     --insta-gradient: linear-gradient(135deg, #F58529 0%, #DD2A7B 52%, #8134AF 100%);
 
     /* Elevations & Radii */
-    --shadow-xs: 0 1px 3px rgba(20, 36, 66, 0.035);
-    --shadow-sm: 0 4px 16px rgba(20, 36, 66, 0.055);
-    --shadow-md: 0 12px 30px rgba(20, 36, 66, 0.085);
-    --shadow-lg: 0 22px 50px rgba(20, 36, 66, 0.14);
+    --shadow-xs: 0 2px 6px rgba(37, 60, 120, 0.045);
+    --shadow-sm: 0 6px 18px rgba(37, 60, 120, 0.07);
+    --shadow-md: 0 14px 32px rgba(37, 60, 120, 0.10);
+    --shadow-lg: 0 22px 52px rgba(37, 60, 120, 0.16);
 
     --radius-xs: 6px;
     --radius-sm: 10px;
-    --radius-md: 14px;
-    --radius-lg: 18px;
+    --radius-md: 15px;
+    --radius-lg: 20px;
     --radius-pill: 999px;
 }
