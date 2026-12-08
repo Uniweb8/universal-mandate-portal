@@ -10,8 +10,8 @@
     align-items: center;
     gap: 16px;
     flex-wrap: wrap;
-    background: linear-gradient(135deg, #FFFFFF 0%, #F5F7FF 100%);
-    border-color: var(--indigo-border);
+    background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 52%, #FDF2F8 100%);
+    border: 1.5px solid #C4B5FD;
 }
 
 .weekly-kpi-pair {
@@ -236,17 +236,23 @@
     margin-bottom: 6px;
     padding: 0 2px;
 }
+/* Colorful Rainbow Weekday Pills (SUN..SAT) */
 .calendar-weekdays-row span {
     text-align: center;
     font-size: 0.72rem;
     font-weight: 800;
-    color: var(--indigo);
-    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
-    border: 1px solid var(--indigo-border);
-    border-radius: 8px;
-    padding: 5px 0;
+    border-radius: 9px;
+    padding: 6px 0;
     letter-spacing: 0.06em;
+    border: 1px solid transparent;
 }
+.calendar-weekdays-row span:nth-child(1) { background: #FFE4E6; color: #BE123C; border-color: #FDA4AF; }
+.calendar-weekdays-row span:nth-child(2) { background: #DBEAFE; color: #1D4ED8; border-color: #93C5FD; }
+.calendar-weekdays-row span:nth-child(3) { background: #E0E7FF; color: #4338CA; border-color: #A5B4FC; }
+.calendar-weekdays-row span:nth-child(4) { background: #EDE9FE; color: #6D28D9; border-color: #C4B5FD; }
+.calendar-weekdays-row span:nth-child(5) { background: #CCFBF1; color: #0F766E; border-color: #5EEAD4; }
+.calendar-weekdays-row span:nth-child(6) { background: #D1FAE5; color: #047857; border-color: #6EE7B7; }
+.calendar-weekdays-row span:nth-child(7) { background: #FEF3C7; color: #B45309; border-color: #FCD34D; }
 
 /* Monthly Grid & Staggered Card Animations */
 .monthly-calendar-grid {
@@ -307,12 +313,12 @@
     animation-delay: calc(var(--i, 1) * 14ms), 0.5s;
 }
 
-/* Crisp Vibrant Light Jewel-Pastel Tiers */
-.tier-future-neutral { background: #FFFFFF; border-color: var(--border-light); }
-.tier-red            { background: linear-gradient(160deg, #FFF1F2 0%, #FFE4E6 100%); border-color: #FDA4AF; }
-.tier-orange         { background: linear-gradient(160deg, #FFF7ED 0%, #FFEDD5 100%); border-color: #FDBA74; }
-.tier-light-green    { background: linear-gradient(160deg, #F0FDF4 0%, #DCFCE7 100%); border-color: #86EFAC; }
-.tier-dark-green     { background: linear-gradient(160deg, #D1FAE5 0%, #A7F3D0 100%); border-color: #34D399; }
+/* Rich Vibrant Light Jewel-Pastel Tiers */
+.tier-future-neutral { background: linear-gradient(160deg, #FFFFFF 0%, #F8FAFF 100%); border-color: #D8E2F3; }
+.tier-red            { background: linear-gradient(160deg, #FFE4E6 0%, #FECDD3 100%); border-color: #FB7185; }
+.tier-orange         { background: linear-gradient(160deg, #FFEDD5 0%, #FED7AA 100%); border-color: #FB923C; }
+.tier-light-green    { background: linear-gradient(160deg, #DCFCE7 0%, #BBF7D0 100%); border-color: #4ADE80; }
+.tier-dark-green     { background: linear-gradient(160deg, #A7F3D0 0%, #6EE7B7 100%); border-color: #10B981; }
 
 .cell-top-date {
     display: flex;

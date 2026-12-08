@@ -143,7 +143,18 @@
     flex-shrink: 0;
     box-shadow: 0 3px 8px rgba(79, 70, 229, 0.18);
 }
-/* Vibrant rotating color badges across the 10 Daily Modules */
+/* Vibrant rotating header tints + badges across the 10 Daily Modules */
+.unit-card:nth-of-type(1) .unit-card-header  { background: linear-gradient(135deg, #ECFDF5, #D1FAE5); border-bottom-color: #A7F3D0; }
+.unit-card:nth-of-type(2) .unit-card-header  { background: linear-gradient(135deg, #F0F9FF, #E0F2FE); border-bottom-color: #BAE6FD; }
+.unit-card:nth-of-type(3) .unit-card-header  { background: linear-gradient(135deg, #EEF2FF, #E0E7FF); border-bottom-color: #C7D2FE; }
+.unit-card:nth-of-type(4) .unit-card-header  { background: linear-gradient(135deg, #F5F3FF, #EDE9FE); border-bottom-color: #DDD6FE; }
+.unit-card:nth-of-type(5) .unit-card-header  { background: linear-gradient(135deg, #FFFBEB, #FEF3C7); border-bottom-color: #FDE68A; }
+.unit-card:nth-of-type(6) .unit-card-header  { background: linear-gradient(135deg, #FDF2F8, #FCE7F3); border-bottom-color: #FBCFE8; }
+.unit-card:nth-of-type(7) .unit-card-header  { background: linear-gradient(135deg, #F0FDFA, #CCFBF1); border-bottom-color: #99F6E4; }
+.unit-card:nth-of-type(8) .unit-card-header  { background: linear-gradient(135deg, #FAF5FF, #F3E8FF); border-bottom-color: #E9D5FF; }
+.unit-card:nth-of-type(9) .unit-card-header  { background: linear-gradient(135deg, #FFF7ED, #FFEDD5); border-bottom-color: #FED7AA; }
+.unit-card:nth-of-type(10) .unit-card-header { background: linear-gradient(135deg, #EFF6FF, #DBEAFE); border-bottom-color: #BFDBFE; }
+
 .unit-card:nth-of-type(1) .unit-num  { background: linear-gradient(135deg, #059669, #10B981); }
 .unit-card:nth-of-type(2) .unit-num  { background: linear-gradient(135deg, #0284C7, #38BDF8); }
 .unit-card:nth-of-type(3) .unit-num  { background: linear-gradient(135deg, #4F46E5, #6366F1); }

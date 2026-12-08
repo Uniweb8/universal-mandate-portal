@@ -55,8 +55,8 @@
    INTERFACE 1: SUPREME CONSTITUTION CHANCERY (Ivory & Gold 2-Column Book)
    ========================================================================== */
 .chancery-masthead {
-    background: linear-gradient(135deg, #FFFDF7 0%, #FDF8EB 100%);
-    border: 1.5px solid var(--gold-border);
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 55%, #FFEDD5 100%);
+    border: 1.5px solid #FBBF24;
     border-radius: var(--radius-lg);
     padding: 18px 22px;
     margin-bottom: 16px;
@@ -199,8 +199,8 @@
    INTERFACE 2: GENERAL ASSEMBLY (250-SEAT LOWER-HOUSE HEMICYCLE)
    ========================================================================== */
 .ga-hemicycle-banner {
-    background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%);
-    border: 1.5px solid var(--emerald-border);
+    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 60%, #CCFBF1 100%);
+    border: 1.5px solid #34D399;
     border-radius: var(--radius-lg);
     padding: 18px 20px;
     margin-bottom: 14px;
@@ -297,8 +297,8 @@
    INTERFACE 3: SPECIAL ASSEMBLY (90-SENATOR UPPER-HOUSE REVISION COUNCIL)
    ========================================================================== */
 .sa-senate-banner {
-    background: linear-gradient(135deg, #FFFFFF 0%, #FFF1F3 100%);
-    border: 1.5px solid var(--crimson-border);
+    background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 60%, #FCE7F3 100%);
+    border: 1.5px solid #FB7185;
     border-radius: var(--radius-lg);
     padding: 18px 22px;
     margin-bottom: 14px;
@@ -359,8 +359,8 @@
    INTERFACE 4: EXECUTIVE SECRETARIAT (CABINET DISPATCH FOLDER)
    ========================================================================== */
 .exec-cabinet-banner {
-    background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
-    border: 1.5px solid var(--indigo-border);
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 55%, #E0E7FF 100%);
+    border: 1.5px solid #60A5FA;
     border-radius: var(--radius-lg);
     padding: 18px 22px;
     margin-bottom: 16px;
@@ -408,8 +408,8 @@
    INTERFACE 5: SUPREME COURT (17-JUDGE CONSTITUTIONAL COURTROOM)
    ========================================================================== */
 .jud-court-banner {
-    background: linear-gradient(135deg, #FFFFFF 0%, #F5F3FF 100%);
-    border: 1.5px solid var(--violet-border);
+    background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 60%, #FAE8FF 100%);
+    border: 1.5px solid #A78BFA;
     border-radius: var(--radius-lg);
     padding: 18px 22px;
     margin-bottom: 16px;

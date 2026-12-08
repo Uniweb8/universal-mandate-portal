@@ -6,17 +6,19 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(255, 255, 255, 0.92);
+    background: linear-gradient(90deg, rgba(255,255,255,0.95) 0%, rgba(245,243,255,0.94) 50%, rgba(240,253,250,0.95) 100%);
     backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border-light);
+    border-bottom: 1px solid #D8DFF5;
 }
 
 .site-header::before {
     content: '';
     display: block;
-    height: 3px;
+    height: 4px;
     width: 100%;
-    background: var(--grad-rainbow);
+    background: linear-gradient(90deg, #F59E0B, #EC4899, #8B5CF6, #3B82F6, #10B981, #F59E0B);
+    background-size: 200% 100%;
+    animation: rainbowFlow 9s ease infinite;
 }
 
 .header-inner {
@@ -67,11 +69,11 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%);
-    border: 1px solid var(--indigo-border);
-    padding: 6px 15px;
+    background: linear-gradient(135deg, #EDE9FE 0%, #FCE7F3 52%, #E0F2FE 100%);
+    border: 1.5px solid #C4B5FD;
+    padding: 6px 16px;
     border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-xs);
+    box-shadow: 0 3px 12px rgba(124, 58, 237, 0.12);
 }
 
 .live-date-text {
@@ -121,11 +123,12 @@
 .hdr-btn .material-symbols-outlined { font-size: 16px; }
 
 .hdr-btn-pdf {
-    color: var(--crimson);
-    border-color: var(--crimson-border);
-    background: linear-gradient(135deg, #FFF1F2, #FFE4E6);
+    color: #FFFFFF;
+    border-color: transparent;
+    background: var(--grad-rose);
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
 }
-.hdr-btn-pdf:hover { background: #FFE4E6; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.15); }
+.hdr-btn-pdf:hover { filter: brightness(1.05); box-shadow: 0 6px 16px rgba(225, 29, 72, 0.30); }
 
 .hdr-btn-primary {
     background: var(--grad-emerald);
@@ -142,12 +145,12 @@
     width: 230px;
     flex-shrink: 0;
     position: sticky;
-    top: 63px;
-    height: calc(100vh - 63px);
+    top: 64px;
+    height: calc(100vh - 64px);
     padding: 18px 14px 24px 18px;
-    border-right: 1px solid var(--border-light);
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(8px);
+    border-right: 1px solid #D8DFF5;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(245, 243, 255, 0.84) 55%, rgba(236, 253, 245, 0.84) 100%);
+    backdrop-filter: blur(10px);
     overflow-y: auto;
 }
 
@@ -205,11 +208,18 @@
     transform: translateX(3px);
 }
 
+/* Signature Active Gradients for EVERY Sidebar Tab */
 .nav-item.active {
     background: var(--grad-primary);
     color: #FFFFFF;
-    box-shadow: 0 5px 15px rgba(79, 70, 229, 0.25);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
 }
+.nav-item[data-tab="daily"].active        { background: var(--grad-emerald); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28); }
+.nav-item[data-tab="weekly"].active       { background: linear-gradient(135deg, #7C3AED, #EC4899); box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28); }
+.nav-item[data-tab="monthly"].active      { background: var(--grad-sunset); box-shadow: 0 6px 16px rgba(234, 88, 12, 0.28); }
+.nav-item[data-tab="constitution"].active { background: linear-gradient(135deg, #D97706, #F59E0B); box-shadow: 0 6px 16px rgba(217, 119, 6, 0.28); }
+.nav-item[data-tab="governance"].active   { background: var(--grad-rose); box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28); }
+.nav-item[data-tab="features"].active     { background: var(--grad-ocean); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28); }
 .nav-item.active .material-symbols-outlined { color: #FFFFFF; }
 
 /* TABLET (768px - 1023px) */
