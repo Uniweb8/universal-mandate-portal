@@ -7,10 +7,10 @@
     <link rel="icon" type="image/png" href="assets/emblem-crest.png">
     <link rel="manifest" href="manifest.json">
 
-    <!-- Typography: Cinzel, Playfair Display, Plus Jakarta Sans, JetBrains Mono & Material Symbols -->
+    <!-- Typography: Net Score Font (Plus Jakarta Sans) & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
 
     <!-- Firebase Realtime Database SDKs -->
@@ -30,88 +30,85 @@
 </head>
 <body>
     <div id="app-shell">
-        <!-- TOP HEADER -->
+        <!-- SLIM, CLEAN TOP HEADER -->
         <header class="site-header">
             <div class="header-inner">
                 <div class="header-brand" onclick="renderTab('home')" title="Return to Home Dashboard">
-                    <img src="assets/emblem-crest.png" alt="Official Emblem" class="header-emblem">
+                    <img src="assets/emblem-crest.png" alt="State Emblem of India" class="header-emblem">
                     <div class="brand-text-col">
                         <div class="brand-title">UNIVERSAL MANDATE</div>
-                        <div class="brand-sub-row">
-                            <span class="brand-subtitle">Sovereign Mandate OS</span>
-                            <span class="cloud-sync-pill" id="cloud-status-pill">
-                                <span class="cloud-dot" id="cloud-status-dot"></span>
-                                <span id="cloud-status-text">LIVE SYNC</span>
-                            </span>
-                        </div>
+                        <div class="brand-subtitle">Sovereign Mandate OS</div>
                     </div>
                 </div>
 
-                <!-- CENTER LIVE DATE, CLOCK & TODAY ACTIVITY -->
+                <!-- CENTER LIVE DATE & CLOCK -->
                 <div class="header-center-clock">
-                    <div class="live-date-text" id="top-date-display">--</div>
-                    <div class="live-time-box" id="top-time-display">--:--:--</div>
-                    <button type="button" class="today-activity-pill" onclick="openTodayDailyReport()" title="Open Today's Daily Report">
-                        <span class="material-symbols-outlined">bolt</span>
-                        <span>TODAY: <strong id="center-header-today-pct">0%</strong></span>
-                    </button>
+                    <span class="live-date-text" id="top-date-display">--</span>
+                    <span class="clock-sep">•</span>
+                    <span class="live-time-box" id="top-time-display">--:--:--</span>
                 </div>
 
-                <!-- RIGHT CORNER ACTIONS: TIMER, TODAY % & PDF -->
+                <!-- RIGHT CORNER ACTIONS: CLEAN TODAY % & PDF ONLY -->
                 <div class="header-actions">
-                    <button type="button" class="hdr-btn" onclick="openTimerModal()" title="Study & Focus Timer">
-                        <span class="material-symbols-outlined" style="color:var(--gold);">timer</span>
-                        <span id="header-timer-mini">Timer</span>
-                    </button>
                     <button type="button" class="hdr-btn hdr-btn-pdf" onclick="triggerHDPrint()" title="Print / Save HD A4 PDF">
                         <span class="material-symbols-outlined">picture_as_pdf</span>
                         <span>PDF</span>
                     </button>
-                    <button type="button" class="hdr-btn hdr-btn-primary" onclick="openTodayDailyReport()" title="Today's Mandate Score">
+                    <button type="button" class="hdr-btn hdr-btn-primary" onclick="openTodayDailyReport()" title="Open Today's Daily Report">
                         <span class="material-symbols-outlined">task_alt</span>
-                        <span id="header-today-pct">0%</span>
+                        <span>Today: <strong id="header-today-pct">0%</strong></span>
                     </button>
                 </div>
             </div>
-            <div class="header-accent-line"></div>
         </header>
 
-        <!-- PRIMARY NAVIGATION BAR (Adapts cleanly to Desktop, Tablet & Mobile) -->
-        <nav class="primary-nav" aria-label="Main Navigation">
-            <div class="primary-nav-inner">
-                <button type="button" class="nav-item active" data-tab="home" onclick="renderTab('home')">
-                    <span class="material-symbols-outlined">home</span>
-                    <span>Home</span>
-                </button>
-                <button type="button" class="nav-item" data-tab="daily" onclick="openTodayDailyReport()">
-                    <span class="material-symbols-outlined">fact_check</span>
-                    <span>Daily Report</span>
-                </button>
-                <button type="button" class="nav-item" data-tab="weekly" onclick="renderTab('weekly')">
-                    <span class="material-symbols-outlined">bar_chart</span>
-                    <span>Weekly</span>
-                </button>
-                <button type="button" class="nav-item" data-tab="monthly" onclick="renderTab('monthly')">
-                    <span class="material-symbols-outlined">calendar_month</span>
-                    <span>Monthly Grid</span>
-                </button>
-                <button type="button" class="nav-item" data-tab="constitution" onclick="renderTab('constitution')">
-                    <span class="material-symbols-outlined">menu_book</span>
-                    <span>Constitution</span>
-                </button>
-                <button type="button" class="nav-item" data-tab="governance" onclick="renderTab('governance')">
-                    <span class="material-symbols-outlined">account_balance</span>
-                    <span>3 Pillars</span>
-                </button>
-                <button type="button" class="nav-item" data-tab="features" onclick="renderTab('features')">
-                    <span class="material-symbols-outlined">widgets</span>
-                    <span>Command Hub</span>
-                </button>
-            </div>
-        </nav>
+        <!-- CLEAN WORKSPACE BODY: LEFT SIDEBAR (DESKTOP) + CONTENT AREA -->
+        <div class="app-body-frame">
+            <aside class="primary-nav" aria-label="Main Navigation">
+                <div class="primary-nav-inner">
+                    <div class="nav-group-label">Workspace</div>
+                    <button type="button" class="nav-item active" data-tab="home" onclick="renderTab('home')">
+                        <span class="material-symbols-outlined">home</span>
+                        <span>Home</span>
+                    </button>
+                    <button type="button" class="nav-item" data-tab="daily" onclick="openTodayDailyReport()">
+                        <span class="material-symbols-outlined">fact_check</span>
+                        <span>Daily Report</span>
+                    </button>
+                    <button type="button" class="nav-item" data-tab="weekly" onclick="renderTab('weekly')">
+                        <span class="material-symbols-outlined">bar_chart</span>
+                        <span>Weekly</span>
+                    </button>
+                    <button type="button" class="nav-item" data-tab="monthly" onclick="renderTab('monthly')">
+                        <span class="material-symbols-outlined">calendar_month</span>
+                        <span>Monthly Grid</span>
+                    </button>
 
-        <!-- DYNAMIC VIEW MOUNT -->
-        <main id="main-content" class="main-container"></main>
+                    <div class="nav-group-label">Governance</div>
+                    <button type="button" class="nav-item" data-tab="constitution" onclick="renderTab('constitution')">
+                        <span class="material-symbols-outlined">menu_book</span>
+                        <span>Constitution</span>
+                    </button>
+                    <button type="button" class="nav-item" data-tab="governance" onclick="renderTab('governance')">
+                        <span class="material-symbols-outlined">account_balance</span>
+                        <span>3 Pillars</span>
+                    </button>
+
+                    <div class="nav-group-label">Utilities</div>
+                    <button type="button" class="nav-item" data-tab="features" onclick="renderTab('features')">
+                        <span class="material-symbols-outlined">widgets</span>
+                        <span>Command Hub</span>
+                    </button>
+                    <button type="button" class="nav-item nav-utility-only" onclick="openTimerModal()">
+                        <span class="material-symbols-outlined">timer</span>
+                        <span id="header-timer-mini">Study Timer</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- DYNAMIC VIEW MOUNT -->
+            <main id="main-content" class="main-container"></main>
+        </div>
 
         <!-- MODALS MOUNT (Loaded from views/modals.html) -->
         <div id="modals-root"></div>

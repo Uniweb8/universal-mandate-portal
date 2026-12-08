@@ -30,14 +30,14 @@ function buildStockMarketSVG(dataPoints, labels, strokeColor, fillColorRgba, uni
         const gVal = ((1 - g / 4) * maxVal).toFixed(1);
         gridLines += `
             <line x1="${padL}" y1="${gy}" x2="${w - padR}" y2="${gy}" stroke="#E2E8F0" stroke-dasharray="3,3" />
-            <text x="${padL - 6}" y="${gy + 3}" text-anchor="end" fill="#64748B" font-size="9.5" font-family="JetBrains Mono, monospace">${gVal}${unitSuffix}</text>
+            <text x="${padL - 6}" y="${gy + 3}" text-anchor="end" fill="#64748B" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif">${gVal}${unitSuffix}</text>
         `;
     }
 
     const step = Math.max(1, Math.ceil(n / 10));
     const dotsAndLabels = pts.map((p, idx) => `
         <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#FFFFFF" stroke="${strokeColor}" stroke-width="2" />
-        ${p.val > 0 ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="#142442" font-size="8.5" font-weight="700" font-family="JetBrains Mono, monospace">${p.val}${unitSuffix}</text>` : ''}
+        ${p.val > 0 ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="#142442" font-size="8.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${p.val}${unitSuffix}</text>` : ''}
         ${(idx % step === 0 || idx === n - 1) ? `<text x="${p.x.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#64748B" font-size="9" font-family="Plus Jakarta Sans, sans-serif">${escHtml(p.lbl)}</text>` : ''}
     `).join('');
 

@@ -33,11 +33,10 @@ async function renderHome(container) {
         if (el) el.textContent = val;
     };
 
-    setTxt('home-rank-badge', rankTitle);
-    setTxt('home-hero-date-line', `${formatDisplayDate(TODAY_STR)} • 10-Module Standard Active`);
+    setTxt('home-hero-date-line', formatDisplayDate(TODAY_STR));
     setTxt('banner-today-pct-val', `${todayPct}%`);
     setTxt('home-earned-penalty-val', `${todayRawPct}% / ${todayPenalty > 0 ? '-' + todayPenalty + '%' : '0%'}`);
-    setTxt('home-streak-val', `${streak} Days`);
+    setTxt('home-streak-val', `${streak} ${streak === 1 ? 'Day' : 'Days'}`);
     setTxt('home-stars-val', `★ ${totalStars}  |  🥈 ${silverStars}`);
     setTxt('home-wakeup-val', todayReport.wakeupLog ? todayReport.wakeupLog : 'Not Logged');
 

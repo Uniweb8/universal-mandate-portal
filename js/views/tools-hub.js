@@ -327,7 +327,7 @@ function resetCustomTimer() {
     if (secEl) secEl.value = 0;
     updateCustomTimerDisplay();
     const miniEl = document.getElementById('header-timer-mini');
-    if (miniEl) miniEl.textContent = 'Timer';
+    if (miniEl) miniEl.textContent = 'Study Timer';
     showToast('Timer Reset');
 }
 
