@@ -42,6 +42,23 @@ function updateDraftModuleField(idx, field, val) {
 }
 
 function rebalanceUnitSubItemsWeight(unit) {
+    if (unit.type === 'objective_split') {
+        const allItems = [...(unit.primaryItems || []), ...(unit.mainItems || [])];
+        if (allItems.length === 0) return;
+        const oldSum = allItems.reduce((a, s) => a + (parseFloat(s.weight) || 0), 0);
+        const target = parseFloat(unit.weight) || 0;
+        let running = 0;
+        allItems.forEach((s, i) => {
+            if (i === allItems.length - 1) {
+                s.weight = Math.max(0.25, Math.round((target - running) * 100) / 100);
+            } else {
+                const scaled = Math.max(0.25, Math.round(((s.weight / Math.max(0.1, oldSum)) * target) * 100) / 100);
+                s.weight = scaled;
+                running += scaled;
+            }
+        });
+        return;
+    }
     if (unit.type !== 'subitems_with_topics' || !Array.isArray(unit.subItems) || unit.subItems.length === 0) return;
     const oldSum = unit.subItems.reduce((a, s) => a + (parseFloat(s.weight) || 0), 0);
     const target = parseFloat(unit.weight) || 0;
@@ -73,7 +90,7 @@ function autoBalanceDraftSchemaTo100() {
         return;
     }
     const diff = Math.round((100 - total) * 100) / 100;
-    const adjustableIdx = draftCustomSchema.findIndex(u => u.type === 'subitems_with_topics');
+    const adjustableIdx = draftCustomSchema.findIndex(u => u.type !== 'exercise_complex');
     if (adjustableIdx === -1) {
         showToast('No adjustable study module found to auto-balance.');
         return;
@@ -99,11 +116,8 @@ function addNewCustomStudyModule() {
         title: `Custom Study Module ${nextNum}`,
         subtitle: 'Custom Subject / Deep Practice',
         weight: 5.0,
-        type: 'subitems_with_topics',
-        subItems: [
-            { id: `${uid}_lec`, name: 'Core Lecture / Study', weight: 2.5, hasTopic: true },
-            { id: `${uid}_prac`, name: 'Practice & Revision', weight: 2.5, hasTopic: false }
-        ]
+        type: 'direct_topic',
+        topicPlaceholder: 'Enter Custom Module Topic...'
     });
     renderModuleCustomizerEditor();
     showToast('Added Custom Module — adjust weights so total equals 100.00%');
@@ -176,7 +190,7 @@ function renderModuleCustomizerEditor() {
 
         <div class="customizer-modules-list">
             ${draftCustomSchema.map((u, idx) => {
-                const weightLocked = (u.type === 'exercise_complex' || u.type === 'math_special' || u.type === 'parcham_special');
+                const weightLocked = (u.type === 'exercise_complex');
                 return `
                 <div class="customizer-row">
                     <div class="cr-code">${escHtml(u.codeLabel)}</div>
@@ -248,9 +262,9 @@ function openMonthlyExecutiveReportCard() {
     const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
     const schema = getActiveMandateSchema();
 
-    let activeDays = 0, sumNet = 0, sumPen = 0, goldStars = 0, silverStars = 0;
+    let activeDays = 0, passedDays = 0, sumNet = 0, goldStars = 0, silverStars = 0;
     let peakScore = 0, peakDate = '-', totalRunKm = 0, best16 = Infinity, best5k = Infinity;
-    let sleepSum = 0, sleepCnt = 0;
+    let sleepSum = 0, sleepCnt = 0, awTotalQs = 0;
     const moduleSums = {};
     schema.forEach(u => { moduleSums[u.id] = 0; });
 
@@ -259,13 +273,13 @@ function openMonthlyExecutiveReportCard() {
         const rep = portalDB.reports[ds];
         if (!rep) continue;
         const net = calculateReportPercentage(ds);
-        const pen = calculateMobileScreenPenalty(ds);
+        const comp = evaluateMandatoryCompliance(ds);
         const touched = hasDayBeenTouched(ds);
         if (touched || net > 0) {
             activeDays++;
+            if (comp.isDayPassed) passedDays++;
             sumNet += net;
-            sumPen += pen;
-            goldStars += getStarsForPercentage(net);
+            goldStars += getStarsForPercentage(net, ds);
             silverStars += getDayBoxingSilverStar(ds);
             if (net >= peakScore) { peakScore = net; peakDate = formatDisplayDate(ds); }
             schema.forEach(u => {
@@ -273,18 +287,18 @@ function openMonthlyExecutiveReportCard() {
                 moduleSums[u.id] += (earned / Math.max(0.1, u.weight)) * 100;
             });
             const rd = rep.runningData || {};
-            totalRunKm += parseFloat(rd.totalRunDistanceKm || rd.runKm) || 0;
+            totalRunKm += parseFloat(rd.runKm || rd.totalRunDistanceKm) || 0;
             const s16 = (parseInt(rd.run16KmMin) || 0) * 60 + (parseInt(rd.run16KmSec) || 0);
             if (s16 > 0 && s16 < best16) best16 = s16;
             const s5k = (parseInt(rd.run5KmMin) || 0) * 60 + (parseInt(rd.run5KmSec) || 0);
             if (s5k > 0 && s5k < best5k) best5k = s5k;
             const sl = parseFloat(rep.bioAudit && rep.bioAudit.sleepHours);
             if (!isNaN(sl) && sl > 0) { sleepSum += sl; sleepCnt++; }
+            awTotalQs += (rep.answerWriting && rep.answerWriting.questionCount) || 0;
         }
     }
 
     const meanNet = activeDays > 0 ? Math.round((sumNet / activeDays) * 10) / 10 : 0;
-    const meanPen = activeDays > 0 ? Math.round((sumPen / activeDays) * 10) / 10 : 0;
     const avgSleep = sleepCnt > 0 ? (sleepSum / sleepCnt).toFixed(1) + ' Hrs' : 'N/A';
     const shieldsUsed = getMonthlyFreezeCount(ymPrefix);
     const dwMonthMin = (portalDB.studySessions || [])
@@ -323,13 +337,13 @@ function openMonthlyExecutiveReportCard() {
             </div>
 
             <div class="rc-kpi-grid">
-                <div class="rc-kpi"><span class="rc-lbl">Active Days Logged</span><span class="rc-val">${activeDays} / ${daysInMonth}</span></div>
-                <div class="rc-kpi"><span class="rc-lbl">Monthly Mean Net</span><span class="rc-val" style="color:var(--emerald);">${meanNet}%</span></div>
+                <div class="rc-kpi"><span class="rc-lbl">Mandatory Passed Days</span><span class="rc-val" style="color:var(--emerald);">${passedDays} / ${daysInMonth}</span><small>Logged: ${activeDays} Days</small></div>
+                <div class="rc-kpi"><span class="rc-lbl">Monthly Mean Score</span><span class="rc-val">${meanNet}%</span></div>
                 <div class="rc-kpi"><span class="rc-lbl">Peak Performance</span><span class="rc-val">${peakScore}%</span><small>${escHtml(peakDate)}</small></div>
                 <div class="rc-kpi"><span class="rc-lbl">Stars Earned</span><span class="rc-val">★ ${goldStars} &nbsp;|&nbsp; 🥈 ${silverStars}</span></div>
                 <div class="rc-kpi"><span class="rc-lbl">Total Running</span><span class="rc-val">${totalRunKm.toFixed(1)} KM</span><small>1.6K: ${fmtSplit(best16)} • 5K: ${fmtSplit(best5k)}</small></div>
-                <div class="rc-kpi"><span class="rc-lbl">Deep-Work Timer</span><span class="rc-val">${Math.floor(dwMonthMin / 60)}h ${dwMonthMin % 60}m</span></div>
-                <div class="rc-kpi"><span class="rc-lbl">Avg Sleep / Penalty</span><span class="rc-val">${avgSleep}</span><small>Avg Penalty: -${meanPen}%</small></div>
+                <div class="rc-kpi"><span class="rc-lbl">Answer Writing</span><span class="rc-val">${awTotalQs} Questions</span><small>Timer: ${Math.floor(dwMonthMin / 60)}h ${dwMonthMin % 60}m</small></div>
+                <div class="rc-kpi"><span class="rc-lbl">Average Sleep</span><span class="rc-val">${avgSleep}</span><small>0% Screen Penalty</small></div>
                 <div class="rc-kpi"><span class="rc-lbl">Sick / Travel Shields</span><span class="rc-val">🛡️ ${shieldsUsed} / 2</span></div>
             </div>
 

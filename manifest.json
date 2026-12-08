@@ -1,12 +1,18 @@
 {
   "name": "Universal Mandate Portal — Sovereign Mandate OS",
-  "short_name": "Mandate OS",
-  "description": "Universal Self-Governance, Academic Mastery & Physical Telemetry Operating System",
+  "short_name": "Universal Mandate",
+  "description": "Institutional Daily Mandate, Mandatory Activity Audit, Answer Writing Evaluation & Governance OS",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#FAFAFA",
-  "theme_color": "#FFFFFF",
+  "orientation": "any",
+  "background_color": "#F5F7FB",
+  "theme_color": "#0B2545",
   "icons": [
+    {
+      "src": "assets/state-emblem-india.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
     {
       "src": "assets/emblem-crest.png",
       "sizes": "192x192",
@@ -16,6 +22,26 @@
       "src": "assets/app-icon.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Daily Report",
+      "short_name": "Daily Report",
+      "description": "Open today's activity & mandatory checklist",
+      "url": "./index.html?view=daily"
+    },
+    {
+      "name": "Answer Writing Board",
+      "short_name": "Answer Marks",
+      "description": "Enter or review monthly Answer Writing marks",
+      "url": "./index.html?view=awboard"
+    },
+    {
+      "name": "Monthly Calendar Grid",
+      "short_name": "Calendar",
+      "description": "Inspect monthly 33% passing & star calendar",
+      "url": "./index.html?view=monthly"
     }
   ]
 }

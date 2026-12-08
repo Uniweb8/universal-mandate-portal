@@ -205,13 +205,13 @@
     </div>
 </div>
 
-<!-- MODAL 6: SCREEN TIME & PENALTY ANALYTICS -->
+<!-- MODAL 6: MULTI-DEVICE SCREEN TIME ANALYTICS (0% PENALTY) -->
 <div class="overlay-screen" id="screentime-stats-overlay">
     <div class="overlay-dialog overlay-xl">
         <div class="overlay-header">
             <div>
-                <h2>Mobile Penalty Engine, Device Share &amp; Trend Analytics</h2>
-                <p>Mobile Deductions (0% to -80%), Tablet &amp; Earbuds Telemetry</p>
+                <h2>Multi-Device Screen Time Analytics (0% Penalty)</h2>
+                <p>Mobile, Tablet, Laptop &amp; Earbuds Usage Curves, Device Share &amp; Bio-Rhythm Log</p>
             </div>
             <div class="overlay-header-actions">
                 <button type="button" class="btn btn-outline btn-sm" onclick="triggerHDPrint()">
@@ -281,5 +281,26 @@
             </div>
         </div>
         <div class="overlay-content" id="monthly-reportcard-container"></div>
+    </div>
+</div>
+
+<!-- MODAL 10: MONTHLY ANSWER WRITING MARKS & EVALUATION VIEW BOARD -->
+<div class="overlay-screen" id="answer-writing-board-overlay">
+    <div class="overlay-dialog overlay-xl">
+        <div class="overlay-header">
+            <div>
+                <h2>Answer Writing — Monthly Marks &amp; Evaluation Board</h2>
+                <p>Track Questions, Word Limits &amp; Enter Obtained Marks Anytime (1–30+ Days Later)</p>
+            </div>
+            <div class="overlay-header-actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                    <span class="material-symbols-outlined">picture_as_pdf</span> Print HD A4 PDF
+                </button>
+                <button type="button" class="close-btn" onclick="closeOverlay('answer-writing-board-overlay')" aria-label="Close">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="overlay-content" id="answer-writing-board-container"></div>
     </div>
 </div>

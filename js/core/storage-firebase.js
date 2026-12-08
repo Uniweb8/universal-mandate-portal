@@ -53,7 +53,10 @@ function createBlankReport(instructionText = '') {
             mode: 'running',
             runningCapTier: '',
             runKm: '',
+            walkEnabled: false,
             walkKm: '',
+            walkTimeMin: '',
+            walkTimeSec: '',
             totalRunDistanceKm: '',
             totalRunTimeMin: '',
             totalRunTimeSec: '',
@@ -74,6 +77,12 @@ function createBlankReport(instructionText = '') {
         boxingMinutes: '',
         mathActiveMode: 'lecture',
         parchamTierChoice: '',
+        answerWriting: {
+            completed: false,
+            topic: '',
+            questionCount: 0,
+            questions: []
+        },
         bioAudit: {
             sleepHours: '',
             sleepCycle: '',
@@ -90,6 +99,8 @@ function createBlankReport(instructionText = '') {
             screenRemark: '',
             tabletHr: '',
             tabletMin: '',
+            laptopHr: '',
+            laptopMin: '',
             earbudsHr: '',
             earbudsMin: ''
         },
@@ -155,6 +166,14 @@ function ensureReportStructure(rep) {
     if (!rep.nightClosure || typeof rep.nightClosure !== 'object') {
         rep.nightClosure = { todayWin: '', tomorrowFix: '', sealed: false };
     }
+    if (!rep.answerWriting || typeof rep.answerWriting !== 'object') {
+        rep.answerWriting = { completed: false, topic: '', questionCount: 0, questions: [] };
+    } else {
+        if (!Array.isArray(rep.answerWriting.questions)) rep.answerWriting.questions = [];
+        if (typeof rep.answerWriting.questionCount !== 'number') {
+            rep.answerWriting.questionCount = rep.answerWriting.questions.length;
+        }
+    }
     return rep;
 }
 
@@ -167,12 +186,12 @@ function buildCleanDefaultDatabase() {
                 wing: 'Constitution',
                 category: 'New Constitutional Article',
                 code: 'Article 1 • Part I (Supreme Sovereign Charter)',
-                title: 'The Universal Mandate Act: 10-Module Standard & 05:00 AM Dawn Protocol',
+                title: 'The Universal Mandate Act: Mandatory Passing Standard (33%), Exercise & 10-Module Protocol',
                 status: 'SUPREME LAW • ENACTED & ENFORCED',
                 date: getRealTodayStr(),
                 enactedAt: Date.now() - 86400000 * 5,
                 enforcedAt: Date.now() - 86400000 * 4,
-                content: '1. Every day under the Universal Sovereign Mandate shall commence by 05:00 AM with verified Dawn Wakeup Sensing (0.5% Weightage).\n2. The Daily Progress Report is governed across 10 core modules totaling 100.00%: Exercise & Conditioning (18.5%), Science (10%), Mathematics (14%), Reasoning (8%), NCERT Foundation (7%), English (7.5%), CAP (5%), P2I (13.75%), Parcham Classes (12.25%), and Deep Learning Section (4%).\n3. Mobile Screen Time exceeding 1 Hour triggers a progressive constitutional deduction ranging from -0.5% up to -80.0%.'
+                content: 'CLAUSE 1 — DAILY STRUCTURE (100.00% TOTAL WEIGHTAGE):\nEvery daily cycle is evaluated across Exercise & Health (18.5%) and 10 Core Study Modules totaling 81.5%: (1) Science [10.0%], (2) Mathematics [12.0%], (3) Reasoning [5.5%], (4) NCERT Foundation [6.0%], (5) English [5.0%], (6) CAP Current Affairs [4.0%], (7) P2I [12.0%], (8) Parcham Classes [10.0%], (9) Objective Resolution — Primary & Main Sections [9.0%], and (10) Answer Writing & Marks Evaluation [8.0%].\n\nCLAUSE 2 — THREE MANDATORY PASSING REQUIREMENTS:\nA day shall be certified as PASSED only upon fulfilling all three mandatory conditions:\n  (a) Study Module #1 — Science (Fixed Window: 08:00 AM to 09:00 AM) must be 100% completed;\n  (b) Study Module #8 — Parcham Classes (Fixed Window: 06:00 PM to 09:00 PM) must be 100% completed;\n  (c) Minimum Daily Aggregate Score must reach at least 33.00%.\nFailure to complete either Mandatory Activity renders the day Incomplete even if total score exceeds 33%.\n\nCLAUSE 3 — EXERCISE & RUNNING TELEMETRY:\nRunning holds a 10.0% core allocation with a minimum qualifying distance of 3.0 KM (3 KM = 7.0%, 4 KM = 8.5%, 5+ KM = 10.0%) alongside 1.6 KM and 5 KM split-time logging and optional Walking telemetry.\n\nCLAUSE 4 — MULTI-DEVICE SCREEN TELEMETRY (ZERO PENALTY):\nMobile, Tablet, Laptop, and Earbuds usage durations shall be logged transparently for analytical tracking without score deduction.'
             }
         ],
         parliamentBills: [],
@@ -215,6 +234,14 @@ function normalizeDatabase(db) {
     });
     if (!Array.isArray(db.laws) || db.laws.length === 0) {
         db.laws = buildCleanDefaultDatabase().laws;
+    } else {
+        // Auto-upgrade unmodified legacy Article 1 to the new Mandatory 33% & 10-Module Charter
+        const art1 = db.laws.find(l => l.id === 'law_supreme_charter_1');
+        if (art1 && art1.content && art1.content.includes('-80.0%')) {
+            const freshArt1 = buildCleanDefaultDatabase().laws[0];
+            art1.title = freshArt1.title;
+            art1.content = freshArt1.content;
+        }
     }
     if (!Array.isArray(db.parliamentBills)) db.parliamentBills = [];
     if (!db.assemblyLogs || typeof db.assemblyLogs !== 'object') {
@@ -378,10 +405,12 @@ function exportTelemetryToCSV() {
         return;
     }
     const headers = [
-        'Date', 'Wakeup_05AM', 'Earned_Pct', 'Mobile_Penalty_Pct', 'Net_Pct',
-        'Running_Cap', 'Run_KM', 'Run_1.6KM_Time', 'Run_5KM_Time', 'Combined_Ex_Time',
-        'Meditation_Min', 'Boxing_Min', 'Silver_Star', 'Math_Mode', 'Parcham_Tier',
-        'Mobile_Screen_Time', 'Tablet_Screen_Time', 'Earbuds_Time',
+        'Date', 'Wakeup_Dawn', 'Net_Score_Pct', 'Mandatory_Passed',
+        'Science_Mandatory_1', 'Parcham_Mandatory_8',
+        'Run_KM', 'Run_Total_Time', 'Run_1.6KM_Time', 'Run_5KM_Time', 'Walk_KM', 'Walk_Time',
+        'Meditation_Min', 'Boxing_Min', 'Silver_Star',
+        'Answer_Writing_Qs', 'Answer_Writing_Marks',
+        'Mobile_Screen_Time', 'Tablet_Screen_Time', 'Laptop_Screen_Time', 'Earbuds_Time',
         'Sleep_Hours', 'Sleep_Cycle', 'Self_Control', 'Lust_Control', 'Mood', 'Directive'
     ];
     const csvRows = [headers.join(',')];
@@ -390,29 +419,36 @@ function exportTelemetryToCSV() {
         const rep = ensureReportStructure(portalDB.reports[ds]);
         const r = rep.runningData || {};
         const bio = rep.bioAudit || {};
-        const rawP = calculateRawReportPercentage(ds);
-        const penP = calculateMobileScreenPenalty(ds);
+        const aw = rep.answerWriting || {};
         const netP = calculateReportPercentage(ds);
+        const comp = evaluateMandatoryCompliance(ds);
         const sStar = getDayBoxingSilverStar(ds);
+        const sciStatus = comp.unitStatuses.find(u => u.id === 'unit_2_science')?.done ? 'YES' : 'NO';
+        const parStatus = comp.unitStatuses.find(u => u.id === 'unit_9_parcham')?.done ? 'YES' : 'NO';
+        const awObt = (aw.questions || []).reduce((a, q) => a + (parseFloat(q.obtainedMarks) || 0), 0);
+        const awMax = (aw.questions || []).reduce((a, q) => a + (parseFloat(q.maxMarks) || 0), 0);
 
         const row = [
             ds,
             `"${rep.wakeupLog || '-'}"`,
-            rawP,
-            -penP,
             netP,
-            `"${r.runningCapTier || '-'}"`,
-            r.totalRunDistanceKm || r.runKm || 0,
+            comp.isDayPassed ? 'PASSED' : 'INCOMPLETE',
+            sciStatus,
+            parStatus,
+            r.runKm || r.totalRunDistanceKm || 0,
+            `"${r.totalRunTimeMin || 0}m ${r.totalRunTimeSec || 0}s"`,
             `"${r.run16KmMin || 0}m ${r.run16KmSec || 0}s"`,
             `"${r.run5KmMin || 0}m ${r.run5KmSec || 0}s"`,
-            `"${r.combinedActivityHr || 0}h ${r.combinedActivityMin || 0}m ${r.combinedActivitySec || 0}s"`,
+            r.walkKm || 0,
+            `"${r.walkTimeMin || 0}m ${r.walkTimeSec || 0}s"`,
             rep.meditationMinutes || 0,
             rep.boxingMinutes || 0,
             sStar,
-            rep.mathActiveMode || 'lecture',
-            rep.parchamTierChoice || '-',
+            aw.questionCount || 0,
+            `"${awMax > 0 ? awObt + '/' + awMax : '-'}"`,
             `"${bio.mobileHr || 0}h ${bio.mobileMin || 0}m"`,
             `"${bio.tabletHr || 0}h ${bio.tabletMin || 0}m"`,
+            `"${bio.laptopHr || 0}h ${bio.laptopMin || 0}m"`,
             `"${bio.earbudsHr || 0}h ${bio.earbudsMin || 0}m"`,
             `"${bio.sleepHours || '-'}"`,
             `"${bio.sleepCycle || '-'}"`,

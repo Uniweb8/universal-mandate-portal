@@ -9,8 +9,8 @@
     gap: 14px;
     flex-wrap: wrap;
     margin-bottom: 14px;
-    background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 55%, #FDF2F8 100%);
-    border-color: var(--indigo-border);
+    background: #FFFFFF;
+    border-top: 3px solid var(--navy);
 }
 
 .hub-workspaces-grid {
@@ -24,11 +24,9 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    border-top: 3px solid var(--indigo);
+    border-top: 3px solid var(--navy);
+    background: #FFFFFF;
 }
-.workspace-panel:nth-child(1) { border-top-color: #E11D48; background: linear-gradient(180deg, #FFFBFB 0%, #FFFFFF 35%); }
-.workspace-panel:nth-child(2) { border-top-color: #059669; background: linear-gradient(180deg, #F7FEF9 0%, #FFFFFF 35%); }
-.workspace-panel:nth-child(3) { border-top-color: #0284C7; background: linear-gradient(180deg, #F5FAFF 0%, #FFFFFF 35%); }
 
 .wp-head {
     display: flex;
@@ -303,7 +301,7 @@
 }
 .toast-undo-btn:hover { background: var(--indigo); color: #FFFFFF; }
 
-/* PWA & Direct APK Download Banner */
+/* PWA, APK & Smart Notification Banner */
 .pwa-apk-banner {
     display: flex;
     justify-content: space-between;
@@ -311,8 +309,9 @@
     gap: 14px;
     flex-wrap: wrap;
     margin-bottom: 14px;
-    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 55%, #ECFDF5 100%);
-    border: 1.5px solid #7DD3FC;
+    background: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--blue);
 }
 .pwa-apk-left {
     display: flex;
@@ -322,10 +321,10 @@
     min-width: 240px;
 }
 .pwa-apk-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
-    background: var(--grad-ocean);
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: var(--navy);
     color: #FFFFFF;
     display: flex;
     align-items: center;
@@ -334,11 +333,11 @@
 }
 .pwa-apk-actions {
     display: flex;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
 }
 
-/* Reward Store & Victory Ledger */
+/* Reward Store & Victory Ledger (Clean Cohesive White Cards) */
 .hub-dopamine-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -346,12 +345,103 @@
     margin-bottom: 14px;
 }
 .reward-store-card {
-    background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 45%);
-    border: 1.5px solid #FCD34D;
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--gold-bright);
 }
 .victory-ledger-card {
-    background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 45%);
-    border: 1.5px solid #6EE7B7;
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--emerald);
+}
+
+/* Floating Quick-Action Dock (APK / Mobile / Desktop Speed Dial) */
+.apk-fab-container {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 86;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.apk-fab-trigger {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: var(--navy);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(11, 37, 69, 0.25);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease;
+}
+.apk-fab-trigger:hover {
+    transform: scale(1.06);
+    background: var(--blue);
+}
+.apk-fab-trigger.fab-passed {
+    background: var(--emerald);
+}
+.apk-fab-trigger .material-symbols-outlined { font-size: 23px; }
+
+.apk-fab-menu {
+    background: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    border-radius: 13px;
+    padding: 8px;
+    box-shadow: 0 14px 34px rgba(15, 35, 60, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 235px;
+    animation: fabMenuPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fabMenuPop {
+    from { opacity: 0; transform: translateY(10px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.apk-fab-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--navy);
+    font-family: var(--font-net-score);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.14s ease;
+}
+.apk-fab-item:hover {
+    background: var(--bg-hover);
+}
+.apk-fab-item .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--blue);
+}
+
+@media (max-width: 767px) {
+    .apk-fab-container {
+        right: 14px;
+        bottom: 118px;
+    }
+    .apk-fab-trigger {
+        width: 46px;
+        height: 46px;
+    }
 }
 
 /* Universal Module Customizer Rows */

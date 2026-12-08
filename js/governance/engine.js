@@ -9,13 +9,20 @@ let constitutionSearchQuery = '';
 let showChamberHistoryLog = false;
 
 function buildOfficeNavigationHeader(activeKey) {
+    const bills = (typeof portalDB !== 'undefined' && portalDB && Array.isArray(portalDB.parliamentBills)) ? portalDB.parliamentBills : [];
+    const lawsLen = (typeof portalDB !== 'undefined' && portalDB && Array.isArray(portalDB.laws)) ? portalDB.laws.length : 1;
+    const gaCnt = bills.filter(b => b.stage && b.stage.startsWith('GA_')).length;
+    const saCnt = bills.filter(b => b.stage && b.stage.startsWith('SA_')).length;
+    const exCnt = bills.filter(b => b.stage && (b.stage.startsWith('EXEC_') || b.stage === 'CONST_TRANSFER_32M')).length;
+    const jdCnt = bills.filter(b => b.stage && b.stage.startsWith('JUD_')).length;
+
     const offices = [
-        { key: 'Constitution', label: 'Supreme Constitution',       cls: 'active-const', icon: 'menu_book' },
-        { key: 'GA',           label: 'General Assembly (250)',     cls: 'active-ga',    icon: 'groups' },
-        { key: 'SA',           label: 'Special Assembly (90)',      cls: 'active-sa',    icon: 'verified_user' },
-        { key: 'Executive',    label: 'Executive Secretariat',      cls: 'active-exec',  icon: 'workspace_premium' },
-        { key: 'Judiciary',    label: '17-Judge Supreme Court',     cls: 'active-jud',   icon: 'gavel' },
-        { key: 'History',      label: 'Constitutional Bill Archive', cls: 'active-hist', icon: 'history_edu' }
+        { key: 'Constitution', label: `Supreme Constitution (${lawsLen})`, cls: 'active-const', icon: 'menu_book' },
+        { key: 'GA',           label: `General Assembly 250${gaCnt ? ' • ' + gaCnt : ''}`, cls: 'active-ga', icon: 'groups' },
+        { key: 'SA',           label: `Special Assembly 90${saCnt ? ' • ' + saCnt : ''}`,  cls: 'active-sa', icon: 'verified_user' },
+        { key: 'Executive',    label: `Executive Office${exCnt ? ' • ' + exCnt : ''}`,     cls: 'active-exec', icon: 'workspace_premium' },
+        { key: 'Judiciary',    label: `Supreme Court 17${jdCnt ? ' • ' + jdCnt : ''}`,     cls: 'active-jud',  icon: 'gavel' },
+        { key: 'History',      label: `Bill Archive (${bills.length})`,                    cls: 'active-hist', icon: 'history_edu' }
     ];
 
     return `

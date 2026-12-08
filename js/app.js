@@ -51,6 +51,9 @@ function updateLiveClock() {
     if (typeof checkParliamentTimersTick === 'function') {
         checkParliamentTimersTick();
     }
+    if (now.getSeconds() % 30 === 0 && typeof checkMandatoryScheduleNotificationsTick === 'function') {
+        checkMandatoryScheduleNotificationsTick();
+    }
 }
 
 function updateHeaderBadge() {
@@ -68,6 +71,8 @@ function updateHeaderBadge() {
 
     const bannerTodayPct = document.getElementById('banner-today-pct-val');
     if (bannerTodayPct) bannerTodayPct.textContent = `${todayPct}%`;
+
+    if (typeof updateFloatingFabDOM === 'function') updateFloatingFabDOM();
 }
 
 function openTodayDailyReport() {
@@ -134,6 +139,17 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     await renderTab('home');
     window.hasInitialBootRendered = true;
+
+    if (typeof mountOrUpdateFloatingFab === 'function') mountOrUpdateFloatingFab();
+
+    // Handle PWA / APK Home-Screen Shortcut deep links (?view=daily|awboard|monthly)
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const targetView = params.get('view');
+        if (targetView === 'daily') openTodayDailyReport();
+        else if (targetView === 'monthly') renderTab('monthly');
+        else if (targetView === 'awboard' && typeof openAnswerWritingBoardModal === 'function') openAnswerWritingBoardModal();
+    } catch (e) {}
 
     initFirebaseRealtimeListener();
     renderExamTargetsList();

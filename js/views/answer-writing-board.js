@@ -1,0 +1,258 @@
+/* ==========================================================================
+   js/views/answer-writing-board.js — Study Module #10 Answer Writing
+   Multi-Question Word/Marks Entry & Monthly Answer Writing View Board
+   ========================================================================== */
+
+let awBoardYear = new Date().getFullYear();
+let awBoardMonth = new Date().getMonth();
+
+function ensureAnswerWritingQuestionsCount(aw, count) {
+    const target = Math.max(0, Math.min(15, parseInt(count, 10) || 0));
+    if (!Array.isArray(aw.questions)) aw.questions = [];
+    while (aw.questions.length < target) {
+        aw.questions.push({
+            qNo: aw.questions.length + 1,
+            wordLimit: '250',
+            maxMarks: '15',
+            obtainedMarks: '',
+            evaluatedAt: ''
+        });
+    }
+    if (aw.questions.length > target) {
+        aw.questions = aw.questions.slice(0, target);
+    }
+    aw.questions.forEach((q, idx) => { q.qNo = idx + 1; });
+    aw.questionCount = target;
+    return aw;
+}
+
+function setAnswerWritingQuestionCount(dateStr, countVal, isModal) {
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const prevPct = calculateReportPercentage(dateStr);
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const count = Math.max(0, Math.min(15, parseInt(countVal, 10) || 0));
+    ensureAnswerWritingQuestionsCount(rep.answerWriting, count);
+    if (count > 0) {
+        rep.answerWriting.completed = true;
+        rep.checks['unit_11_answer'] = true;
+    }
+    playTacticalSound('tick');
+    saveDB(false);
+    renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
+}
+
+function updateAnswerWritingQuestionField(dateStr, qIdx, field, val) {
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    if (!rep.answerWriting.questions[qIdx]) return;
+    rep.answerWriting.questions[qIdx][field] = val;
+    if (field === 'obtainedMarks' && String(val).trim() !== '') {
+        rep.answerWriting.questions[qIdx].evaluatedAt = getRealTodayStr();
+    }
+    saveDB(false);
+    updateAnswerWritingSummaryPillDOM(dateStr);
+}
+
+function saveAnswerWritingTopic(dateStr, text) {
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    rep.answerWriting.topic = text;
+    rep.unitNotes['unit_11_answer'] = text;
+    saveDB(false);
+}
+
+function updateAnswerWritingSummaryPillDOM(dateStr) {
+    const rep = portalDB.reports[dateStr];
+    if (!rep || !rep.answerWriting) return;
+    const qs = rep.answerWriting.questions || [];
+    let totMax = 0, totObt = 0, evalCount = 0;
+    qs.forEach(q => {
+        const mx = parseFloat(q.maxMarks) || 0;
+        const ob = parseFloat(q.obtainedMarks);
+        if (!isNaN(ob) && String(q.obtainedMarks).trim() !== '') {
+            totMax += mx;
+            totObt += ob;
+            evalCount++;
+        }
+    });
+    document.querySelectorAll(`[data-aw-summary="${dateStr}"]`).forEach(el => {
+        if (qs.length === 0) {
+            el.textContent = 'Select number of questions practiced';
+        } else if (evalCount === 0) {
+            el.textContent = `${qs.length} Question(s) Logged • Marks Pending Evaluation`;
+        } else {
+            el.textContent = `${evalCount}/${qs.length} Evaluated • Marks: ${Math.round(totObt * 100) / 100} / ${totMax}`;
+        }
+    });
+}
+
+function shiftAnswerWritingBoardMonth(delta) {
+    awBoardMonth += delta;
+    if (awBoardMonth < 0) { awBoardMonth = 11; awBoardYear--; }
+    if (awBoardMonth > 11) { awBoardMonth = 0; awBoardYear++; }
+    renderAnswerWritingBoardContent();
+}
+
+function openAnswerWritingBoardModal(yearOverride, monthOverride) {
+    awBoardYear = typeof yearOverride === 'number' ? yearOverride : calYear;
+    awBoardMonth = typeof monthOverride === 'number' ? monthOverride : calMonth;
+    renderAnswerWritingBoardContent();
+    openOverlay('answer-writing-board-overlay');
+}
+
+function updateBoardQuestionMarks(dateStr, qIdx, field, val) {
+    updateAnswerWritingQuestionField(dateStr, qIdx, field, val);
+    // Update KPI strip live if open
+    const kpiBox = document.getElementById('aw-board-kpis-mount');
+    if (kpiBox) {
+        const stats = computeMonthlyAnswerWritingStats(awBoardYear, awBoardMonth);
+        kpiBox.innerHTML = buildAnswerWritingKpisHtml(stats);
+    }
+}
+
+function computeMonthlyAnswerWritingStats(year, month) {
+    const ym = `${year}-${String(month + 1).padStart(2, '0')}`;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    let writingDays = 0, totalQs = 0, evaluatedQs = 0, totalWords = 0, sumObt = 0, sumMax = 0;
+    const entries = [];
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${ym}-${String(d).padStart(2, '0')}`;
+        const rep = portalDB.reports[ds];
+        if (!rep) continue;
+        const aw = ensureReportStructure(rep).answerWriting;
+        const isChecked = rep.checks && rep.checks['unit_11_answer'];
+        if (isChecked || aw.completed || aw.questionCount > 0 || (aw.topic && aw.topic.trim())) {
+            writingDays++;
+            const qs = aw.questions || [];
+            totalQs += qs.length;
+            qs.forEach(q => {
+                totalWords += parseInt(q.wordLimit, 10) || 0;
+                const ob = parseFloat(q.obtainedMarks);
+                const mx = parseFloat(q.maxMarks) || 0;
+                if (!isNaN(ob) && String(q.obtainedMarks).trim() !== '') {
+                    evaluatedQs++;
+                    sumObt += ob;
+                    sumMax += mx;
+                }
+            });
+            entries.push({ dateStr: ds, aw });
+        }
+    }
+
+    const avgAccuracy = sumMax > 0 ? Math.round((sumObt / sumMax) * 1000) / 10 : null;
+    return { ym, writingDays, totalQs, evaluatedQs, totalWords, sumObt: Math.round(sumObt * 100) / 100, sumMax, avgAccuracy, entries };
+}
+
+function buildAnswerWritingKpisHtml(stats) {
+    return `
+        <div class="stats-kpi-card">
+            <div class="k-val">${stats.writingDays} Days</div>
+            <div class="k-lbl">Answer Writing Days</div>
+        </div>
+        <div class="stats-kpi-card">
+            <div class="k-val">${stats.totalQs} Qs</div>
+            <div class="k-lbl">Total Questions (${stats.totalWords.toLocaleString()} Words)</div>
+        </div>
+        <div class="stats-kpi-card">
+            <div class="k-val" style="color:var(--blue);">${stats.evaluatedQs} / ${stats.totalQs}</div>
+            <div class="k-lbl">Evaluated Questions</div>
+        </div>
+        <div class="stats-kpi-card">
+            <div class="k-val" style="color:var(--emerald);">${stats.avgAccuracy !== null ? `${stats.sumObt}/${stats.sumMax} (${stats.avgAccuracy}%)` : 'Pending Marks'}</div>
+            <div class="k-lbl">Obtained / Max Marks</div>
+        </div>
+    `;
+}
+
+function renderAnswerWritingBoardContent() {
+    const mount = document.getElementById('answer-writing-board-container');
+    if (!mount) return;
+    const monthLabel = `${MONTH_NAMES[awBoardMonth]} ${awBoardYear}`;
+    const stats = computeMonthlyAnswerWritingStats(awBoardYear, awBoardMonth);
+
+    mount.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" class="month-arrow-btn" onclick="shiftAnswerWritingBoardMonth(-1)">&#8592;</button>
+                <strong style="font-size:1.02rem; color:var(--navy); min-width:155px; text-align:center;">${escHtml(monthLabel)}</strong>
+                <button type="button" class="month-arrow-btn" onclick="shiftAnswerWritingBoardMonth(1)">&#8594;</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span class="mono-pill pill-emerald">Flexible Marks Entry: Update Obtained Marks Anytime (1–30+ Days Later)</span>
+                <button type="button" class="btn btn-primary btn-sm" onclick="closeOverlay('answer-writing-board-overlay'); openTodayDailyReport();">
+                    + Today's Answer Writing
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-kpi-grid" id="aw-board-kpis-mount">
+            ${buildAnswerWritingKpisHtml(stats)}
+        </div>
+
+        ${stats.entries.length === 0 ? `
+            <div class="surface-card text-center" style="padding:36px 20px;">
+                <span class="material-symbols-outlined" style="font-size:40px; color:var(--text-muted);">edit_note</span>
+                <h3 style="margin-top:8px; color:var(--navy);">No Answer Writing Sessions Logged in ${escHtml(monthLabel)}</h3>
+                <p class="muted-sub" style="margin-top:4px;">Select questions &amp; word limits under Study Module #10 (Answer Writing) in Daily Report to track marks here.</p>
+            </div>
+        ` : `
+            <div class="data-table-wrap">
+                <table class="clean-data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject / Topic</th>
+                            <th>Q#</th>
+                            <th>Word Limit</th>
+                            <th>Max Marks</th>
+                            <th>Obtained Marks (Live Entry)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${stats.entries.map(ent => {
+                            const qs = ent.aw.questions && ent.aw.questions.length > 0
+                                ? ent.aw.questions
+                                : [{ qNo: 1, wordLimit: '250', maxMarks: '15', obtainedMarks: '' }];
+                            return qs.map((q, qIdx) => {
+                                const hasMarks = String(q.obtainedMarks).trim() !== '' && !isNaN(parseFloat(q.obtainedMarks));
+                                const pct = (hasMarks && parseFloat(q.maxMarks) > 0)
+                                    ? Math.round((parseFloat(q.obtainedMarks) / parseFloat(q.maxMarks)) * 100)
+                                    : null;
+                                return `
+                                    <tr>
+                                        ${qIdx === 0 ? `<td rowspan="${qs.length}" style="font-weight:800; color:var(--navy); white-space:nowrap;">${formatDisplayDate(ent.dateStr)}</td>` : ''}
+                                        ${qIdx === 0 ? `<td rowspan="${qs.length}" style="max-width:240px;">${escHtml(ent.aw.topic || 'General Answer Practice')}</td>` : ''}
+                                        <td><span class="mono-pill">Q${q.qNo || (qIdx + 1)}</span></td>
+                                        <td>
+                                            <input type="number" min="20" step="10" class="form-input" style="width:88px; padding:5px 8px;"
+                                                value="${escHtml(q.wordLimit || '250')}"
+                                                oninput="ensureAnswerWritingQuestionsCount(ensureReportStructure(portalDB.reports['${ent.dateStr}']).answerWriting, Math.max(${qs.length}, 1)); updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'wordLimit', this.value)">
+                                        </td>
+                                        <td>
+                                            <input type="number" min="1" step="0.5" class="form-input" style="width:82px; padding:5px 8px;"
+                                                value="${escHtml(q.maxMarks || '15')}"
+                                                oninput="ensureAnswerWritingQuestionsCount(ensureReportStructure(portalDB.reports['${ent.dateStr}']).answerWriting, Math.max(${qs.length}, 1)); updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'maxMarks', this.value)">
+                                        </td>
+                                        <td>
+                                            <input type="number" min="0" step="0.25" class="form-input" style="width:105px; padding:5px 8px; border-color:${hasMarks ? 'var(--emerald)' : 'var(--gold-bright)'};"
+                                                placeholder="Enter Marks"
+                                                value="${escHtml(q.obtainedMarks !== undefined ? q.obtainedMarks : '')}"
+                                                oninput="ensureAnswerWritingQuestionsCount(ensureReportStructure(portalDB.reports['${ent.dateStr}']).answerWriting, Math.max(${qs.length}, 1)); updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'obtainedMarks', this.value)">
+                                        </td>
+                                        <td>
+                                            ${hasMarks
+                                                ? `<span class="mono-pill pill-emerald">${q.obtainedMarks} / ${q.maxMarks} (${pct}%)</span>`
+                                                : `<span class="mono-pill pill-gold">Pending Evaluation</span>`}
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('');
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `}
+    `;
+}

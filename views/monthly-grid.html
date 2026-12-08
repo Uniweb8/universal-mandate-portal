@@ -1,21 +1,24 @@
-<!-- MONTHLY MATRIX GRID VIEW (views/monthly-grid.html) -->
+<!-- MONTHLY CALENDAR GRID VIEW (views/monthly-grid.html) -->
 <section class="view-section monthly-grid-view">
     <div class="view-toolbar no-print">
         <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
             <span class="material-symbols-outlined">arrow_back</span> Home
         </button>
         <div class="toolbar-actions">
-            <button type="button" class="btn btn-soft-emerald btn-sm" onclick="openExerciseStatsModal('monthly')">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openAnswerWritingBoardModal()">
+                <span class="material-symbols-outlined">edit_note</span> Answer Writing Board
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openExerciseStatsModal('monthly')">
                 <span class="material-symbols-outlined">monitoring</span> Exercise Analytics
             </button>
-            <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openScreenTimeStatsModal('monthly')">
-                <span class="material-symbols-outlined">devices</span> Screen &amp; Penalty Stats
+            <button type="button" class="btn btn-outline btn-sm" onclick="openScreenTimeStatsModal('monthly')">
+                <span class="material-symbols-outlined">devices</span> Screen Analytics
             </button>
             <button type="button" class="btn btn-gold btn-sm" onclick="openMonthlyExecutiveReportCard()">
                 <span class="material-symbols-outlined">workspace_premium</span> Executive A4 Report Card
             </button>
             <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
-                <span class="material-symbols-outlined">picture_as_pdf</span> Save Grid PDF
+                <span class="material-symbols-outlined">picture_as_pdf</span> Save PDF
             </button>
         </div>
     </div>
@@ -23,8 +26,8 @@
     <!-- HEADER & MONTH/YEAR SWITCHER -->
     <div class="surface-card month-header-bar">
         <div>
-            <span class="mono-pill">MONTHLY PERFORMANCE MATRIX</span>
-            <h2 class="editorial-title" id="monthly-title-heading" style="margin-top:4px;">Month Year</h2>
+            <span class="mono-pill">MONTHLY CALENDAR &amp; MANDATORY AUDIT</span>
+            <h2 class="editorial-title" id="monthly-title-heading" style="margin-top:3px;">Month Year</h2>
         </div>
         <div class="month-controls-row" id="monthly-selectors-mount"></div>
     </div>
@@ -32,14 +35,16 @@
     <!-- MONTHLY KPI SUMMARY STRIP -->
     <div class="month-kpi-strip" id="monthly-kpi-mount"></div>
 
-    <!-- TIER DISTRIBUTION LEGEND -->
-    <div class="surface-card month-legend-strip" id="monthly-legend-mount"></div>
+    <!-- COMPACT CALENDAR CONTAINER -->
+    <div class="surface-card calendar-frame-card">
+        <div class="month-legend-strip" id="monthly-legend-mount"></div>
 
-    <!-- WEEKDAY HEADER ROW (Desktop / Tablet 7-column alignment) -->
-    <div class="calendar-weekdays-row">
-        <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+        <!-- WEEKDAY HEADER ROW (Monday-First or Sunday-First Standard 7-Column Calendar) -->
+        <div class="calendar-weekdays-row">
+            <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+        </div>
+
+        <!-- COMPACT ANIMATED CALENDAR GRID -->
+        <div class="monthly-calendar-grid" id="monthly-cells-mount"></div>
     </div>
-
-    <!-- ANIMATED MONTHLY CALENDAR GRID -->
-    <div class="monthly-calendar-grid" id="monthly-cells-mount"></div>
 </section>

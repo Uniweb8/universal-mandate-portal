@@ -1,110 +1,233 @@
 /* ==========================================================================
-   js/views/weekly-report.js — 7-Day Report & 10-Module Mastery Radar
+   js/views/weekly-report.js — Clean Monday-to-Sunday Weekly Progress,
+   Last 7-Day Rolling Breakdown & Bottom Module Completion Summary
    ========================================================================== */
+
+let activeWeekOffset = 0; // 0 = Current Monday–Sunday week, -1 = Previous week, +1 = Next week
+
+function shiftActiveWeek(delta) {
+    activeWeekOffset += delta;
+    renderWeeklyReport(document.getElementById('main-content'));
+}
+
+function resetToCurrentWeek() {
+    activeWeekOffset = 0;
+    renderWeeklyReport(document.getElementById('main-content'));
+}
+
+function getMondayOfOffsetWeek(weekOffset = 0) {
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 = Sun, 1 = Mon .. 6 = Sat
+    const diffToMon = dayOfWeek === 0 ? -6 : (1 - dayOfWeek);
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon + (weekOffset * 7));
+}
 
 async function renderWeeklyReport(container) {
     await mountViewTemplate(container, 'weekly-report.html');
+    TODAY_STR = getRealTodayStr();
 
-    const days = [];
-    let totalCompleted = 0;
-    const now = new Date();
+    const mondayDate = getMondayOfOffsetWeek(activeWeekOffset);
+    const weekdayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const weekDays = [];
+    let sumPct = 0;
+    let countedDays = 0;
+    let passedCount = 0;
 
     for (let i = 0; i < 7; i++) {
-        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const d = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + i);
         const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const rawPct = calculateRawReportPercentage(ds);
-        const penPct = calculateMobileScreenPenalty(ds);
         const pct = calculateReportPercentage(ds);
-        const incomplete = Math.max(0, Math.round((100 - pct) * 100) / 100);
-        const rep = portalDB.reports[ds];
-        totalCompleted += pct;
-        days.push({
+        const comp = evaluateMandatoryCompliance(ds);
+        const rep = portalDB.reports[ds] ? ensureReportStructure(portalDB.reports[ds]) : null;
+        const isFuture = ds > TODAY_STR;
+        const touched = hasDayBeenTouched(ds);
+
+        if (!isFuture || touched) {
+            sumPct += pct;
+            countedDays++;
+            if (comp.isDayPassed) passedCount++;
+        }
+
+        // Gather logged topics for the day
+        const topics = [];
+        if (rep && rep.unitNotes) {
+            Object.values(rep.unitNotes).forEach(val => {
+                if (val && val.trim()) topics.push(val.trim());
+            });
+        }
+        const rd = (rep && rep.runningData) ? rep.runningData : {};
+        const runKm = parseFloat(rd.runKm || rd.totalRunDistanceKm) || 0;
+        const walkKm = parseFloat(rd.walkKm) || 0;
+        const awQs = (rep && rep.answerWriting) ? (rep.answerWriting.questionCount || 0) : 0;
+
+        weekDays.push({
+            dayName: weekdayNames[i],
             dateStr: ds,
-            display: formatDisplayDate(ds),
-            rawPct,
-            penPct,
+            shortDate: formatDisplayDate(ds),
+            isToday: ds === TODAY_STR,
+            isFuture,
+            touched,
             pct,
-            incomplete,
-            instruction: rep && rep.instruction ? rep.instruction : 'No directive recorded'
+            comp,
+            runKm,
+            walkKm,
+            awQs,
+            topicsText: topics.length > 0 ? topics.slice(0, 3).join(' • ') : (rep && rep.instruction ? rep.instruction : '—')
         });
     }
 
-    const avgCompleted = (totalCompleted / 7).toFixed(1);
-    const avgIncomplete = (100 - parseFloat(avgCompleted)).toFixed(1);
+    const rangeSub = document.getElementById('weekly-range-subtitle');
+    if (rangeSub) {
+        rangeSub.textContent = `${weekDays[0].shortDate} (Monday) — ${weekDays[6].shortDate} (Sunday)`;
+    }
 
+    const avgVal = countedDays > 0 ? (sumPct / countedDays).toFixed(1) : '0.0';
     const avgEl = document.getElementById('weekly-avg-completed');
-    const defEl = document.getElementById('weekly-avg-deficit');
-    if (avgEl) avgEl.textContent = `${avgCompleted}%`;
-    if (defEl) defEl.textContent = `${avgIncomplete}%`;
+    const passEl = document.getElementById('weekly-passed-days');
+    if (avgEl) avgEl.textContent = `${avgVal}%`;
+    if (passEl) passEl.textContent = `${passedCount} / 7`;
 
+    // 1. PRIMARY MONDAY–SUNDAY TABLE
+    const monSunMount = document.getElementById('weekly-mon-sun-table-mount');
+    if (monSunMount) {
+        monSunMount.innerHTML = `
+            <div class="data-table-wrap">
+                <table class="clean-data-table">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Date</th>
+                            <th>Score</th>
+                            <th>Mandatory Status (33% + Science + Parcham)</th>
+                            <th>Run / Walk</th>
+                            <th>Answer Writing</th>
+                            <th>Topics / Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${weekDays.map(w => {
+                            let statusPill = `<span class="mono-pill">Upcoming</span>`;
+                            if (!w.isFuture || w.touched) {
+                                if (w.comp.isFrozen) {
+                                    statusPill = `<span class="mono-pill" style="background:#E0F2FE; color:#0284C7; border-color:#7DD3FC;">🛡️ Sick Shield</span>`;
+                                } else if (w.comp.isDayPassed) {
+                                    statusPill = `<span class="mono-pill pill-emerald">PASSED ✓</span>`;
+                                } else if (!w.comp.allMandatoryUnitsDone && w.pct > 0) {
+                                    const missTxt = w.comp.missingUnits.map(u => `#${u.num} ${u.title}`).join(', ');
+                                    statusPill = `<span class="mono-pill pill-crimson">Missing: ${escHtml(missTxt)}</span>`;
+                                } else {
+                                    statusPill = `<span class="mono-pill pill-crimson">Below 33% (${w.pct}%)</span>`;
+                                }
+                            }
+                            const exStr = (w.runKm > 0 || w.walkKm > 0)
+                                ? `${w.runKm > 0 ? w.runKm + ' KM Run' : ''}${w.runKm > 0 && w.walkKm > 0 ? ' + ' : ''}${w.walkKm > 0 ? w.walkKm + ' KM Walk' : ''}`
+                                : '—';
+                            return `
+                                <tr style="cursor:pointer; ${w.isToday ? 'background:#F0F9FF;' : ''}" onclick="openDailyReportModal('${w.dateStr}')">
+                                    <td style="font-weight:800; color:var(--navy);">
+                                        ${w.dayName}
+                                        ${w.isToday ? `<span class="mono-pill pill-gold" style="margin-left:5px;">TODAY</span>` : ''}
+                                    </td>
+                                    <td style="white-space:nowrap;">${w.shortDate}</td>
+                                    <td style="font-weight:800; color:${w.isFuture && !w.touched ? 'var(--text-muted)' : (w.comp.isDayPassed ? 'var(--emerald)' : (w.pct >= 33 ? 'var(--gold)' : 'var(--crimson)'))};">
+                                        ${w.isFuture && !w.touched ? '--' : `${w.pct}%`}
+                                    </td>
+                                    <td>${statusPill}</td>
+                                    <td>${escHtml(exStr)}</td>
+                                    <td>${w.awQs > 0 ? `<span class="mono-pill pill-emerald">${w.awQs} Qs</span>` : '—'}</td>
+                                    <td style="max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escHtml(w.topicsText)}">${escHtml(w.topicsText)}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    // 2. BOTTOM SECTION A: LAST 7-DAY ROLLING BREAKDOWN
+    const rollingMount = document.getElementById('weekly-rolling-7days-mount');
+    if (rollingMount) {
+        const rollingDays = [];
+        const now = new Date();
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+            const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const pct = calculateReportPercentage(ds);
+            const comp = evaluateMandatoryCompliance(ds);
+            rollingDays.push({ ds, display: formatDisplayDate(ds), pct, comp });
+        }
+
+        rollingMount.innerHTML = `
+            <div class="rolling-7-grid">
+                ${rollingDays.map(r => `
+                    <div class="rolling-day-box" onclick="openDailyReportModal('${r.ds}')">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <strong style="font-size:0.82rem; color:var(--navy);">${r.display}</strong>
+                            <span style="font-size:0.92rem; font-weight:800; color:${r.comp.isDayPassed ? 'var(--emerald)' : (r.pct >= 33 ? 'var(--gold)' : 'var(--crimson)')};">${r.pct}%</span>
+                        </div>
+                        <div class="weekly-progress-track">
+                            <div class="weekly-progress-fill" style="width:${r.pct}%; background:${r.comp.isDayPassed ? 'var(--emerald)' : 'var(--blue)'};"></div>
+                        </div>
+                        <div style="font-size:0.71rem; color:var(--text-secondary); margin-top:4px;">
+                            ${r.comp.isDayPassed ? 'Passed (33%+ & Mandatory ✓)' : (r.comp.missingUnits.length > 0 ? `Pending: ${r.comp.missingUnits.map(u => u.title).join(', ')}` : 'Below 33% Minimum')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    // 3. BOTTOM SECTION B: MODULE-WISE COMPLETION SUMMARY (Clear Days Done / 7 + Avg %)
     const radarGrid = document.getElementById('weekly-unit-radar-grid');
     if (radarGrid) {
         const schema = getActiveMandateSchema();
-        const barColors = ['#059669', '#0284C7', '#4F46E5', '#7C3AED', '#D97706', '#DB2777', '#0D9488', '#6D28D9', '#EA580C', '#2563EB'];
-        radarGrid.innerHTML = schema.map((u, idx) => {
-            let sumEarned = 0;
-            for (let i = 0; i < 7; i++) {
-                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-                const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                const earned = getUnitEarnedPercentage(portalDB.reports[ds], u);
-                sumEarned += (earned / Math.max(0.1, u.weight)) * 100;
-            }
-            const unitAvgPct = Math.round(sumEarned / 7);
-            const col = barColors[idx % barColors.length];
-            return `
-                <div class="radar-unit-tile">
-                    <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; margin-bottom:5px;">
-                        <span>${escHtml(u.title)} (${u.weight}%)</span>
-                        <span style="color:${col};">${unitAvgPct}%</span>
-                    </div>
-                    <div style="width:100%; height:7px; background:#E2E8F0; border-radius:99px; overflow:hidden;">
-                        <div style="height:100%; width:${unitAvgPct}%; background:${col}; border-radius:99px;"></div>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    const dwWeek = getDeepWorkStats('weekly');
-    const daysList = document.getElementById('weekly-days-list');
-    if (daysList) {
-        const dwCard = `
-            <div class="surface-card" style="margin-bottom:8px; background:linear-gradient(135deg, #EEF2FF, #F5F3FF); border-color:#C4B5FD;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <div>
-                        <span class="mono-pill" style="background:#FFFFFF; color:var(--indigo);">7-DAY DEEP-WORK STUDY TIMER LOG</span>
-                        <div style="font-size:0.9rem; font-weight:800; color:var(--navy); margin-top:4px;">
-                            Total Focused Time: ${formatSecToHMS(dwWeek.totalSec)} (${dwWeek.sessionCount} Sessions)
-                        </div>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="openTimerModal()">+ Start Study Session</button>
-                </div>
-                ${dwWeek.breakdown.length > 0 ? `
-                    <div class="chip-row" style="margin-top:8px;">
-                        ${dwWeek.breakdown.map(b => `<span class="select-chip" style="background:#FFFFFF;">${escHtml(b.title)}: <b>${formatSecToHMS(b.durationSec)}</b></span>`).join('')}
-                    </div>
-                ` : ''}
+        radarGrid.innerHTML = `
+            <div class="data-table-wrap" style="border:none;">
+                <table class="clean-data-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Activity / Study Module</th>
+                            <th>Weight</th>
+                            <th>Days Completed (Mon–Sun)</th>
+                            <th>Weekly Completion Bar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${schema.map(u => {
+                            let daysDone = 0;
+                            let pctSum = 0;
+                            weekDays.forEach(w => {
+                                const rep = portalDB.reports[w.dateStr];
+                                const earned = getUnitEarnedPercentage(rep, u);
+                                if (earned >= u.weight - 0.02) daysDone++;
+                                pctSum += (earned / Math.max(0.1, u.weight)) * 100;
+                            });
+                            const avgModPct = Math.round(pctSum / 7);
+                            return `
+                                <tr>
+                                    <td><span class="mono-pill">${escHtml(u.codeLabel)}</span></td>
+                                    <td style="font-weight:800; color:var(--navy);">
+                                        ${escHtml(u.title)}
+                                        ${u.mandatory ? `<span class="mono-pill pill-crimson" style="margin-left:6px;">Mandatory</span>` : ''}
+                                    </td>
+                                    <td>${u.weight}%</td>
+                                    <td style="font-weight:700;">${daysDone} / 7 Days</td>
+                                    <td style="min-width:170px;">
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <div style="flex:1; height:7px; background:var(--bg-muted); border-radius:99px; overflow:hidden;">
+                                                <div style="height:100%; width:${avgModPct}%; background:${avgModPct >= 70 ? 'var(--emerald)' : 'var(--blue)'}; border-radius:99px;"></div>
+                                            </div>
+                                            <strong style="font-size:0.76rem; color:var(--navy); width:38px; text-align:right;">${avgModPct}%</strong>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
             </div>
         `;
-        daysList.innerHTML = dwCard + days.map(d => `
-            <div class="weekly-day-row" onclick="openDailyReportModal('${d.dateStr}')">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <div>
-                        <strong style="font-size:0.9rem; color:var(--navy);">${d.display}</strong>
-                        ${d.dateStr === TODAY_STR ? `<span class="mono-pill pill-gold" style="margin-left:6px;">TODAY</span>` : ''}
-                        <div style="font-size:0.77rem; color:var(--text-secondary); margin-top:2px;">Directive: ${escHtml(d.instruction)}</div>
-                    </div>
-                    <div style="text-align:right;">
-                        <span style="font-family:var(--font-mono); font-size:0.96rem; font-weight:800; color:var(--emerald);">Net: ${d.pct}%</span>
-                        <div style="font-family:var(--font-mono); font-size:0.7rem; color:${d.penPct > 0 ? 'var(--crimson)' : 'var(--text-secondary)'};">
-                            Earned: ${d.rawPct}%${d.penPct > 0 ? ` | Penalty: -${d.penPct}%` : ''} | Deficit: ${d.incomplete}%
-                        </div>
-                    </div>
-                </div>
-                <div class="weekly-progress-track">
-                    <div class="weekly-progress-fill" style="width:${d.pct}%;"></div>
-                </div>
-            </div>
-        `).join('');
     }
 }

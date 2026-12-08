@@ -1,6 +1,6 @@
 <!-- HOME DASHBOARD VIEW (views/home.html) -->
 <section class="view-section home-view">
-    <!-- CLEAN LIGHT HERO CARD -->
+    <!-- CLEAN HERO CARD: ONLY TODAY NET SCORE GREEN BOX -->
     <div class="home-hero-card" onclick="openTodayDailyReport()" title="Click to open Today's Daily Report">
         <div class="hero-top-row">
             <div class="hero-identity">
@@ -12,32 +12,16 @@
                     <p class="hero-subtitle" id="home-hero-date-line">--</p>
                 </div>
             </div>
-            <div class="hero-cta-chip">
-                <span>Open Today's Report</span>
-                <span class="material-symbols-outlined">arrow_forward</span>
-            </div>
-        </div>
 
-        <div class="hero-kpi-strip">
-            <div class="hero-kpi-tile kpi-highlight">
-                <span class="kpi-label">Today Net Score</span>
-                <strong class="kpi-value" id="banner-today-pct-val">0%</strong>
-            </div>
-            <div class="hero-kpi-tile">
-                <span class="kpi-label">Earned / Penalty</span>
-                <strong class="kpi-value" id="home-earned-penalty-val">0% / 0%</strong>
-            </div>
-            <div class="hero-kpi-tile">
-                <span class="kpi-label">Active Streak</span>
-                <strong class="kpi-value" id="home-streak-val">0 Days</strong>
-            </div>
-            <div class="hero-kpi-tile">
-                <span class="kpi-label">Golden / Silver Stars</span>
-                <strong class="kpi-value" id="home-stars-val">0 / 0</strong>
-            </div>
-            <div class="hero-kpi-tile">
-                <span class="kpi-label">05:00 AM Dawn</span>
-                <strong class="kpi-value" id="home-wakeup-val">Pending</strong>
+            <div class="hero-right-cluster">
+                <div class="today-net-score-box">
+                    <span class="kpi-label">Today Net Score</span>
+                    <strong class="kpi-value" id="banner-today-pct-val">0%</strong>
+                </div>
+                <div class="hero-cta-chip">
+                    <span>Open Today's Report</span>
+                    <span class="material-symbols-outlined">arrow_forward</span>
+                </div>
             </div>
         </div>
     </div>
@@ -45,54 +29,52 @@
     <!-- EXAM TARGET COUNTDOWNS -->
     <div class="surface-card exam-strip-card" id="home-exams-container"></div>
 
-    <!-- PRIMARY REPORTS & ANALYTICS GRID -->
+    <!-- PRIMARY 3 REPORT MODULES -->
     <div class="home-reports-grid">
-        <div class="report-nav-card primary-mandate-card" onclick="openTodayDailyReport()">
+        <div class="report-nav-card" onclick="openTodayDailyReport()">
             <div class="rnc-badge rnc-emerald" id="home-daily-bar-pct">0%</div>
             <div class="rnc-body">
-                <h3>Daily Progress Report</h3>
-                <p id="home-daily-subtext">Exercise (18.5%) + 9 Study Modules (81.5%)</p>
+                <h3>Daily Activity Report</h3>
+                <p id="home-daily-subtext">Exercise &amp; Health (18.5%) + 10 Study Modules (81.5%)</p>
             </div>
             <span class="material-symbols-outlined rnc-arrow">chevron_right</span>
         </div>
 
         <div class="report-nav-card" onclick="renderTab('weekly')">
-            <div class="rnc-badge rnc-indigo" id="home-weekly-avg-badge">0%</div>
+            <div class="rnc-badge rnc-navy" id="home-weekly-avg-badge">0%</div>
             <div class="rnc-body">
-                <h3>Weekly Report</h3>
-                <p>7-Day Trend &amp; 10-Module Mastery Radar</p>
+                <h3>Weekly Progress</h3>
+                <p>Monday to Sunday Schedule &amp; Mandatory Status</p>
             </div>
             <span class="material-symbols-outlined rnc-arrow">chevron_right</span>
         </div>
 
         <div class="report-nav-card" onclick="renderTab('monthly')">
-            <div class="rnc-badge rnc-gold" id="home-month-name-badge">MONTH</div>
+            <div class="rnc-badge rnc-blue" id="home-month-name-badge">MONTH</div>
             <div class="rnc-body">
-                <h3>Monthly Matrix Grid</h3>
-                <p>Color-Coded Calendar, Penalties &amp; Star Vault</p>
+                <h3>Monthly Calendar Grid</h3>
+                <p>33% Passing Standard, Mandatory Audit &amp; Stars</p>
             </div>
-            <span class="material-symbols-outlined rnc-arrow">grid_view</span>
+            <span class="material-symbols-outlined rnc-arrow">calendar_month</span>
         </div>
     </div>
 
-    <!-- FOCUS ADVISOR & TELEMETRY TERMINALS -->
-    <div class="home-utility-bar">
-        <div class="surface-card advisor-strip">
-            <div class="advisor-info">
-                <span class="mono-pill">7-DAY PRIORITY FOCUS</span>
-                <div class="advisor-headline">Needs Boost: <strong id="home-advisor-module">--</strong> (<span id="home-advisor-pct">0%</span>)</div>
-            </div>
-            <button type="button" class="btn btn-emerald btn-sm" onclick="openTodayDailyReport()">Update Now</button>
-        </div>
-
-        <div class="surface-card telemetry-launch-strip">
-            <button type="button" class="btn btn-soft-emerald btn-sm" onclick="openExerciseStatsModal()">
+    <!-- CLEAN QUICK TELEMETRY & TOOLS BAR -->
+    <div class="surface-card home-quick-tools-bar">
+        <span class="quick-tools-title">
+            <span class="material-symbols-outlined">analytics</span> Telemetry &amp; Boards
+        </span>
+        <div class="quick-tools-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openAnswerWritingBoardModal()">
+                <span class="material-symbols-outlined">edit_note</span> Answer Writing Board
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openExerciseStatsModal()">
                 <span class="material-symbols-outlined">monitoring</span> Exercise Analytics
             </button>
-            <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openScreenTimeStatsModal()">
-                <span class="material-symbols-outlined">devices</span> Screen &amp; Penalty Stats
+            <button type="button" class="btn btn-outline btn-sm" onclick="openScreenTimeStatsModal()">
+                <span class="material-symbols-outlined">devices</span> Screen Analytics
             </button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="openModuleCustomizerModal()">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openModuleCustomizerModal()">
                 <span class="material-symbols-outlined">tune</span> Customize Modules
             </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="openTimerModal()">
@@ -101,91 +83,38 @@
         </div>
     </div>
 
-    <!-- SMART LEARNING & PSYCHOLOGY STRIP: SPACED REPETITION + BEHAVIORAL INSIGHTS -->
-    <div class="home-smart-grid">
-        <div class="surface-card spaced-rev-card">
-            <div class="smart-card-head">
-                <div>
-                    <span class="mono-pill" style="background:#EEF2FF; color:#4F46E5; border-color:#C7D2FE;">SPACED REPETITION (DAY +1, +3, +7, +21)</span>
-                    <h3 style="margin-top:4px;">Due Revisions Today (<span id="home-due-rev-count">0</span>)</h3>
-                </div>
-                <span class="mono-pill pill-gold" id="home-points-pill">0 Mandate Pts</span>
-            </div>
-            <div id="home-spaced-rev-list" class="smart-scroll-box"></div>
-        </div>
-
-        <div class="surface-card insights-card">
-            <div class="smart-card-head">
-                <div>
-                    <span class="mono-pill" style="background:#ECFDF5; color:#059669; border-color:#A7F3D0;">PERSONAL BEHAVIORAL MIRROR</span>
-                    <h3 style="margin-top:4px;">Data-Driven Insights</h3>
-                </div>
-                <span class="mono-pill" id="home-deepwork-pill">Deep Work: 0m</span>
-            </div>
-            <div id="home-insights-list" class="smart-scroll-box"></div>
-        </div>
-    </div>
-
-    <!-- SOVEREIGN CONSTITUTION & 3 PILLARS INSTITUTIONS -->
+    <!-- SOVEREIGN CONSTITUTION & 3 PILLARS: CLEAN ICON BUTTON FORMAT -->
     <div class="section-bar">
-        <div>
-            <h2 class="section-heading">Constitutional Chancery &amp; Three Pillars</h2>
-            <p class="section-sub">Distinct Governance Chambers for Enacting, Scrutinizing &amp; Reviewing Rules</p>
-        </div>
-        <button type="button" class="btn btn-gold btn-sm" onclick="openNewDraftModal()">
+        <h2 class="section-heading">Constitutional Chancery &amp; Three Pillars</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openNewDraftModal()">
             <span class="material-symbols-outlined">post_add</span> Introduce Bill
         </button>
     </div>
 
-    <div class="institutions-showcase-grid">
-        <div class="inst-card inst-constitution" onclick="renderTab('constitution')">
-            <div class="inst-icon-wrap"><span class="material-symbols-outlined">menu_book</span></div>
-            <div class="inst-content">
-                <span class="inst-eyebrow">SUPREME CHARTER</span>
-                <h3>Supreme Constitution</h3>
-                <p>Enacted Articles, Rules, Schedules &amp; Official Archive</p>
-            </div>
-            <div class="inst-metric" id="home-const-count">1 Law</div>
-        </div>
+    <div class="institutions-btn-grid">
+        <button type="button" class="inst-clean-btn" onclick="renderTab('constitution')">
+            <span class="material-symbols-outlined inst-big-icon">menu_book</span>
+            <span class="inst-btn-label">Supreme Constitution</span>
+        </button>
 
-        <div class="inst-card inst-ga" onclick="switchSovereignOffice('GA')">
-            <div class="inst-icon-wrap"><span class="material-symbols-outlined">groups</span></div>
-            <div class="inst-content">
-                <span class="inst-eyebrow">LOWER HOUSE • 250 SEATS</span>
-                <h3>General Assembly</h3>
-                <p>Bill Introduction, 25-Question Floor Debate &amp; Division Vote</p>
-            </div>
-            <div class="inst-metric" id="home-ga-count">0 Active</div>
-        </div>
+        <button type="button" class="inst-clean-btn" onclick="switchSovereignOffice('GA')">
+            <span class="material-symbols-outlined inst-big-icon">groups</span>
+            <span class="inst-btn-label">General Assembly</span>
+        </button>
 
-        <div class="inst-card inst-sa" onclick="switchSovereignOffice('SA')">
-            <div class="inst-icon-wrap"><span class="material-symbols-outlined">verified_user</span></div>
-            <div class="inst-content">
-                <span class="inst-eyebrow">UPPER HOUSE • 90 SEATS</span>
-                <h3>Special Assembly</h3>
-                <p>10-Point Constitutional Scrutiny &amp; Upper-House Revision</p>
-            </div>
-            <div class="inst-metric" id="home-sa-count">0 Active</div>
-        </div>
+        <button type="button" class="inst-clean-btn" onclick="switchSovereignOffice('SA')">
+            <span class="material-symbols-outlined inst-big-icon">verified_user</span>
+            <span class="inst-btn-label">Special Assembly</span>
+        </button>
 
-        <div class="inst-card inst-exec" onclick="switchSovereignOffice('Executive')">
-            <div class="inst-icon-wrap"><span class="material-symbols-outlined">workspace_premium</span></div>
-            <div class="inst-content">
-                <span class="inst-eyebrow">CABINET SECRETARIAT</span>
-                <h3>Executive Office</h3>
-                <p>Presidential Assent, Veto, Reconsideration &amp; Enactment Seal</p>
-            </div>
-            <div class="inst-metric" id="home-exec-count">0 On Desk</div>
-        </div>
+        <button type="button" class="inst-clean-btn" onclick="switchSovereignOffice('Executive')">
+            <span class="material-symbols-outlined inst-big-icon">workspace_premium</span>
+            <span class="inst-btn-label">Executive Office</span>
+        </button>
 
-        <div class="inst-card inst-jud" onclick="switchSovereignOffice('Judiciary')">
-            <div class="inst-icon-wrap"><span class="material-symbols-outlined">gavel</span></div>
-            <div class="inst-content">
-                <span class="inst-eyebrow">CONSTITUTIONAL BENCH • 17 JUDGES</span>
-                <h3>Supreme Court</h3>
-                <p>Basic-Structure Review, 9 Legal Questions &amp; Bench Verdict</p>
-            </div>
-            <div class="inst-metric" id="home-jud-count">0 On Bench</div>
-        </div>
+        <button type="button" class="inst-clean-btn" onclick="switchSovereignOffice('Judiciary')">
+            <span class="material-symbols-outlined inst-big-icon">gavel</span>
+            <span class="inst-btn-label">Supreme Court</span>
+        </button>
     </div>
 </section>
