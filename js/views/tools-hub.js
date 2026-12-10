@@ -390,6 +390,9 @@ async function renderToolsHubView(container) {
     }
 
     paintToolsGrid();
+
+    if (typeof renderUserDeviceInfoPanel === 'function') renderUserDeviceInfoPanel();
+    if (typeof renderHubAuthSettingsPanel === 'function') renderHubAuthSettingsPanel();
 }
 
 /* ==========================================================================

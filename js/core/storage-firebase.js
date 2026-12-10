@@ -27,6 +27,7 @@ const CLOUD_NODE_PATH = 'universal_sovereign_mandate_v5';
 const IIRS_CLOUD_NODE_PATH = 'iirs_portal_v1';
 
 let firebaseDB = null;
+let firebaseAuth = null;
 let iirsFirebaseApp = null;
 let iirsFirebaseDB = null;
 let isLocalSaveInProgress = false;
@@ -38,6 +39,9 @@ try {
             firebase.initializeApp(firebaseConfig);
         }
         firebaseDB = firebase.database();
+        if (typeof firebase.auth === 'function') {
+            firebaseAuth = firebase.auth();
+        }
 
         const existingIirs = firebase.apps.find(a => a.name === 'iirsPortal');
         iirsFirebaseApp = existingIirs || firebase.initializeApp(iirsPortalFirebaseConfig, 'iirsPortal');

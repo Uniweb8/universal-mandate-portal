@@ -1,0 +1,295 @@
+/* ==========================================================================
+   11-auth-security.css — Full-Screen Security Key Gate, User Device Info
+   Tables, 25-Day Recovery Banner, Settings Panel & Verification Modals
+   ========================================================================== */
+
+.auth-gate-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: linear-gradient(135deg, rgba(7, 19, 38, 0.96) 0%, rgba(15, 37, 68, 0.97) 60%, rgba(11, 37, 69, 0.98) 100%);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.auth-gate-card {
+    width: 100%;
+    max-width: 440px;
+    background: #FFFFFF;
+    border: 2px solid #D97706;
+    border-radius: 18px;
+    padding: 26px 24px 22px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    animation: authCardIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes authCardIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.auth-gate-header {
+    text-align: center;
+    margin-bottom: 18px;
+}
+.auth-gate-emblem {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    margin-bottom: 8px;
+}
+.auth-gate-pill {
+    display: inline-block;
+    font-size: 0.63rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: #FEF3C7;
+    color: #B45309;
+    margin-bottom: 6px;
+}
+.auth-gate-header h1 {
+    font-family: 'Cinzel', var(--font-net-score), serif;
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.25;
+}
+.auth-gate-header p {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-top: 5px;
+}
+
+.auth-key-input {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 1.15rem !important;
+    letter-spacing: 0.14em !important;
+    text-align: center !important;
+    font-weight: 800 !important;
+    padding: 12px 14px !important;
+    margin-bottom: 12px;
+}
+
+.auth-gate-submit {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    justify-content: center;
+}
+
+.auth-gate-notice {
+    background: #FEF3C7;
+    border: 1px solid #F59E0B;
+    color: #92400E;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.77rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+.auth-gate-error {
+    background: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    color: #B91C1C;
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.auth-gate-links {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.auth-link-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    padding: 8px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: var(--font-net-score);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--navy);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.auth-link-btn:hover { background: #EEF4FB; border-color: var(--blue); color: var(--blue); }
+.auth-link-btn .material-symbols-outlined { font-size: 16px; }
+
+/* 25-Day Recovery Alert Banner */
+.recovery-alert-banner {
+    background: linear-gradient(135deg, #FEF2F2 0%, #FFFBEB 100%);
+    border: 1.5px solid #F59E0B;
+    border-left: 5px solid #DC2626;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.rab-left { display: flex; align-items: center; gap: 10px; color: #991B1B; }
+.rab-left .material-symbols-outlined { font-size: 24px; color: #DC2626; }
+.rab-sub { font-size: 0.75rem; color: #78350F; font-weight: 600; margin-top: 2px; }
+.rab-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* Command Hub: User Device Info Card */
+.device-info-card {
+    margin-top: 16px;
+    border-top: 3.5px solid var(--navy);
+}
+.dic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.dic-sub-title {
+    font-size: 0.73rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--navy);
+    margin: 10px 0 8px 0;
+}
+.dic-empty {
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+.current-device-row td { background: #F0FDF6 !important; }
+
+/* Command Hub Bottom: Settings Card */
+.hub-settings-card {
+    margin-top: 16px;
+    border-top: 3.5px solid #D97706;
+}
+.hsc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.hsc-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #0B2545, #1E3A5F);
+    color: #FDE68A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hsc-profile-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 11px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+}
+.hsc-profile-strip span { display: block; font-size: 0.61rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.05em; }
+.hsc-profile-strip strong { font-size: 0.84rem; font-weight: 800; color: var(--navy); }
+
+.auth-lock50-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    color: #991B1B;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.77rem;
+    margin-bottom: 12px;
+}
+.hsc-actions-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Auth Action Modal */
+.auth-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: rgba(11, 37, 69, 0.58);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.auth-modal-card {
+    width: 100%;
+    max-width: 460px;
+    background: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 20px 50px rgba(11, 37, 69, 0.25);
+    overflow: hidden;
+    animation: authCardIn 0.22s ease;
+}
+.auth-modal-head {
+    padding: 14px 18px;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.auth-modal-head h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy); }
+.icon-close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+.icon-close-btn:hover { background: var(--bg-muted); color: var(--navy); }
+.auth-modal-body { padding: 16px 18px 18px 18px; }
+
+.revealed-key-box {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-align: center;
+    padding: 16px;
+    border-radius: 12px;
+    background: #F0FDF6;
+    border: 2px dashed #059669;
+    color: #065F46;
+}

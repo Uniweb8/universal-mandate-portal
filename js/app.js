@@ -115,6 +115,8 @@ async function renderTab(tab, preserveScroll = false) {
         await renderToolsHubView(main);
     }
 
+    if (typeof renderRecoveryAlertBanner === 'function') renderRecoveryAlertBanner();
+
     if (preserveScroll) {
         window.scrollTo({ top: prevScroll, behavior: 'instant' });
     } else {
@@ -157,5 +159,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     } catch (e) {}
 
     initFirebaseRealtimeListener();
+    if (typeof initSovereignAuthSystem === 'function') initSovereignAuthSystem();
     renderExamTargetsList();
 });
