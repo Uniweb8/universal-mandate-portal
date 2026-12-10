@@ -62,94 +62,189 @@
     border: 1px solid var(--border-light);
     border-top: 3px solid var(--navy);
     border-radius: var(--radius-lg);
-    padding: 18px 22px;
-    margin-bottom: 16px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
     box-shadow: var(--shadow-xs);
+}
+
+.chancery-masthead-clean {
+    padding: 12px 18px;
+}
+.chancery-masthead-clean .editorial-title {
+    font-size: 1.22rem;
+    margin: 0;
 }
 
 .chancery-brand {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
 }
 
 .chancery-emblem {
-    width: 52px;
-    height: 52px;
-    border-radius: 11px;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     border: 1px solid var(--border-light);
     background: var(--bg-subtle);
     padding: 4px;
     object-fit: contain;
 }
 
-.chancery-counters {
-    display: flex;
-    gap: 10px;
-}
-
-.chancery-stat {
-    background: var(--bg-subtle);
+/* Compact Collapsible Constitution Filter & Index Bar */
+.const-filter-accordion {
+    max-width: 830px;
+    margin: 0 auto 14px auto;
+    background: #FFFFFF;
     border: 1px solid var(--border-light);
-    border-radius: 10px;
-    padding: 8px 15px;
-    text-align: center;
-}
-.chancery-stat.clickable { cursor: pointer; }
-.chancery-stat.clickable:hover { border-color: var(--blue); }
-.chancery-stat span { display: block; font-size: 0.64rem; font-weight: 800; color: var(--text-muted); }
-.chancery-stat strong { font-size: 1.18rem; font-weight: 800; color: var(--navy); }
-
-.chancery-two-col {
-    display: grid;
-    grid-template-columns: 250px 1fr;
-    gap: 18px;
-    align-items: start;
+    border-radius: 11px;
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
 }
 
-.sidebar-card { position: sticky; top: 72px; }
-.sidebar-divider { height: 1px; background: var(--border-light); margin: 12px 0; }
-
-.category-vertical-list, .toc-article-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.cat-nav-row {
+.const-filter-toggle {
+    width: 100%;
+    padding: 9px 14px;
+    background: #F8FAFC;
+    border: none;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 10px;
-    border-radius: 8px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--text-secondary);
-    background: transparent;
-    border: 1px solid transparent;
+    gap: 10px;
     cursor: pointer;
-    text-align: left;
+    font-family: var(--font-net-score);
+    transition: background 0.15s ease;
 }
-.cat-nav-row:hover { background: var(--bg-subtle); color: var(--navy); }
-.cat-nav-row.active { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+.const-filter-toggle:hover {
+    background: #F1F5F9;
+}
+.cft-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.cft-left .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--navy);
+}
+.cft-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--navy);
+}
+.cft-chevron {
+    font-size: 20px;
+    color: var(--text-secondary);
+    transition: transform 0.2s ease;
+}
+.cft-chevron.rotated {
+    transform: rotate(180deg);
+}
 
-.toc-link-item {
-    font-size: 0.75rem;
+.const-filter-body {
+    display: none;
+    padding: 10px 14px 12px 14px;
+    border-top: 1px solid var(--border-light);
+    background: #FFFFFF;
+    animation: filterDrop 0.18s ease;
+}
+.const-filter-body.open {
+    display: block;
+}
+@keyframes filterDrop {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.cfb-search-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 9px;
+}
+.cfb-search-row .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--text-muted);
+}
+.cfb-search-input {
+    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
+}
+
+.cfb-section-lbl {
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+}
+
+.const-cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.const-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-family: var(--font-net-score);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+.const-cat-chip:hover {
+    border-color: var(--navy-soft);
+    color: var(--navy);
+}
+.const-cat-chip.active {
+    background: var(--blue-soft);
+    color: var(--blue);
+    border-color: var(--blue-border);
+}
+.const-cat-chip .cc-cnt {
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: rgba(11, 37, 69, 0.08);
+    color: inherit;
+}
+
+.const-toc-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.toc-compact-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px 9px;
+    font-size: 0.74rem;
+}
+.toc-sheet-tag {
+    font-size: 0.63rem;
+    font-weight: 800;
+    color: var(--blue);
+}
+.toc-title-txt {
     font-weight: 700;
     color: var(--navy);
-    padding: 7px 9px;
-    border-radius: 7px;
-    border-left: 3px solid var(--navy);
-    background: var(--bg-subtle);
-    cursor: pointer;
-    transition: background 0.14s ease;
 }
-.toc-link-item:hover { background: var(--blue-soft); border-left-color: var(--blue); }
 
 /* Genuine A4 Official Gazette Notification Sheet with Crisp Entrance Animation */
 @keyframes gazetteUnfold {

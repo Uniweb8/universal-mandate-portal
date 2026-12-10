@@ -27,47 +27,27 @@ function openDailyReportModal(dateStr) {
 function buildMandatoryPanelInnerHtml(comp, domScope) {
     return `
         <div class="mp-head">
-            <div>
-                <span class="mono-pill ${comp.isDayPassed ? 'pill-emerald' : 'pill-crimson'}">
-                    ${comp.isDayPassed ? 'MANDATORY STANDARD PASSED ✓' : 'MANDATORY DAILY REQUIREMENTS (3)'}
-                </span>
-                <h3>Mandatory Passing Verification (${comp.completedReqCount} / ${comp.totalReqCount} Met)</h3>
-            </div>
+            <span class="mono-pill ${comp.isDayPassed ? 'pill-emerald' : 'pill-crimson'}">
+                Mandatory Activities
+            </span>
             <span class="mp-status-badge ${comp.isDayPassed ? 'mp-pass' : 'mp-pending'}">
-                ${comp.isDayPassed ? 'DAY PASSED ✓' : 'INCOMPLETE / PENDING'}
+                ${comp.isDayPassed ? 'Passed' : 'Pending'}
             </span>
         </div>
 
         <div class="mp-chips-grid">
             ${comp.unitStatuses.map(u => `
-                <div class="mp-req-box ${u.done ? 'req-ok' : 'req-miss'}" onclick="scrollToReportUnit('${domScope}', '${u.id}')">
-                    <span class="material-symbols-outlined">${u.done ? 'check_circle' : 'error'}</span>
-                    <div>
-                        <div class="mp-req-title">Activity #${escHtml(String(u.num))}: ${escHtml(u.title)}</div>
-                        <div class="mp-req-sub">${escHtml(u.slot)} • ${u.done ? 'Completed ✓' : 'Not Completed'}</div>
-                    </div>
-                </div>
+                <button type="button" class="mp-req-box ${u.done ? 'req-ok' : 'req-miss'}" onclick="scrollToReportUnit('${domScope}', '${u.id}')">
+                    <span class="mp-req-dot"></span>
+                    <span class="mp-req-title">${escHtml(String(u.num))}. ${escHtml(u.title)}</span>
+                </button>
             `).join('')}
 
             <div class="mp-req-box ${comp.min33Met ? 'req-ok' : 'req-miss'}">
-                <span class="material-symbols-outlined">${comp.min33Met ? 'verified' : 'pending'}</span>
-                <div>
-                    <div class="mp-req-title">Minimum Passing Score: ${comp.minThreshold}%</div>
-                    <div class="mp-req-sub">Current Score: ${comp.scorePct}% • ${comp.min33Met ? 'Threshold Passed ✓' : `Need ${(comp.minThreshold - comp.scorePct).toFixed(1)}% more`}</div>
-                </div>
+                <span class="mp-req-dot"></span>
+                <span class="mp-req-title">Minimum Passing Score: ${comp.minThreshold}%</span>
             </div>
         </div>
-
-        ${comp.missingUnits.length > 0 ? `
-            <div class="mp-red-alerts">
-                ${comp.missingUnits.map(u => `
-                    <div class="mp-red-alert-line">
-                        <span class="material-symbols-outlined">warning</span>
-                        <span><strong>Activity #${escHtml(String(u.num))} (${escHtml(u.title)}):</strong> This mandatory activity is NOT completed. Day cannot be marked Passed without completing it.</span>
-                    </div>
-                `).join('')}
-            </div>
-        ` : ''}
     `;
 }
 
@@ -83,13 +63,13 @@ function buildFloatingHudInnerHtml(dateStr, comp, domScope, deltaVal = 0) {
             <button type="button" class="hud-mand-chip ${u.done ? 'hmc-ok' : 'hmc-miss'}"
                 onclick="scrollToReportUnit('${domScope}', '${u.id}')"
                 title="${u.done ? 'Completed' : 'Click to jump to Mandatory Activity'}">
-                #${escHtml(String(u.num))} ${escHtml(u.title)} ${u.done ? '✓' : '✗'}
+                ${escHtml(String(u.num))}. ${escHtml(u.title)}
             </button>
         `);
     });
     pendingChips.push(`
         <span class="hud-mand-chip ${comp.min33Met ? 'hmc-ok' : 'hmc-miss'}">
-            33% Min ${comp.min33Met ? '✓' : '✗'}
+            33% Min
         </span>
     `);
 
@@ -444,7 +424,8 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     </div>
 
                     <div class="topic-entry-bar">
-                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input" placeholder="Exercise &amp; health note or focus..."
+                        <span class="sub-branch-arrow" aria-hidden="true">↳</span>
+                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input" placeholder="Exercise &amp; health note or focus..."
                             value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
                     </div>
                 </div>
@@ -473,10 +454,11 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     </div>
                 </div>
                 <div class="unit-topic-footer">
-                    <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input"
+                    <span class="sub-branch-arrow" aria-hidden="true">↳</span>
+                    <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input"
                         placeholder="${escHtml(unit.topicPlaceholder || `Enter ${unit.title} Lecture / Study Topic...`)}"
                         value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
+                    <button type="button" class="btn btn-outline btn-sm sub-revise-btn" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
                 </div>
             </div>`;
         }
@@ -537,10 +519,11 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     </div>
 
                     <div class="topic-entry-bar" style="margin-top:10px;">
-                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input"
+                        <span class="sub-branch-arrow" aria-hidden="true">↳</span>
+                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input"
                             placeholder="${escHtml(unit.topicPlaceholder || 'Enter Objective Resolution Topic / Book Chapter...')}"
                             value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
+                        <button type="button" class="btn btn-outline btn-sm sub-revise-btn" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
                     </div>
                 </div>
             </div>`;
@@ -632,10 +615,11 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     <div style="font-size:0.74rem; color:var(--blue); font-weight:700; margin-bottom:8px;" data-aw-summary="${dateStr}"></div>
 
                     <div class="topic-entry-bar">
-                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input"
+                        <span class="sub-branch-arrow" aria-hidden="true">↳</span>
+                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input"
                             placeholder="${escHtml(unit.topicPlaceholder || 'Enter Answer Writing Subject & Question Topic...')}"
                             value="${escHtml(awTopic)}" oninput="saveAnswerWritingTopic('${dateStr}', this.value)">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
+                        <button type="button" class="btn btn-outline btn-sm sub-revise-btn" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
                     </div>
                 </div>
             </div>`;
@@ -1307,7 +1291,7 @@ function submitAndConfirmReport(dateStr, isModal) {
     saveDB(false);
     playTacticalSound(comp.isDayPassed ? 'fanfare' : 'tick');
     if (!comp.allMandatoryUnitsDone) {
-        const names = comp.missingUnits.map(u => `#${u.num} ${u.title}`).join(', ');
+        const names = comp.missingUnits.map(u => `${u.num}. ${u.title}`).join(', ');
         showToast(`Saved (${comp.scorePct}%) • Mandatory Incomplete: ${names}`);
     } else if (!comp.min33Met) {
         showToast(`Saved (${comp.scorePct}%) • Minimum 33% needed for Passing Status`);

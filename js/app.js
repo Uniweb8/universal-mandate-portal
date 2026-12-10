@@ -107,6 +107,7 @@ async function renderTab(tab, preserveScroll = false) {
         if (activeGovernanceOffice === 'Constitution') activeGovernanceOffice = 'GA';
         await renderGovernanceView(main);
     } else if (tab === 'financial') {
+        if (typeof activeFinSection !== 'undefined') activeFinSection = 'home';
         await renderFinancialDisciplineView(main);
     } else if (tab === 'iirs') {
         await mountViewTemplate(main, 'iirs-portal.html');

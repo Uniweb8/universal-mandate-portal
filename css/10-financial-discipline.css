@@ -1,65 +1,187 @@
 /* ==========================================================================
-   10-financial-discipline.css — Clean Institutional Financial Discipline OS,
-   Quick Switcher Ribbon, 5 Bank Terminals, 3 Funds Vault & A4 Statement
+   10-financial-discipline.css — Multi-Screen Financial Discipline Portal,
+   4-Button Portal Home, 5 Official Bank Themes (SBI, UBGB, BOB, UMBI, PC),
+   3 Sovereign Reserve Fund Themes, Regal Rule Book & Smooth Animations
    ========================================================================== */
 
-.fin-quick-ribbon {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    background: #FFFFFF;
+@keyframes finPageEnter {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes finCardPop {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes heroShimmer {
+    0%   { transform: translateX(-120%) skewX(-22deg); }
+    100% { transform: translateX(240%) skewX(-22deg); }
+}
+
+.fin-anim-enter {
+    animation: finPageEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fin-back-btn {
+    font-weight: 800;
+    transition: transform 0.14s ease, background 0.14s ease;
+}
+.fin-back-btn:hover {
+    transform: translateX(-2px);
+}
+
+.fin-display-title {
+    font-family: 'Playfair Display', var(--font-net-score), serif;
+    font-size: 1.52rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 4px 0 3px 0;
+    letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   1. PORTAL HOME MASTHEAD & 4 PRIMARY BUTTONS (2x2 GRID)
+   ========================================================================== */
+.fin-portal-masthead {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F4F8FE 100%);
     border: 1px solid var(--border-light);
-    border-radius: 12px;
-    padding: 8px 10px;
-    margin-bottom: 14px;
+    border-top: 4px solid var(--navy);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
     box-shadow: var(--shadow-xs);
 }
-
-.fin-q-pill {
-    display: inline-flex;
+.fpm-left {
+    display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 6px 11px;
-    border-radius: 8px;
-    border: 1px solid var(--border-light);
-    background: var(--bg-subtle);
-    color: var(--navy);
-    font-family: var(--font-net-score);
-    font-size: 0.75rem;
-    font-weight: 800;
-    cursor: pointer;
-    position: relative;
-    transition: all 0.15s ease;
+    gap: 15px;
 }
-.fin-q-pill .material-symbols-outlined { font-size: 16px; }
-.fin-q-pill small { font-weight: 700; opacity: 0.8; }
-.fin-q-pill:hover { border-color: var(--navy); background: #FFFFFF; }
-.fin-q-pill.active {
-    background: var(--navy);
+.fpm-emblem-ring {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0B2545 0%, #1D4ED8 100%);
     color: #FFFFFF;
-    border-color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(11, 37, 69, 0.2);
+    flex-shrink: 0;
 }
-.fin-q-pill.pill-low-warn:not(.active) {
-    border-color: var(--crimson-border);
-    background: var(--crimson-soft);
-    color: var(--crimson);
-}
-.low-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--crimson);
-    display: inline-block;
-}
-.fin-q-sep {
-    width: 1px;
-    height: 20px;
-    background: var(--border-strong);
-    margin: 0 2px;
+.fpm-emblem-ring .material-symbols-outlined { font-size: 28px; }
+
+.fin-home-four-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
 }
 
-/* Hero & 3 Pillars */
+.fin-home-tile {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-light);
+    border-radius: 16px;
+    padding: 20px 20px 16px 20px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-net-score);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: var(--shadow-xs);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    animation: finCardPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.fin-home-tile::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+}
+.fin-home-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(11, 37, 69, 0.11);
+}
+
+.tile-rules::before     { background: linear-gradient(90deg, #0B2545, #D97706); }
+.tile-banking::before   { background: linear-gradient(90deg, #1B3B82, #00AEEF); }
+.tile-statement::before { background: linear-gradient(90deg, #0F766E, #14B8A6); }
+.tile-overview::before  { background: linear-gradient(90deg, #047857, #10B981); }
+
+.tile-rules:hover     { border-color: #D97706; }
+.tile-banking:hover   { border-color: #1B3B82; }
+.tile-statement:hover { border-color: #0F766E; }
+.tile-overview:hover  { border-color: #059669; }
+
+.fht-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.fht-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+.fin-home-tile:hover .fht-icon { transform: scale(1.08) rotate(-2deg); }
+.tile-rules .fht-icon     { background: #FEF3C7; color: #B45309; }
+.tile-banking .fht-icon   { background: #DBEAFE; color: #1B3B82; }
+.tile-statement .fht-icon { background: #CCFBF1; color: #0F766E; }
+.tile-overview .fht-icon  { background: #D1FAE5; color: #047857; }
+.fht-icon .material-symbols-outlined { font-size: 25px; }
+
+.fht-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    color: var(--navy);
+}
+
+.fht-body h2 {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 4px;
+}
+.fht-body p {
+    font-size: 0.79rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.fht-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--navy);
+}
+.fht-footer .material-symbols-outlined {
+    font-size: 18px;
+    transition: transform 0.2s ease;
+}
+.fin-home-tile:hover .fht-footer .material-symbols-outlined {
+    transform: translateX(4px);
+}
+
+/* ==========================================================================
+   2. OVERVIEW SCREEN
+   ========================================================================== */
 .fin-hero-card {
     display: flex;
     justify-content: space-between;
@@ -69,122 +191,23 @@
     border-top: 3px solid var(--navy);
     margin-bottom: 14px;
 }
-
-.fin-hero-kpis {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
+.fin-hero-kpis { display: flex; gap: 10px; flex-wrap: wrap; }
 .fin-kpi-tile {
     background: var(--bg-subtle);
     border: 1px solid var(--border-light);
     border-radius: 10px;
     padding: 8px 14px;
-    min-width: 125px;
+    min-width: 120px;
 }
-.fin-kpi-tile span {
-    display: block;
-    font-size: 0.62rem;
-    font-weight: 800;
-    color: var(--text-muted);
-    letter-spacing: 0.04em;
-}
-.fin-kpi-tile strong {
-    font-size: 1.06rem;
-    font-weight: 800;
-}
+.fin-kpi-tile span { display: block; font-size: 0.62rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.04em; }
+.fin-kpi-tile strong { font-size: 1.04rem; font-weight: 800; }
 
-.fin-three-pillars-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 14px;
-}
-
-.fin-pillar-btn {
-    background: #FFFFFF;
-    border: 1px solid var(--border-light);
-    border-radius: 13px;
-    padding: 16px 18px;
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    text-align: left;
-    cursor: pointer;
-    font-family: var(--font-net-score);
-    box-shadow: var(--shadow-xs);
-    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.fin-pillar-btn:hover {
-    border-color: var(--navy);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
-}
-
-.fp-icon-box {
-    width: 44px;
-    height: 44px;
-    border-radius: 11px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-light);
-    color: var(--navy);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-.fin-pillar-btn:hover .fp-icon-box {
-    background: var(--navy);
-    color: #FFFFFF;
-}
-.fp-text { flex: 1; min-width: 0; }
-.fp-text h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy); }
-.fp-text span { font-size: 0.74rem; color: var(--text-secondary); display: block; margin-top: 2px; }
-
-/* Mandatory Minimum Balance Shortfall Alert Board */
-.fin-alert-board {
-    background: #FFFDFD;
-    border: 1.5px solid var(--crimson-border);
-    border-radius: 13px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
-}
-.fab-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--crimson);
-    font-size: 0.88rem;
-    margin-bottom: 10px;
-}
-.fab-alerts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 8px;
-}
-.fab-alert-item {
-    background: #FEF2F2;
-    border: 1px solid #FCA5A5;
-    border-radius: 9px;
-    padding: 9px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: transform 0.14s ease;
-}
-.fab-alert-item:hover { transform: translateY(-1px); }
-.fab-alert-item strong { font-size: 0.8rem; color: var(--navy); }
-.fab-sub { font-size: 0.7rem; color: #991B1B; font-weight: 600; }
-
-/* Overview Split */
 .fin-overview-split {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
 }
-.fin-mini-list { display: flex; flex-direction: column; gap: 7px; }
+.fin-mini-list { display: flex; flex-direction: column; gap: 8px; }
 .fin-mini-row {
     display: flex;
     justify-content: space-between;
@@ -192,69 +215,592 @@
     gap: 10px;
     padding: 10px 12px;
     border: 1px solid var(--border-light);
-    border-radius: 9px;
+    border-radius: 10px;
     background: var(--bg-subtle);
     cursor: pointer;
-    transition: border-color 0.14s ease;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
-.fin-mini-row:hover { border-color: var(--blue); background: #FFFFFF; }
-
-/* Bank Terminal Card */
-.bank-terminal-card {
+.fin-mini-row:hover {
+    border-color: var(--blue);
     background: #FFFFFF;
+    transform: translateX(2px);
+}
+.fin-mini-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     border: 1px solid var(--border-light);
-    border-radius: 14px;
-    padding: 18px 20px;
-    margin-bottom: 14px;
-    box-shadow: var(--shadow-xs);
-}
-.bank-terminal-card.bank-low-border { border-top: 4px solid var(--crimson); }
-.bank-terminal-card.bank-ok-border  { border-top: 4px solid var(--emerald); }
-
-.btc-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-bottom: 14px;
-}
-.btc-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    color: #FFFFFF;
+    padding: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
-.btc-balance-box {
+.fin-mini-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* ==========================================================================
+   3. BANKING SYSTEM HUB (5 OFFICIAL LOGO BANK CARDS + FUNDS LAUNCH BUTTON)
+   ========================================================================== */
+.fin-hub-header {
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+}
+
+.bank-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.bank-brand-card {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-light);
+    border-radius: 16px;
+    padding: 18px 16px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    font-family: var(--font-net-score);
+    box-shadow: var(--shadow-xs);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    animation: finCardPop 0.34s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--stagger, 0) * 45ms) both;
+}
+.bank-brand-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+}
+.bank-brand-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 28px rgba(11, 37, 69, 0.13);
+}
+
+.fin-theme-sbi-card::before  { background: linear-gradient(90deg, #1B3B82, #00AEEF); }
+.fin-theme-ubgb-card::before { background: linear-gradient(90deg, #0E5A36, #22C55E); }
+.fin-theme-bob-card::before  { background: linear-gradient(90deg, #F26522, #EA580C); }
+.fin-theme-umbi-card::before { background: linear-gradient(90deg, #0B1F3A, #D97706); }
+.fin-theme-pc-card::before   { background: linear-gradient(90deg, #047857, #10B981); }
+
+.fin-theme-sbi-card:hover  { border-color: #1B3B82; }
+.fin-theme-ubgb-card:hover { border-color: #0E5A36; }
+.fin-theme-bob-card:hover  { border-color: #F26522; }
+.fin-theme-umbi-card:hover { border-color: #B45309; }
+.fin-theme-pc-card:hover   { border-color: #047857; }
+
+.bbc-logo-frame {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    border: 1px solid #E2E8F0;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    transition: transform 0.22s ease;
+}
+.bank-brand-card:hover .bbc-logo-frame {
+    transform: scale(1.07);
+}
+.bbc-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.bbc-logo-img.logo-wide {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+}
+
+.bbc-short {
+    font-family: 'Cinzel', var(--font-net-score), serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: 0.03em;
+    line-height: 1.15;
+}
+.bbc-full {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-top: 3px;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.bbc-balance-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin: 8px 0 10px 0;
+}
+.bbc-balance-pill.bal-ok  { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.bbc-balance-pill.bal-low { background: #F1F5F9; color: var(--navy); border: 1px solid #CBD5E1; }
+
+.bbc-enter-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 9px;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.73rem;
+    font-weight: 800;
+    color: var(--navy);
+}
+.bbc-enter-row .material-symbols-outlined { font-size: 16px; transition: transform 0.18s ease; }
+.bank-brand-card:hover .bbc-enter-row .material-symbols-outlined { transform: translateX(3px); }
+
+/* Prominent Funds Button at Bottom of Banking System */
+.fin-funds-launch-wrap { margin-top: 6px; }
+.fin-funds-launch-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #0B2545 0%, #1E3A5F 55%, #065F46 100%);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 16px;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font-net-score);
+    box-shadow: 0 10px 24px rgba(11, 37, 69, 0.2);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.fin-funds-launch-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px rgba(11, 37, 69, 0.28);
+}
+.ffl-left { display: flex; align-items: center; gap: 14px; }
+.ffl-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ffl-icon .material-symbols-outlined { font-size: 27px; color: #FDE68A; }
+.ffl-eyebrow { font-size: 0.63rem; font-weight: 800; letter-spacing: 0.08em; color: #A7F3D0; display: block; }
+.ffl-text h3 { font-size: 1.15rem; font-weight: 800; color: #FFFFFF; margin: 1px 0; }
+.ffl-text p  { font-size: 0.78rem; color: rgba(255, 255, 255, 0.8); }
+.ffl-right { display: flex; align-items: center; gap: 14px; }
+.ffl-total { text-align: right; }
+.ffl-total span { display: block; font-size: 0.62rem; font-weight: 800; color: #A7F3D0; letter-spacing: 0.06em; }
+.ffl-total strong { font-family: 'JetBrains Mono', monospace; font-size: 1.22rem; color: #FFFFFF; }
+.ffl-arrow { font-size: 24px; transition: transform 0.2s ease; }
+.fin-funds-launch-btn:hover .ffl-arrow { transform: translateX(5px); }
+
+/* ==========================================================================
+   4. INDIVIDUAL BANK & FUND THEMED FULL-PAGE DASHBOARDS
+   ========================================================================== */
+.bank-themed-hero {
+    border-radius: 18px;
+    padding: 22px 24px 18px 24px;
+    margin-bottom: 16px;
+    color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+.bth-shimmer {
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+    pointer-events: none;
+    animation: heroShimmer 3.8s ease-in-out infinite;
+}
+
+/* Official Bank Palette Overrides */
+.fin-theme-sbi .bank-themed-hero {
+    background: linear-gradient(135deg, #142B66 0%, #1B3B82 55%, #0088CC 100%);
+}
+.fin-theme-sbi .bank-submit-btn { background: linear-gradient(135deg, #1B3B82, #0088CC); color: #FFFFFF; border: none; }
+.fin-theme-sbi .bank-console-card { border-top: 4px solid #1B3B82; }
+.fin-theme-sbi .bank-mode-tab.active { background: #1B3B82; color: #FFFFFF; border-color: #1B3B82; }
+
+.fin-theme-ubgb .bank-themed-hero {
+    background: linear-gradient(135deg, #094025 0%, #0E5A36 55%, #16804A 100%);
+    border-bottom: 3px solid #F59E0B;
+}
+.fin-theme-ubgb .bank-submit-btn { background: linear-gradient(135deg, #0E5A36, #15803D); color: #FFFFFF; border: none; }
+.fin-theme-ubgb .bank-console-card { border-top: 4px solid #0E5A36; }
+.fin-theme-ubgb .bank-mode-tab.active { background: #0E5A36; color: #FFFFFF; border-color: #0E5A36; }
+
+.fin-theme-bob .bank-themed-hero {
+    background: linear-gradient(135deg, #B83A0B 0%, #F26522 60%, #FB923C 100%);
+}
+.fin-theme-bob .bank-submit-btn { background: linear-gradient(135deg, #EA580C, #F26522); color: #FFFFFF; border: none; }
+.fin-theme-bob .bank-console-card { border-top: 4px solid #F26522; }
+.fin-theme-bob .bank-mode-tab.active { background: #F26522; color: #FFFFFF; border-color: #F26522; }
+
+.fin-theme-umbi .bank-themed-hero {
+    background: linear-gradient(135deg, #071326 0%, #0F2544 55%, #1E3A5F 100%);
+    border: 1.5px solid #D97706;
+}
+.fin-theme-umbi .bth-title { font-family: 'Cinzel', serif; letter-spacing: 0.02em; color: #FEF3C7; }
+.fin-theme-umbi .bank-submit-btn { background: linear-gradient(135deg, #0B2545, #B45309); color: #FFFFFF; border: none; }
+.fin-theme-umbi .bank-console-card { border-top: 4px solid #B45309; }
+.fin-theme-umbi .bank-mode-tab.active { background: #0B2545; color: #FDE68A; border-color: #B45309; }
+
+.fin-theme-pc .bank-themed-hero {
+    background: linear-gradient(135deg, #064E3B 0%, #047857 55%, #10B981 100%);
+}
+.fin-theme-pc .bank-submit-btn { background: linear-gradient(135deg, #047857, #10B981); color: #FFFFFF; border: none; }
+.fin-theme-pc .bank-console-card { border-top: 4px solid #047857; }
+.fin-theme-pc .bank-mode-tab.active { background: #047857; color: #FFFFFF; border-color: #047857; }
+
+/* Dedicated Fund Themes */
+.fin-theme-fund-emergency .bank-themed-hero {
+    background: linear-gradient(135deg, #7F1D1D 0%, #B91C1C 58%, #D97706 100%);
+}
+.fin-theme-fund-emergency .bank-submit-btn { background: linear-gradient(135deg, #B91C1C, #D97706); color: #FFFFFF; border: none; }
+.fin-theme-fund-emergency .bank-console-card { border-top: 4px solid #B91C1C; }
+.fin-theme-fund-emergency .bank-mode-tab.active { background: #B91C1C; color: #FFFFFF; border-color: #B91C1C; }
+
+.fin-theme-fund-future .bank-themed-hero {
+    background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 58%, #7C3AED 100%);
+}
+.fin-theme-fund-future .bank-submit-btn { background: linear-gradient(135deg, #4338CA, #7C3AED); color: #FFFFFF; border: none; }
+.fin-theme-fund-future .bank-console-card { border-top: 4px solid #4338CA; }
+.fin-theme-fund-future .bank-mode-tab.active { background: #4338CA; color: #FFFFFF; border-color: #4338CA; }
+
+.fin-theme-fund-saving .bank-themed-hero {
+    background: linear-gradient(135deg, #064E3B 0%, #0F766E 58%, #059669 100%);
+}
+.fin-theme-fund-saving .bank-submit-btn { background: linear-gradient(135deg, #0F766E, #059669); color: #FFFFFF; border: none; }
+.fin-theme-fund-saving .bank-console-card { border-top: 4px solid #0F766E; }
+.fin-theme-fund-saving .bank-mode-tab.active { background: #0F766E; color: #FFFFFF; border-color: #0F766E; }
+
+.bth-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+}
+.bth-identity {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.bth-logo-box {
+    width: 66px;
+    height: 66px;
+    border-radius: 15px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    flex-shrink: 0;
+}
+.bth-logo-box img { width: 100%; height: 100%; object-fit: contain; }
+.bth-logo-box img.logo-wide { width: 100%; height: auto; }
+.fund-hero-icon-box {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    color: #FFFFFF;
+}
+.fund-hero-icon-box .material-symbols-outlined { font-size: 32px; }
+
+.bth-pill {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    margin-bottom: 4px;
+}
+.bth-title {
+    font-size: 1.38rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+.bth-tagline {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 2px;
+}
+
+.bth-balance-panel {
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 14px;
+    padding: 12px 18px;
     text-align: right;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-light);
-    border-radius: 11px;
-    padding: 9px 16px;
+    min-width: 195px;
 }
-.btc-balance-box span { display: block; font-size: 0.64rem; font-weight: 800; color: var(--text-muted); }
-.btc-balance-box strong { font-size: 1.45rem; font-weight: 800; }
+.bth-bal-lbl { display: block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.8); }
+.bth-bal-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+    margin: 2px 0;
+}
+.bth-bal-status {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+}
+.bth-bal-status.st-ok  { background: rgba(16, 185, 129, 0.28); color: #D1FAE5; }
+.bth-bal-status.st-low { background: rgba(254, 226, 226, 0.24); color: #FEE2E2; }
 
-.min-bal-monitor {
-    padding: 11px 14px;
+.bth-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    position: relative;
+    z-index: 1;
+}
+.bth-stat-chip {
+    background: rgba(0, 0, 0, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 10px;
-    border: 1px solid var(--border-light);
+    padding: 8px 12px;
 }
-.min-bal-monitor.mbm-warn { background: var(--crimson-soft); border-color: var(--crimson-border); color: #B91C1C; }
-.min-bal-monitor.mbm-ok   { background: var(--emerald-soft); border-color: var(--emerald-border); color: #065F46; }
+.bth-stat-chip span { display: block; font-size: 0.61rem; font-weight: 800; color: rgba(255, 255, 255, 0.76); letter-spacing: 0.05em; }
+.bth-stat-chip strong { font-family: 'JetBrains Mono', monospace; font-size: 0.94rem; color: #FFFFFF; }
+.bth-progress-chip { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.bth-prog-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.22); border-radius: 99px; overflow: hidden; }
+.bth-prog-fill  { height: 100%; background: #FFFFFF; border-radius: 99px; transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 
-/* Transaction + Denomination Layout */
+/* Console Controls */
+.bcc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.bcc-head h3 { font-size: 1rem; font-weight: 800; color: var(--navy); }
+
+.bank-mode-tabs {
+    display: inline-flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.bank-mode-tab {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--navy);
+    font-family: var(--font-net-score);
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+.bank-mode-tab:hover { background: #FFFFFF; border-color: var(--navy); }
+
+.quick-amt-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.qa-lbl { font-size: 0.72rem; font-weight: 800; color: var(--text-muted); }
+.qa-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: #FFFFFF;
+    color: var(--navy);
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.14s ease;
+}
+.qa-chip:hover { background: var(--blue-soft); border-color: var(--blue); transform: translateY(-1px); }
+
+.bank-submit-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 800;
+    box-shadow: 0 6px 14px rgba(11, 37, 69, 0.16);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.bank-submit-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(11, 37, 69, 0.22); }
+
+/* ==========================================================================
+   5. FUNDS HUB SELECTOR CARDS
+   ========================================================================== */
+.funds-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+.fund-brand-card {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-light);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-net-score);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: var(--shadow-xs);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    animation: finCardPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--stagger, 0) * 60ms) both;
+}
+.fund-brand-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+.fund-brand-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(11, 37, 69, 0.12); }
+
+.fin-theme-fund-emergency-card::before { background: linear-gradient(90deg, #B91C1C, #D97706); }
+.fin-theme-fund-future-card::before    { background: linear-gradient(90deg, #4338CA, #7C3AED); }
+.fin-theme-fund-saving-card::before    { background: linear-gradient(90deg, #0F766E, #10B981); }
+
+.fin-theme-fund-emergency-card:hover { border-color: #B91C1C; }
+.fin-theme-fund-future-card:hover    { border-color: #4338CA; }
+.fin-theme-fund-saving-card:hover    { border-color: #0F766E; }
+
+.fbc-top { display: flex; justify-content: space-between; align-items: center; }
+.fbc-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.fin-theme-fund-emergency-card .fbc-icon { background: #FEE2E2; color: #B91C1C; }
+.fin-theme-fund-future-card .fbc-icon    { background: #E0E7FF; color: #4338CA; }
+.fin-theme-fund-saving-card .fbc-icon    { background: #CCFBF1; color: #0F766E; }
+.fbc-pct-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: var(--bg-subtle);
+    color: var(--navy);
+}
+.fbc-title { font-size: 1.08rem; font-weight: 800; color: var(--navy); }
+.fbc-sub   { font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4; min-height: 34px; }
+.fbc-bal-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 4px;
+}
+.fbc-bal-row strong { font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; color: var(--navy); }
+.fbc-bal-row span   { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+.fbc-bar-track { height: 7px; background: var(--bg-muted); border-radius: 99px; overflow: hidden; }
+.fbc-bar-fill  { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+.fin-theme-fund-emergency-card .fbc-bar-fill { background: linear-gradient(90deg, #B91C1C, #F59E0B); }
+.fin-theme-fund-future-card .fbc-bar-fill    { background: linear-gradient(90deg, #4338CA, #7C3AED); }
+.fin-theme-fund-saving-card .fbc-bar-fill    { background: linear-gradient(90deg, #0F766E, #10B981); }
+
+.fbc-enter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+/* ==========================================================================
+   6. REGAL RULE BOOK BANNER + SHARED DENOMINATION & LAYOUT
+   ========================================================================== */
+.fin-rules-banner {
+    background: linear-gradient(135deg, #0B2545 0%, #163A66 70%, #1E3A5F 100%);
+    border-bottom: 4px solid #D97706;
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    color: #FFFFFF;
+}
+.frb-left { display: flex; align-items: center; gap: 14px; }
+.frb-emblem {
+    width: 50px;
+    height: 50px;
+    background: #FFFDF7;
+    border-radius: 12px;
+    padding: 5px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.frb-pill {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #FDE68A;
+}
+.frb-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.32rem;
+    color: #FFFFFF;
+    margin: 2px 0;
+}
+.frb-sub { font-size: 0.76rem; color: rgba(255, 255, 255, 0.8); }
+
 .fin-tx-layout {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
     gap: 14px;
     margin-bottom: 14px;
 }
 
+.pc-denom-card { border-top: 4px solid #047857; }
 .denom-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -273,31 +819,20 @@
     color: var(--navy);
 }
 
-/* 3 Reserve Funds Grid */
-.fin-funds-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    margin-bottom: 14px;
-}
-.fund-vault-card.fund-ok  { border-top: 3.5px solid var(--emerald); }
-.fund-vault-card.fund-low { border-top: 3.5px solid var(--crimson); }
-.fv-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: var(--bg-subtle);
-    color: var(--navy);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
 .rule-repealed {
     opacity: 0.72;
     border-color: var(--crimson-border) !important;
 }
 
-@media (max-width: 980px) {
-    .fin-three-pillars-grid, .fin-overview-split, .fin-funds-grid { grid-template-columns: 1fr; }
+@media (max-width: 960px) {
+    .fin-home-four-grid,
+    .fin-overview-split,
+    .funds-selector-grid { grid-template-columns: 1fr; }
+    .bth-stats-strip { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .bank-selector-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .bbc-logo-frame { width: 58px; height: 58px; }
+    .bth-balance-panel { width: 100%; text-align: left; }
 }

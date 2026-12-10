@@ -194,7 +194,7 @@ function renderAnswerWritingBoardContent() {
             <div class="surface-card text-center" style="padding:36px 20px;">
                 <span class="material-symbols-outlined" style="font-size:40px; color:var(--text-muted);">edit_note</span>
                 <h3 style="margin-top:8px; color:var(--navy);">No Answer Writing Sessions Logged in ${escHtml(monthLabel)}</h3>
-                <p class="muted-sub" style="margin-top:4px;">Select questions &amp; word limits under Study Module #10 (Answer Writing) in Daily Report to track marks here.</p>
+                <p class="muted-sub" style="margin-top:4px;">Select questions &amp; word limits under Study Module 10 (Answer Writing) in Daily Report to track marks here.</p>
             </div>
         ` : `
             <div class="data-table-wrap">

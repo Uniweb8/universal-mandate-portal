@@ -81,7 +81,7 @@ function sendPortalSystemNotification(title, bodyText) {
 function triggerTestMandatoryNotification() {
     const comp = evaluateMandatoryCompliance(TODAY_STR);
     const pendingTxt = comp.missingUnits.length > 0
-        ? `Pending Mandatory: ${comp.missingUnits.map(u => `#${u.num} ${u.title}`).join(', ')} • Current Score: ${comp.scorePct}%`
+        ? `Pending Mandatory: ${comp.missingUnits.map(u => `${u.num}. ${u.title}`).join(', ')} • Current Score: ${comp.scorePct}%`
         : `All Mandatory Modules Completed ✓ • Today Score: ${comp.scorePct}%`;
 
     if (isNotificationsSupported() && Notification.permission === 'default') {
@@ -108,7 +108,7 @@ function checkMandatoryScheduleNotificationsTick() {
         if (lastNotifiedSlotKey !== key && sci && !sci.done) {
             lastNotifiedSlotKey = key;
             sendPortalSystemNotification(
-                '08:00 AM Mandatory Slot: Science (#1)',
+                '08:00 AM Mandatory Slot: 1. Science',
                 'Fixed window 08:00 AM – 09:00 AM has started. Complete Science (10%) to qualify today.'
             );
         }
@@ -121,7 +121,7 @@ function checkMandatoryScheduleNotificationsTick() {
         if (lastNotifiedSlotKey !== key && par && !par.done) {
             lastNotifiedSlotKey = key;
             sendPortalSystemNotification(
-                '06:00 PM Mandatory Slot: Parcham Classes (#8)',
+                '06:00 PM Mandatory Slot: 8. Parcham Classes',
                 'Fixed window 06:00 PM – 09:00 PM is active. Complete Parcham Classes (10%).'
             );
         }
@@ -132,7 +132,7 @@ function checkMandatoryScheduleNotificationsTick() {
         const key = `${today}_AUDIT_915PM`;
         if (lastNotifiedSlotKey !== key && !comp.isDayPassed) {
             lastNotifiedSlotKey = key;
-            const miss = comp.missingUnits.map(u => `#${u.num} ${u.title}`).join(', ');
+            const miss = comp.missingUnits.map(u => `${u.num}. ${u.title}`).join(', ');
             sendPortalSystemNotification(
                 'Daily Mandatory Compliance Pending',
                 `Today Score: ${comp.scorePct}% (Min 33%). ${miss ? 'Incomplete Mandatory: ' + miss : 'Reach 33% to pass today.'}`

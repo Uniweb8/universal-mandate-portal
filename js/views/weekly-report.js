@@ -113,7 +113,7 @@ async function renderWeeklyReport(container) {
                                 } else if (w.comp.isDayPassed) {
                                     statusPill = `<span class="mono-pill pill-emerald">PASSED ✓</span>`;
                                 } else if (!w.comp.allMandatoryUnitsDone && w.pct > 0) {
-                                    const missTxt = w.comp.missingUnits.map(u => `#${u.num} ${u.title}`).join(', ');
+                                    const missTxt = w.comp.missingUnits.map(u => `${u.num}. ${u.title}`).join(', ');
                                     statusPill = `<span class="mono-pill pill-crimson">Missing: ${escHtml(missTxt)}</span>`;
                                 } else {
                                     statusPill = `<span class="mono-pill pill-crimson">Below 33% (${w.pct}%)</span>`;

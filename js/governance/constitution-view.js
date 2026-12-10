@@ -28,6 +28,18 @@ function copyConstitutionalArticleText(lawId) {
     }
 }
 
+let constitutionFilterOpen = false;
+
+function toggleConstitutionFilterDrawer(forceState) {
+    constitutionFilterOpen = (typeof forceState === 'boolean') ? forceState : !constitutionFilterOpen;
+    const body = document.getElementById('const-filter-body');
+    const chev = document.getElementById('const-filter-chevron');
+    const btn = document.getElementById('const-filter-toggle-btn');
+    if (body) body.classList.toggle('open', constitutionFilterOpen);
+    if (chev) chev.classList.toggle('rotated', constitutionFilterOpen);
+    if (btn) btn.setAttribute('aria-expanded', String(constitutionFilterOpen));
+}
+
 async function renderConstitutionView(container) {
     await mountViewTemplate(container, 'constitution.html');
 
@@ -35,10 +47,6 @@ async function renderConstitutionView(container) {
     if (switcherMount) switcherMount.innerHTML = buildOfficeNavigationHeader('Constitution');
 
     const allRecords = portalDB.laws || [];
-    const totalLawsEl = document.getElementById('const-total-laws-count');
-    const totalBillsEl = document.getElementById('const-total-bills-count');
-    if (totalLawsEl) totalLawsEl.textContent = allRecords.length;
-    if (totalBillsEl) totalBillsEl.textContent = (portalDB.parliamentBills || []).length;
 
     const categories = [
         { id: 'ALL',                                  label: 'All Enacted Articles' },
@@ -63,6 +71,10 @@ async function renderConstitutionView(container) {
             return matchCat && matchSearch;
         });
 
+        const activeCatObj = categories.find(c => c.id === activeConstitutionCategoryFilter) || categories[0];
+        const pillEl = document.getElementById('const-active-filter-pill');
+        if (pillEl) pillEl.textContent = `${activeCatObj.label} (${filtered.length})`;
+
         const catMount = document.getElementById('const-category-list');
         if (catMount) {
             catMount.innerHTML = categories.map(cat => {
@@ -70,10 +82,10 @@ async function renderConstitutionView(container) {
                     ? allRecords.length
                     : allRecords.filter(r => (r.category || 'New Constitutional Article') === cat.id).length;
                 return `
-                    <button type="button" class="cat-nav-row ${activeConstitutionCategoryFilter === cat.id ? 'active' : ''}"
+                    <button type="button" class="const-cat-chip ${activeConstitutionCategoryFilter === cat.id ? 'active' : ''}"
                         onclick="selectConstitutionCategory('${cat.id}')">
                         <span>${escHtml(cat.label)}</span>
-                        <span class="mono-pill">${count}</span>
+                        <span class="cc-cnt">${count}</span>
                     </button>
                 `;
             }).join('');
@@ -82,11 +94,11 @@ async function renderConstitutionView(container) {
         const tocMount = document.getElementById('const-toc-list');
         if (tocMount) {
             tocMount.innerHTML = filtered.length === 0
-                ? `<div style="font-size:0.75rem; color:var(--text-muted);">No matching articles.</div>`
+                ? `<div style="font-size:0.74rem; color:var(--text-muted);">No matching articles.</div>`
                 : filtered.map((rec, idx) => `
-                    <div class="toc-link-item" onclick="document.getElementById('charter-card-${rec.id}')?.scrollIntoView({behavior:'smooth'})">
-                        <div style="font-size:0.66rem; color:var(--blue); font-weight:800;">SHEET ${String(idx + 1).padStart(2, '0')} • ${escHtml(rec.code)}</div>
-                        <div>${escHtml(rec.title)}</div>
+                    <div class="toc-link-item toc-compact-item" onclick="toggleConstitutionFilterDrawer(false); document.getElementById('charter-card-${rec.id}')?.scrollIntoView({behavior:'smooth'})">
+                        <span class="toc-sheet-tag">SHEET ${String(idx + 1).padStart(2, '0')} • ${escHtml(rec.code)}</span>
+                        <span class="toc-title-txt">${escHtml(rec.title)}</span>
                     </div>
                 `).join('');
         }
@@ -139,7 +151,7 @@ async function renderConstitutionView(container) {
                                 <img src="assets/state-emblem-india.svg" alt="State Emblem of India" class="a4-gazette-emblem">
                                 <div class="a4-gazette-eyebrow">THE SOVEREIGN UNIVERSAL CONSTITUTION • OFFICIAL GAZETTE RECORD</div>
                                 <div class="a4-gazette-meta-strip">
-                                    <span>GAZETTE SHEET #${String(idx + 1).padStart(2, '0')}</span>
+                                    <span>GAZETTE SHEET ${String(idx + 1).padStart(2, '0')}</span>
                                     <span>•</span>
                                     <span>${escHtml(rec.code)}</span>
                                     <span>•</span>
@@ -192,9 +204,11 @@ async function renderConstitutionView(container) {
     }
 
     paintFilteredConstitution();
+    toggleConstitutionFilterDrawer(constitutionFilterOpen);
 }
 
 function selectConstitutionCategory(catId) {
     activeConstitutionCategoryFilter = catId;
+    constitutionFilterOpen = false;
     renderConstitutionView(document.getElementById('main-content'));
 }

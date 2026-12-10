@@ -17,48 +17,42 @@
     <!-- INSTITUTION SWITCHER RIBBON -->
     <div id="const-office-switcher-mount" class="no-print"></div>
 
-    <!-- DISTINCT CHANCERY MASTHEAD -->
-    <div class="chancery-masthead">
+    <!-- CLEAN MINIMAL CONSTITUTION HEADER (Emblem + Title Only) -->
+    <div class="chancery-masthead chancery-masthead-clean">
         <div class="chancery-brand">
             <img src="assets/state-emblem-india.svg" alt="Official Emblem" class="chancery-emblem">
-            <div>
-                <span class="mono-pill pill-gold">SUPREME CONSTITUTIONAL CHANCERY</span>
-                <h1 class="editorial-title">The Sovereign Universal Constitution</h1>
-                <p class="muted-sub">Codified Articles, Sub-Clauses, Sovereign Mandates, Schedules &amp; Amendments</p>
-            </div>
-        </div>
-        <div class="chancery-counters">
-            <div class="chancery-stat">
-                <span>ENACTED ARTICLES</span>
-                <strong id="const-total-laws-count">1</strong>
-            </div>
-            <div class="chancery-stat clickable" onclick="switchSovereignOffice('History')">
-                <span>BILL ARCHIVE</span>
-                <strong id="const-total-bills-count">0</strong>
-            </div>
+            <h1 class="editorial-title">The Sovereign Universal Constitution</h1>
         </div>
     </div>
 
     <!-- PENDING TRANSFERS / ENFORCEMENT BANNER -->
     <div id="const-transferring-mount"></div>
 
-    <!-- DISTINCT 2-COLUMN BOOK & DIRECTORY INTERFACE -->
-    <div class="chancery-two-col">
-        <aside class="chancery-sidebar no-print">
-            <div class="surface-card sidebar-card">
-                <label class="field-label" for="const-search-input">Search Constitutional Text</label>
-                <input type="text" id="const-search-input" class="form-input" placeholder="Search Article, code or clause...">
-
-                <div class="sidebar-divider"></div>
-                <div class="field-label">Filter by Section Category</div>
-                <div class="category-vertical-list" id="const-category-list"></div>
-
-                <div class="sidebar-divider"></div>
-                <div class="field-label">Table of Enacted Articles</div>
-                <div class="toc-article-list" id="const-toc-list"></div>
+    <!-- COMPACT COLLAPSIBLE FILTER & INDEX BAR (Closed by Default, Opens on Click) -->
+    <div class="const-filter-accordion no-print" id="const-filter-accordion">
+        <button type="button" class="const-filter-toggle" onclick="toggleConstitutionFilterDrawer()" aria-expanded="false" id="const-filter-toggle-btn">
+            <div class="cft-left">
+                <span class="material-symbols-outlined">filter_list</span>
+                <span class="cft-label">Filter &amp; Index</span>
+                <span class="mono-pill" id="const-active-filter-pill">All Enacted Articles (1)</span>
             </div>
-        </aside>
+            <span class="material-symbols-outlined cft-chevron" id="const-filter-chevron">expand_more</span>
+        </button>
 
-        <div class="chancery-reader-pane" id="const-articles-mount"></div>
+        <div class="const-filter-body" id="const-filter-body">
+            <div class="cfb-search-row">
+                <span class="material-symbols-outlined">search</span>
+                <input type="text" id="const-search-input" class="form-input cfb-search-input" placeholder="Search Article, code or clause...">
+            </div>
+
+            <div class="cfb-section-lbl">Category</div>
+            <div class="const-cat-pills" id="const-category-list"></div>
+
+            <div class="cfb-section-lbl" style="margin-top:8px;">Enacted Articles</div>
+            <div class="const-toc-compact" id="const-toc-list"></div>
+        </div>
     </div>
+
+    <!-- CONSTITUTION READER PANE -->
+    <div class="chancery-reader-pane" id="const-articles-mount"></div>
 </section>

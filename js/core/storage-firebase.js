@@ -4,18 +4,31 @@
    ========================================================================== */
 
 const firebaseConfig = {
-    apiKey: "AIzaSyDL0GdVK_PMHEkOLmUME67tRyNAtNsNwRo",
-    authDomain: "araria-college.firebaseapp.com",
-    databaseURL: "https://araria-college-default-rtdb.firebaseio.com",
-    projectId: "araria-college",
-    storageBucket: "araria-college.firebasestorage.app",
-    messagingSenderId: "322614762049",
-    appId: "1:322614762049:web:eabe15a5c2718e95c204c0"
+    apiKey: "AIzaSyBwjKo-zaP09f_ejhOYdYUw2fuIoGBcMrU",
+    authDomain: "universal-mandate-os-2026.firebaseapp.com",
+    databaseURL: "https://universal-mandate-os-2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "universal-mandate-os-2026",
+    storageBucket: "universal-mandate-os-2026.firebasestorage.app",
+    messagingSenderId: "272411292738",
+    appId: "1:272411292738:web:295bba252796f0741ca9db"
+};
+
+const iirsPortalFirebaseConfig = {
+    apiKey: "AIzaSyBwjKo-zaP09f_ejhOYdYUw2fuIoGBcMrU",
+    authDomain: "universal-mandate-os-2026.firebaseapp.com",
+    databaseURL: "https://universal-mandate-os-2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "universal-mandate-os-2026",
+    storageBucket: "universal-mandate-os-2026.firebasestorage.app",
+    messagingSenderId: "272411292738",
+    appId: "1:272411292738:web:9b7f80708dacee2b1ca9db"
 };
 
 const CLOUD_NODE_PATH = 'universal_sovereign_mandate_v5';
+const IIRS_CLOUD_NODE_PATH = 'iirs_portal_v1';
 
 let firebaseDB = null;
+let iirsFirebaseApp = null;
+let iirsFirebaseDB = null;
 let isLocalSaveInProgress = false;
 let cloudDebounceTimer = null;
 
@@ -25,6 +38,10 @@ try {
             firebase.initializeApp(firebaseConfig);
         }
         firebaseDB = firebase.database();
+
+        const existingIirs = firebase.apps.find(a => a.name === 'iirsPortal');
+        iirsFirebaseApp = existingIirs || firebase.initializeApp(iirsPortalFirebaseConfig, 'iirsPortal');
+        iirsFirebaseDB = iirsFirebaseApp.database();
     }
 } catch (err) {
     console.warn("Firebase offline fallback active:", err);
@@ -238,7 +255,7 @@ function buildCleanDefaultDatabase() {
                 date: getRealTodayStr(),
                 enactedAt: Date.now() - 86400000 * 5,
                 enforcedAt: Date.now() - 86400000 * 4,
-                content: 'CLAUSE 1 — DAILY STRUCTURE (100.00% TOTAL WEIGHTAGE):\nEvery daily cycle is evaluated across Exercise & Health (18.5%) and 10 Core Study Modules totaling 81.5%: (1) Science [10.0%], (2) Mathematics [12.0%], (3) Reasoning [5.5%], (4) NCERT Foundation [6.0%], (5) English [5.0%], (6) CAP Current Affairs [4.0%], (7) P2I [12.0%], (8) Parcham Classes [10.0%], (9) Objective Resolution — Primary & Main Sections [9.0%], and (10) Answer Writing & Marks Evaluation [8.0%].\n\nCLAUSE 2 — THREE MANDATORY PASSING REQUIREMENTS:\nA day shall be certified as PASSED only upon fulfilling all three mandatory conditions:\n  (a) Study Module #1 — Science (Fixed Window: 08:00 AM to 09:00 AM) must be 100% completed;\n  (b) Study Module #8 — Parcham Classes (Fixed Window: 06:00 PM to 09:00 PM) must be 100% completed;\n  (c) Minimum Daily Aggregate Score must reach at least 33.00%.\nFailure to complete either Mandatory Activity renders the day Incomplete even if total score exceeds 33%.\n\nCLAUSE 3 — EXERCISE & RUNNING TELEMETRY:\nRunning holds a 10.0% core allocation with a minimum qualifying distance of 3.0 KM (3 KM = 7.0%, 4 KM = 8.5%, 5+ KM = 10.0%) alongside 1.6 KM and 5 KM split-time logging and optional Walking telemetry.\n\nCLAUSE 4 — MULTI-DEVICE SCREEN TELEMETRY (ZERO PENALTY):\nMobile, Tablet, Laptop, and Earbuds usage durations shall be logged transparently for analytical tracking without score deduction.'
+                content: 'CLAUSE 1 — DAILY STRUCTURE (100.00% TOTAL WEIGHTAGE):\nEvery daily cycle is evaluated across Exercise & Health (18.5%) and 10 Core Study Modules totaling 81.5%: (1) Science [10.0%], (2) Mathematics [12.0%], (3) Reasoning [5.5%], (4) NCERT Foundation [6.0%], (5) English [5.0%], (6) CAP Current Affairs [4.0%], (7) P2I [12.0%], (8) Parcham Classes [10.0%], (9) Objective Resolution — Primary & Main Sections [9.0%], and (10) Answer Writing & Marks Evaluation [8.0%].\n\nCLAUSE 2 — THREE MANDATORY PASSING REQUIREMENTS:\nA day shall be certified as PASSED only upon fulfilling all three mandatory conditions:\n  (a) Study Module 1 — Science (Fixed Window: 08:00 AM to 09:00 AM) must be 100% completed;\n  (b) Study Module 8 — Parcham Classes (Fixed Window: 06:00 PM to 09:00 PM) must be 100% completed;\n  (c) Minimum Daily Aggregate Score must reach at least 33.00%.\nFailure to complete either Mandatory Activity renders the day Incomplete even if total score exceeds 33%.\n\nCLAUSE 3 — EXERCISE & RUNNING TELEMETRY:\nRunning holds a 10.0% core allocation with a minimum qualifying distance of 3.0 KM (3 KM = 7.0%, 4 KM = 8.5%, 5+ KM = 10.0%) alongside 1.6 KM and 5 KM split-time logging and optional Walking telemetry.\n\nCLAUSE 4 — MULTI-DEVICE SCREEN TELEMETRY (ZERO PENALTY):\nMobile, Tablet, Laptop, and Earbuds usage durations shall be logged transparently for analytical tracking without score deduction.'
             }
         ],
         parliamentBills: [],
