@@ -186,7 +186,7 @@ function buildFinancialOverviewHtml(fin, sum) {
         <div class="surface-card fin-hero-card">
             <div>
                 <span class="mono-pill">SOVEREIGN TREASURY &amp; MONETARY GOVERNANCE</span>
-                <h1 class="editorial-title" style="margin-top:4px; font-size:1.38rem;">Financial Discipline Command</h1>
+                <h1 class="editorial-title" style="margin-top:4px; font-size:1.38rem;">Financial Discipline Portal</h1>
             </div>
             <div class="fin-hero-kpis">
                 <div class="fin-kpi-tile">
