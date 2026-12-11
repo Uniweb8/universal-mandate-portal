@@ -1,0 +1,107 @@
+<!-- ADMINISTRATIVE UNIT HUB (views/admin-unit.html) -->
+<section class="view-section admin-unit-view fin-anim-enter">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm fin-back-btn" onclick="renderTab('home')">
+            <span class="material-symbols-outlined">arrow_back</span> Back to Home
+        </button>
+    </div>
+
+    <div class="admin-hub-masthead">
+        <div class="ahm-left">
+            <div class="ahm-icon-box">
+                <span class="material-symbols-outlined">admin_panel_settings</span>
+            </div>
+            <div>
+                <span class="mono-pill">CENTRAL SOVEREIGN ADMINISTRATION</span>
+                <h1 class="fin-display-title">Administrative Unit</h1>
+                <p class="muted-sub">All institutional divisions, governance portals, financial registers &amp; academic treasury in one command directory.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6 CORE ADMINISTRATIVE & INSTITUTIONAL PORTALS -->
+    <div class="admin-section-label">Core Institutional Portals (6)</div>
+    <div class="admin-six-grid">
+        <button type="button" class="admin-unit-card auc-const" onclick="renderTab('constitution')">
+            <div class="auc-icon"><span class="material-symbols-outlined">menu_book</span></div>
+            <div class="auc-body">
+                <h3>Constitution</h3>
+                <p>The Sovereign Universal Constitution &amp; Official Gazette</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card auc-pillars" onclick="renderTab('governance')">
+            <div class="auc-icon"><span class="material-symbols-outlined">account_balance</span></div>
+            <div class="auc-body">
+                <h3>Three Pillars</h3>
+                <p>General Assembly, Special Assembly, Executive &amp; Supreme Court</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card auc-finance" onclick="renderTab('financial')">
+            <div class="auc-icon"><span class="material-symbols-outlined">account_balance_wallet</span></div>
+            <div class="auc-body">
+                <h3>Financial Discipline Portal</h3>
+                <p>Rule Book, 5 Official Banks, Reserve Funds &amp; Master Statement</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card auc-iirs" onclick="renderTab('iirs')">
+            <div class="auc-icon"><span class="material-symbols-outlined">satellite_alt</span></div>
+            <div class="auc-body">
+                <h3>IIRS Portal</h3>
+                <p>Independent Academic Ecosystem &amp; Research Launchpad</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card auc-hub" onclick="renderTab('features')">
+            <div class="auc-icon"><span class="material-symbols-outlined">widgets</span></div>
+            <div class="auc-body">
+                <h3>Command Hub</h3>
+                <p>Device Info, Auth Settings, APK Controls, Rewards &amp; Backups</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card auc-other" onclick="renderTab('other_features')">
+            <div class="auc-icon"><span class="material-symbols-outlined">auto_awesome_mosaic</span></div>
+            <div class="auc-body">
+                <h3>Other Important Features</h3>
+                <p>Study Timer, Analytics Boards, Exam Targets &amp; Upcoming Modules</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+    </div>
+
+    <!-- FINANCIAL STUDY REGISTER & ACADEMIC BANK TREASURY -->
+    <div class="admin-section-label" style="margin-top:18px;">Study-Linked Financial Treasury</div>
+    <div class="admin-treasury-grid">
+        <button type="button" class="admin-treasury-btn atb-register" onclick="renderTab('financial_register')">
+            <div class="atb-left">
+                <div class="atb-icon"><span class="material-symbols-outlined">fact_check</span></div>
+                <div>
+                    <span class="atb-tag">ATTENDANCE &amp; REWARD REGISTER • PART A / B / C</span>
+                    <h3>Financial Register Study</h3>
+                    <p>Auto-linked Science (₹2,000), P2I (₹4,000) &amp; Parcham Classes (₹2,000) • 25/30 Days Attendance Sheet</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined atb-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-treasury-btn atb-acadbank" onclick="renderTab('academic_bank')">
+            <div class="atb-left">
+                <div class="atb-icon"><span class="material-symbols-outlined">savings</span></div>
+                <div>
+                    <span class="atb-tag">SOVEREIGN ACADEMIC REWARD VAULT</span>
+                    <h3>Academic Bank</h3>
+                    <p>Receive Financial Register Study credits &amp; initiate Parliamentary + Supreme Court transfer to SBI</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined atb-arrow">arrow_forward</span>
+        </button>
+    </div>
+</section>

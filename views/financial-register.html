@@ -1,0 +1,18 @@
+<!-- FINANCIAL REGISTER STUDY VIEW (views/financial-register.html) -->
+<section class="view-section financial-register-view fin-anim-enter">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm fin-back-btn" onclick="renderTab('admin')">
+            <span class="material-symbols-outlined">arrow_back</span> Back to Administrative Unit
+        </button>
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('academic_bank')">
+                <span class="material-symbols-outlined">savings</span> Academic Bank →
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
+                <span class="material-symbols-outlined">picture_as_pdf</span> Print Register PDF
+            </button>
+        </div>
+    </div>
+
+    <div id="financial-register-mount"></div>
+</section>

@@ -23,33 +23,33 @@ function getBoxingEarnedInfo(minutesStr) {
     }
     const m = parseFloat(minutesStr);
     if (isNaN(m) || m <= 0) return { weight: 0, silverStar: 0 };
-    if (m >= 40) return { weight: 3.0, silverStar: 1 };
-    if (m >= 30) return { weight: 3.0, silverStar: 0 };
-    if (m >= 25) return { weight: 2.5, silverStar: 0 };
-    if (m >= 20) return { weight: 2.0, silverStar: 0 };
-    if (m >= 15) return { weight: 1.5, silverStar: 0 };
-    if (m >= 10) return { weight: 1.0, silverStar: 0 };
-    if (m >= 5)  return { weight: 0.5, silverStar: 0 };
+    if (m >= 40) return { weight: 5.0, silverStar: 1 };
+    if (m >= 30) return { weight: 5.0, silverStar: 0 };
+    if (m >= 25) return { weight: 4.5, silverStar: 0 };
+    if (m >= 20) return { weight: 4.0, silverStar: 0 };
+    if (m >= 15) return { weight: 3.0, silverStar: 0 };
+    if (m >= 10) return { weight: 2.0, silverStar: 0 };
+    if (m >= 5)  return { weight: 1.0, silverStar: 0 };
     return { weight: 0, silverStar: 0 };
 }
 
-/* Running Weightage: Minimum 3 KM required (3–3.99 KM = 7.0%, 4–4.99 KM = 8.5%, 5.0+ KM = 10.0%) */
+/* Running Weightage: Minimum 3 KM required (3–3.99 KM = 6.0%, 4–4.99 KM = 7.5%, 5.0+ KM = 9.0%) */
 function getRunningCapEarnedWeight(rep) {
     if (!rep || !rep.runningData) return 0;
     const rd = rep.runningData;
     const kmVal = rd.runKm !== '' && rd.runKm !== undefined ? rd.runKm : rd.totalRunDistanceKm;
     const km = parseFloat(kmVal);
     if (!isNaN(km) && km > 0) {
-        if (km >= 5) return 10.0;
-        if (km >= 4) return 8.5;
-        if (km >= 3) return 7.0;
+        if (km >= 5) return 9.0;
+        if (km >= 4) return 7.5;
+        if (km >= 3) return 6.0;
         return 0; // Minimum 3 KM rule
     }
     // Backward compatibility with legacy cap tiers
-    if (rd.runningCapTier === '5KM_PLUS') return 10.0;
-    if (rd.runningCapTier === '4KM') return 8.5;
-    if (rd.runningCapTier === '3KM') return 7.0;
-    return rep.checks && rep.checks['ex_running'] ? 10.0 : 0;
+    if (rd.runningCapTier === '5KM_PLUS') return 9.0;
+    if (rd.runningCapTier === '4KM') return 7.5;
+    if (rd.runningCapTier === '3KM') return 6.0;
+    return rep.checks && rep.checks['ex_running'] ? 9.0 : 0;
 }
 
 function getExerciseSubItemEarnedWeight(rep, sub) {
@@ -132,6 +132,11 @@ function calculateMobileScreenPenalty() {
     return 0;
 }
 
+function getSelfControlEarnedWeight(rep) {
+    const scWeight = typeof SELF_CONTROL_WEIGHT === 'number' ? SELF_CONTROL_WEIGHT : 2.0;
+    return (rep && rep.bioAudit && rep.bioAudit.selfControl === 'YES') ? scWeight : 0;
+}
+
 function calculateRawReportPercentage(dateStr) {
     const report = portalDB.reports[dateStr];
     if (!report) return 0;
@@ -141,6 +146,7 @@ function calculateRawReportPercentage(dateStr) {
     getActiveMandateSchema().forEach(unit => {
         total += getUnitEarnedPercentage(rep, unit);
     });
+    total += getSelfControlEarnedWeight(rep);
     return Math.min(100, Math.round(total * 100) / 100);
 }
 
@@ -149,16 +155,19 @@ function calculateReportPercentage(dateStr) {
 }
 
 /* ==========================================================================
-   MANDATORY COMPLIANCE ENGINE (3 Requirements:
-   1. Study Module #1: Science [08:00 AM – 09:00 AM]
-   2. Study Module #8: Parcham Classes [06:00 PM – 09:00 PM]
-   3. Minimum Daily Passing Score: 33%)
+   MANDATORY COMPLIANCE ENGINE (5 Requirements:
+   1. Study Module 1: Science [08:00 AM – 09:00 AM]
+   2. Study Module 8: Parcham Classes [06:00 PM – 09:00 PM]
+   3. Boxing (Minimum 20 Minutes inside Exercise & Health)
+   4. Self Control (Yes Maintained — 2% Standalone Mandatory Category)
+   5. Minimum Daily Passing Score: 33%)
    ========================================================================== */
 function evaluateMandatoryCompliance(dateStr) {
     const scorePct = calculateReportPercentage(dateStr);
     const rep = portalDB.reports[dateStr] ? ensureReportStructure(portalDB.reports[dateStr]) : createBlankReport('');
     const schema = getActiveMandateSchema();
     const minThreshold = typeof MINIMUM_PASSING_SCORE === 'number' ? MINIMUM_PASSING_SCORE : 33;
+    const minBoxMin = typeof MANDATORY_BOXING_MIN === 'number' ? MANDATORY_BOXING_MIN : 20;
 
     const mandatoryUnits = schema.filter(u => u.mandatory);
     const unitStatuses = mandatoryUnits.map(u => {
@@ -167,12 +176,40 @@ function evaluateMandatoryCompliance(dateStr) {
         return {
             id: u.id,
             num: u.mandatoryNum || u.number || u.codeLabel,
+            label: `${u.mandatoryNum || u.number || u.codeLabel}. ${u.title}`,
             codeLabel: u.codeLabel,
             title: u.title,
             slot: u.mandatorySlot || 'Daily Mandatory',
             weight: u.weight,
             done
         };
+    });
+
+    // Mandatory Boxing (20+ Min)
+    const boxMins = parseFloat(rep.boxingMinutes);
+    const boxingDone = (!isNaN(boxMins) && boxMins >= minBoxMin) || (rep.boxingMinutes === '' && rep.checks && rep.checks['ex_boxing'] === true);
+    unitStatuses.push({
+        id: 'unit_1_exercise',
+        num: 'EX',
+        label: `Boxing (${minBoxMin}m+)`,
+        codeLabel: 'EX',
+        title: `Boxing (${minBoxMin}m+)`,
+        slot: 'Exercise Mandatory',
+        weight: 5.0,
+        done: boxingDone
+    });
+
+    // Mandatory Self Control (2%)
+    const selfCtrlDone = Boolean(rep.bioAudit && rep.bioAudit.selfControl === 'YES');
+    unitStatuses.push({
+        id: 'unit_self_control',
+        num: 'SC',
+        label: 'Self Control',
+        codeLabel: 'SC',
+        title: 'Self Control',
+        slot: 'Mandatory Discipline',
+        weight: typeof SELF_CONTROL_WEIGHT === 'number' ? SELF_CONTROL_WEIGHT : 2.0,
+        done: selfCtrlDone
     });
 
     const missingUnits = unitStatuses.filter(u => !u.done);

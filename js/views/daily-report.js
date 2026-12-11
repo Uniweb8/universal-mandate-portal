@@ -39,7 +39,7 @@ function buildMandatoryPanelInnerHtml(comp, domScope) {
             ${comp.unitStatuses.map(u => `
                 <button type="button" class="mp-req-box ${u.done ? 'req-ok' : 'req-miss'}" onclick="scrollToReportUnit('${domScope}', '${u.id}')">
                     <span class="mp-req-dot"></span>
-                    <span class="mp-req-title">${escHtml(String(u.num))}. ${escHtml(u.title)}</span>
+                    <span class="mp-req-title">${escHtml(u.label || `${u.num}. ${u.title}`)}</span>
                 </button>
             `).join('')}
 
@@ -63,7 +63,7 @@ function buildFloatingHudInnerHtml(dateStr, comp, domScope, deltaVal = 0) {
             <button type="button" class="hud-mand-chip ${u.done ? 'hmc-ok' : 'hmc-miss'}"
                 onclick="scrollToReportUnit('${domScope}', '${u.id}')"
                 title="${u.done ? 'Completed' : 'Click to jump to Mandatory Activity'}">
-                ${escHtml(String(u.num))}. ${escHtml(u.title)}
+                ${escHtml(u.label || `${u.num}. ${u.title}`)}
             </button>
         `);
     });
@@ -232,7 +232,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             const runEarned = getRunningCapEarnedWeight(report);
             const hasWalk = Boolean(walkingSectionOpenState[dateStr] || rData.walkEnabled || parseFloat(rData.walkKm) > 0);
 
-            let runSummaryText = 'Click to enter Running KM & Time (Min 3 KM → Up to 10%)';
+            let runSummaryText = 'Click to enter Running KM & Time (Min 3 KM → Up to 9%)';
             if (parseFloat(runKmVal) > 0 || runEarned > 0) {
                 const walkBit = parseFloat(rData.walkKm) > 0 ? ` • Walk: ${rData.walkKm} KM (${rData.walkTimeMin || 0}m)` : '';
                 runSummaryText = `${runKmVal || '5'} KM (${rData.totalRunTimeMin || 0}m ${rData.totalRunTimeSec || 0}s) • 1.6K: ${rData.run16KmMin || 0}m ${rData.run16KmSec || 0}s • 5K: ${rData.run5KmMin || 0}m ${rData.run5KmSec || 0}s${walkBit}`;
@@ -286,7 +286,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
 
                                 <div class="running-mode-drawer ${isDrawerOpen ? 'open' : ''}" id="running-drawer-${domScope}">
                                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                                        <span class="mono-pill">Min 3 KM = 7% &nbsp;•&nbsp; 4 KM = 8.5% &nbsp;•&nbsp; 5+ KM = 10% Full</span>
+                                        <span class="mono-pill">Min 3 KM = 6% &nbsp;•&nbsp; 4 KM = 7.5% &nbsp;•&nbsp; 5+ KM = 9% Full</span>
                                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                             <button type="button" class="btn ${hasWalk ? 'btn-soft-indigo' : 'btn-outline'} btn-sm" onclick="toggleWalkingInsideRunning('${dateStr}', ${isModal})">
                                                 <span class="material-symbols-outlined">directions_walk</span>
@@ -386,12 +386,16 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
 
                             if (sub.isBoxingSpecial) {
                                 const isBoxOpen = !!boxingDrawerOpenState[dateStr];
+                                const boxMet20 = parseFloat(report.boxingMinutes) >= (typeof MANDATORY_BOXING_MIN === 'number' ? MANDATORY_BOXING_MIN : 20);
                                 return `
                                 <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="grid-column: 1 / -1;" onclick="toggleBoxingDrawer('${dateStr}', ${isModal})">
                                     <div class="sub-item-name">
                                         <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}"><span class="material-symbols-outlined">check</span></div>
                                         <div>
-                                            <div>Boxing</div>
+                                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                                <span>Boxing</span>
+                                                <span class="mono-pill ${boxMet20 ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.62rem; padding:1px 7px;">MANDATORY • MIN 20 MIN</span>
+                                            </div>
                                             <div id="boxing-summary-subtext-${domScope}" style="font-size:0.72rem; color:var(--text-secondary);">${escHtml(boxLabel)}</div>
                                         </div>
                                     </div>
@@ -401,7 +405,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                                         <input type="number" min="0" max="180" class="form-input" style="max-width:160px;" placeholder="Enter Minutes..."
                                             value="${escHtml(report.boxingMinutes || '')}" oninput="selectBoxingMinutes('${dateStr}', this.value, ${isModal}, true)">
-                                        <span class="muted-inline">Or quick select (40m+ earns Silver Star 🥈):</span>
+                                        <span class="muted-inline">Min 20m Mandatory (4%) • 30m = 5% Full • 40m+ earns Silver Star 🥈</span>
                                     </div>
                                     <div class="chip-row">
                                         ${BOXING_TIERS.map(t => `
@@ -443,6 +447,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
                                 ${unit.mandatory ? `<span class="mono-pill ${isFull ? 'pill-emerald' : 'pill-crimson'}">MANDATORY • ${escHtml(unit.mandatorySlot || 'DAILY')}</span>` : ''}
+                                ${unit.priority === 'HIGH' ? `<span class="mono-pill pill-gold">★ ${escHtml(unit.priorityLabel || 'HIGH PRIORITY • COMPLETE AFTER MANDATORY')}</span>` : ''}
                             </div>
                         </div>
                     </div>
@@ -703,20 +708,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
                 <div class="bio-block" style="margin-bottom:0;">
                     <div class="bio-label">
-                        <span>3. Self-Control</span>
-                        <span>${escHtml(bio.selfControl || '-')}</span>
-                    </div>
-                    <div class="chip-row">
-                        <span class="select-chip ${bio.selfControl === 'YES' ? 'active-green' : ''}"
-                            onclick="selectBioOption('${dateStr}', 'selfControl', 'YES', '${domScope}')">Yes (Maintained)</span>
-                        <span class="select-chip ${bio.selfControl === 'NO' ? 'active-red' : ''}"
-                            onclick="selectBioOption('${dateStr}', 'selfControl', 'NO', '${domScope}')">No</span>
-                    </div>
-                </div>
-
-                <div class="bio-block" style="margin-bottom:0;">
-                    <div class="bio-label">
-                        <span>4. Impulse Control</span>
+                        <span>3. Impulse Control</span>
                         <span>${bio.lustControl === 'YES' ? 'Yes' : (bio.lustControl === 'NO' ? 'No' : '-')}</span>
                     </div>
                     <div class="chip-row">
@@ -729,7 +721,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
 
                 <div class="bio-block" style="margin-bottom:0;">
                     <div class="bio-label">
-                        <span>5. Mood State</span>
+                        <span>4. Mood State</span>
                         <span style="color:var(--blue);">${escHtml(bio.mood || 'Not Set')}</span>
                     </div>
                     <div class="chip-row">
@@ -742,7 +734,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
 
                 <div class="bio-block" style="margin-bottom:0;">
                     <div class="bio-label">
-                        <span>6. Overthinking</span>
+                        <span>5. Overthinking</span>
                         <span style="color:var(--blue);">${escHtml(bio.overthinking || 'Not Set')}</span>
                     </div>
                     <div class="chip-row">
@@ -755,15 +747,15 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             </div>
 
             <div class="bio-block">
-                <div class="bio-label"><span>7. Daily Reflection &amp; Study Note</span></div>
+                <div class="bio-label"><span>6. Daily Reflection &amp; Study Note</span></div>
                 <textarea class="form-textarea" rows="2" placeholder="Write personal reflection, completion factor, or obstacle note..."
                     oninput="updateBioText('${dateStr}', 'generalRemark', this.value)">${escHtml(bio.generalRemark || '')}</textarea>
             </div>
 
-            <!-- 8. 4-DEVICE SCREEN TIME TELEMETRY (ZERO PENALTY — FOR SCREEN ANALYTICS) -->
+            <!-- 7. 4-DEVICE SCREEN TIME TELEMETRY (ZERO PENALTY — FOR SCREEN ANALYTICS) -->
             <div class="bio-block" style="margin-bottom:0; background:#F8FAFC; border-color:var(--border-strong);">
                 <div class="bio-label">
-                    <span>8. Multi-Device Screen Time Log (Mobile • Tablet • Laptop • Earbuds)</span>
+                    <span>7. Multi-Device Screen Time Log (Mobile • Tablet • Laptop • Earbuds)</span>
                     <span class="mono-pill pill-emerald">0% Penalty • Analytics Tracking Only</span>
                 </div>
 
@@ -811,6 +803,33 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
 
                 <input type="text" class="form-input" placeholder="Device usage purpose note (optional)..."
                     value="${escHtml(bio.screenRemark || '')}" oninput="updateBioText('${dateStr}', 'screenRemark', this.value)">
+            </div>
+        </div>
+
+        <!-- DEDICATED STANDALONE MANDATORY CATEGORY: SELF CONTROL (2%) -->
+        <div class="unit-card ${bio.selfControl === 'YES' ? 'completed-unit' : 'mandatory-pending-card'}" id="unit-card-${domScope}-unit_self_control" style="margin-top:14px;">
+            <div class="unit-card-header" style="cursor:default;">
+                <div class="unit-left">
+                    <div class="unit-num">SC</div>
+                    <div class="unit-title-group">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <h4>Self Control</h4>
+                            <span class="mono-pill ${bio.selfControl === 'YES' ? 'pill-emerald' : 'pill-crimson'}">MANDATORY • 2%</span>
+                        </div>
+                        <p>Standalone Mandatory Self-Discipline Category — "Yes (Maintained)" is required to pass the day.</p>
+                    </div>
+                </div>
+                <div class="unit-right">
+                    <span class="weight-badge ${bio.selfControl === 'YES' ? 'earned' : ''}">${bio.selfControl === 'YES' ? '2%' : '0%'} / 2%</span>
+                </div>
+            </div>
+            <div class="unit-sub-body" style="padding:12px 16px 14px 28px;">
+                <div class="chip-row" style="gap:10px;">
+                    <button type="button" class="select-chip ${bio.selfControl === 'YES' ? 'active-green' : ''}" style="padding:7px 16px; font-size:0.82rem;"
+                        onclick="selectBioOption('${dateStr}', 'selfControl', 'YES', '${domScope}')">Yes (Maintained) • +2%</button>
+                    <button type="button" class="select-chip ${bio.selfControl === 'NO' ? 'active-red' : ''}" style="padding:7px 16px; font-size:0.82rem;"
+                        onclick="selectBioOption('${dateStr}', 'selfControl', 'NO', '${domScope}')">No • 0%</button>
+                </div>
             </div>
         </div>
 
@@ -955,7 +974,18 @@ function toggleDirectUnit(dateStr, unitId, isModal) {
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     const unit = getActiveMandateSchema().find(u => u.id === unitId);
     const currentlyDone = unit ? (getUnitEarnedPercentage(rep, unit) >= unit.weight - 0.02) : !!rep.checks[unitId];
-    rep.checks[unitId] = !currentlyDone;
+    const nextState = !currentlyDone;
+    rep.checks[unitId] = nextState;
+    if (!rep.unitTimestamps) rep.unitTimestamps = {};
+    if (nextState) {
+        const now = new Date();
+        rep.unitTimestamps[unitId] = {
+            time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
+            iso: now.toISOString()
+        };
+    } else {
+        delete rep.unitTimestamps[unitId];
+    }
     rep.updatedAt = new Date().toISOString();
     playTacticalSound('tick');
     saveDB(false);
@@ -1069,8 +1099,19 @@ function markAllUnits(dateStr, state, isModal) {
             rep.checks[unit.id] = state;
         } else {
             rep.checks[unit.id] = state;
+            if (!rep.unitTimestamps) rep.unitTimestamps = {};
+            if (state) {
+                const now = new Date();
+                rep.unitTimestamps[unit.id] = {
+                    time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
+                    iso: now.toISOString()
+                };
+            } else {
+                delete rep.unitTimestamps[unit.id];
+            }
         }
     });
+    if (rep.bioAudit) rep.bioAudit.selfControl = state ? 'YES' : '';
     playTacticalSound(state ? 'fanfare' : 'tick');
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
@@ -1263,11 +1304,13 @@ function selectBoxingMinutes(dateStr, minsStr, isModal, keepOpen = false) {
 }
 
 function selectBioOption(dateStr, fieldKey, val, domScope) {
+    const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.bioAudit[fieldKey] = (rep.bioAudit[fieldKey] === val) ? '' : val;
     playTacticalSound('tick');
     saveDB(false);
-    renderDailyReportPage(getActiveReportContainer(domScope === 'modal'), dateStr, domScope === 'modal');
+    const newPct = calculateReportPercentage(dateStr);
+    renderDailyReportPage(getActiveReportContainer(domScope === 'modal'), dateStr, domScope === 'modal', newPct - prevPct);
 }
 
 function updateBioText(dateStr, fieldKey, text) {

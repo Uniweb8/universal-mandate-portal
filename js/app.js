@@ -83,8 +83,10 @@ function openTodayDailyReport() {
 
 async function renderTab(tab, preserveScroll = false) {
     currentTab = tab;
+    const adminChildTabs = ['admin', 'constitution', 'governance', 'financial', 'iirs', 'features', 'other_features', 'financial_register', 'academic_bank'];
+    const highlightTab = adminChildTabs.includes(tab) ? 'admin' : tab;
     document.querySelectorAll('.nav-item').forEach(el => {
-        el.classList.toggle('active', el.dataset.tab === tab);
+        el.classList.toggle('active', el.dataset.tab === highlightTab);
     });
     updateHeaderBadge();
 
@@ -100,6 +102,14 @@ async function renderTab(tab, preserveScroll = false) {
         await renderWeeklyReport(main);
     } else if (tab === 'monthly') {
         await renderMonthlyReport(main);
+    } else if (tab === 'admin') {
+        await mountViewTemplate(main, 'admin-unit.html');
+    } else if (tab === 'other_features') {
+        await mountViewTemplate(main, 'other-features.html');
+    } else if (tab === 'financial_register') {
+        await renderFinancialRegisterView(main);
+    } else if (tab === 'academic_bank') {
+        await renderAcademicBankView(main);
     } else if (tab === 'constitution') {
         activeGovernanceOffice = 'Constitution';
         await renderConstitutionView(main);

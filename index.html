@@ -18,18 +18,19 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
-    <!-- Modular Light-Theme CSS Architecture (Cache-Busted v6.0) -->
-    <link rel="stylesheet" href="css/01-variables.css?v=6.0">
-    <link rel="stylesheet" href="css/02-layout-responsive.css?v=6.0">
-    <link rel="stylesheet" href="css/03-header-nav.css?v=6.0">
-    <link rel="stylesheet" href="css/04-home.css?v=6.0">
-    <link rel="stylesheet" href="css/05-daily-report.css?v=6.0">
-    <link rel="stylesheet" href="css/06-analytics-monthly.css?v=6.0">
-    <link rel="stylesheet" href="css/07-constitution-pillars.css?v=6.0">
-    <link rel="stylesheet" href="css/08-tools-modals.css?v=6.0">
-    <link rel="stylesheet" href="css/09-print-a4.css?v=6.0">
-    <link rel="stylesheet" href="css/10-financial-discipline.css?v=6.0">
-    <link rel="stylesheet" href="css/11-auth-security.css?v=6.0">
+    <!-- Modular Light-Theme CSS Architecture (Cache-Busted v7.0) -->
+    <link rel="stylesheet" href="css/01-variables.css?v=7.0">
+    <link rel="stylesheet" href="css/02-layout-responsive.css?v=7.0">
+    <link rel="stylesheet" href="css/03-header-nav.css?v=7.0">
+    <link rel="stylesheet" href="css/04-home.css?v=7.0">
+    <link rel="stylesheet" href="css/05-daily-report.css?v=7.0">
+    <link rel="stylesheet" href="css/06-analytics-monthly.css?v=7.0">
+    <link rel="stylesheet" href="css/07-constitution-pillars.css?v=7.0">
+    <link rel="stylesheet" href="css/08-tools-modals.css?v=7.0">
+    <link rel="stylesheet" href="css/09-print-a4.css?v=7.0">
+    <link rel="stylesheet" href="css/10-financial-discipline.css?v=7.0">
+    <link rel="stylesheet" href="css/11-auth-security.css?v=7.0">
+    <link rel="stylesheet" href="css/12-admin-register-bank.css?v=7.0">
 </head>
 <body>
     <div id="app-shell">
@@ -87,29 +88,13 @@
                         <span>Monthly Grid</span>
                     </button>
 
-                    <div class="nav-group-label">Governance</div>
-                    <button type="button" class="nav-item" data-tab="constitution" onclick="renderTab('constitution')">
-                        <span class="material-symbols-outlined">menu_book</span>
-                        <span>Constitution</span>
-                    </button>
-                    <button type="button" class="nav-item" data-tab="governance" onclick="renderTab('governance')">
-                        <span class="material-symbols-outlined">account_balance</span>
-                        <span>3 Pillars</span>
-                    </button>
-                    <button type="button" class="nav-item" data-tab="financial" onclick="renderTab('financial')">
-                        <span class="material-symbols-outlined">account_balance_wallet</span>
-                        <span>Financial Discipline Portal</span>
-                    </button>
-                    <button type="button" class="nav-item" data-tab="iirs" onclick="renderTab('iirs')">
-                        <span class="material-symbols-outlined">satellite_alt</span>
-                        <span>IIRS Portal</span>
+                    <div class="nav-group-label">Administration</div>
+                    <button type="button" class="nav-item" data-tab="admin" onclick="renderTab('admin')">
+                        <span class="material-symbols-outlined">admin_panel_settings</span>
+                        <span>Administrative Unit</span>
                     </button>
 
                     <div class="nav-group-label">Utilities</div>
-                    <button type="button" class="nav-item" data-tab="features" onclick="renderTab('features')">
-                        <span class="material-symbols-outlined">widgets</span>
-                        <span>Command Hub</span>
-                    </button>
                     <button type="button" class="nav-item nav-utility-only" onclick="openTimerModal()">
                         <span class="material-symbols-outlined">timer</span>
                         <span id="header-timer-mini">Study Timer</span>
@@ -134,30 +119,31 @@
         </div>
     </div>
 
-    <!-- Modular JavaScript Architecture (Ordered by Dependency Layer, Cache-Busted v6.0) -->
-    <script src="js/config/schema.js?v=6.0"></script>
-    <script src="js/config/question-banks.js?v=6.0"></script>
-    <script src="js/core/utils.js?v=6.0"></script>
-    <script src="js/core/scoring.js?v=6.0"></script>
-    <script src="js/core/storage-firebase.js?v=6.0"></script>
-    <script src="js/core/auth-security.js?v=6.0"></script>
-    <script src="js/core/insights-engine.js?v=6.0"></script>
-    <script src="js/core/audio-tts.js?v=6.0"></script>
-    <script src="js/core/apk-tech.js?v=6.0"></script>
-    <script src="js/core/templates-fallback.js?v=6.0"></script>
-    <script src="js/core/template-loader.js?v=6.0"></script>
-    <script src="js/views/analytics-modals.js?v=6.0"></script>
-    <script src="js/views/answer-writing-board.js?v=6.0"></script>
-    <script src="js/views/customizer-reportcard.js?v=6.0"></script>
-    <script src="js/views/financial-discipline.js?v=6.0"></script>
-    <script src="js/views/home.js?v=6.0"></script>
-    <script src="js/views/daily-report.js?v=6.0"></script>
-    <script src="js/views/weekly-report.js?v=6.0"></script>
-    <script src="js/views/monthly-grid.js?v=6.0"></script>
-    <script src="js/governance/engine.js?v=6.0"></script>
-    <script src="js/governance/constitution-view.js?v=6.0"></script>
-    <script src="js/governance/pillars-views.js?v=6.0"></script>
-    <script src="js/views/tools-hub.js?v=6.0"></script>
-    <script src="js/app.js?v=6.0"></script>
+    <!-- Modular JavaScript Architecture (Ordered by Dependency Layer, Cache-Busted v7.0) -->
+    <script src="js/config/schema.js?v=7.0"></script>
+    <script src="js/config/question-banks.js?v=7.0"></script>
+    <script src="js/core/utils.js?v=7.0"></script>
+    <script src="js/core/scoring.js?v=7.0"></script>
+    <script src="js/core/storage-firebase.js?v=7.0"></script>
+    <script src="js/core/auth-security.js?v=7.0"></script>
+    <script src="js/core/insights-engine.js?v=7.0"></script>
+    <script src="js/core/audio-tts.js?v=7.0"></script>
+    <script src="js/core/apk-tech.js?v=7.0"></script>
+    <script src="js/core/templates-fallback.js?v=7.0"></script>
+    <script src="js/core/template-loader.js?v=7.0"></script>
+    <script src="js/views/analytics-modals.js?v=7.0"></script>
+    <script src="js/views/answer-writing-board.js?v=7.0"></script>
+    <script src="js/views/customizer-reportcard.js?v=7.0"></script>
+    <script src="js/views/financial-discipline.js?v=7.0"></script>
+    <script src="js/views/financial-register.js?v=7.0"></script>
+    <script src="js/views/home.js?v=7.0"></script>
+    <script src="js/views/daily-report.js?v=7.0"></script>
+    <script src="js/views/weekly-report.js?v=7.0"></script>
+    <script src="js/views/monthly-grid.js?v=7.0"></script>
+    <script src="js/governance/engine.js?v=7.0"></script>
+    <script src="js/governance/constitution-view.js?v=7.0"></script>
+    <script src="js/governance/pillars-views.js?v=7.0"></script>
+    <script src="js/views/tools-hub.js?v=7.0"></script>
+    <script src="js/app.js?v=7.0"></script>
 </body>
 </html>

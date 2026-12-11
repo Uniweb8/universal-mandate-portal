@@ -1,0 +1,87 @@
+<!-- OTHER IMPORTANT FEATURES VIEW (views/other-features.html) -->
+<section class="view-section other-features-view fin-anim-enter">
+    <div class="view-toolbar no-print">
+        <button type="button" class="btn btn-outline btn-sm fin-back-btn" onclick="renderTab('admin')">
+            <span class="material-symbols-outlined">arrow_back</span> Back to Administrative Unit
+        </button>
+    </div>
+
+    <div class="admin-hub-masthead">
+        <div class="ahm-left">
+            <div class="ahm-icon-box" style="background:linear-gradient(135deg, #4338CA, #7C3AED);">
+                <span class="material-symbols-outlined">auto_awesome_mosaic</span>
+            </div>
+            <div>
+                <span class="mono-pill">ADDITIONAL UTILITIES &amp; EXPANSION SLOTS</span>
+                <h1 class="fin-display-title">Other Important Features</h1>
+                <p class="muted-sub">Quick-access productivity tools, analytics boards, and future Sovereign OS expansions.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-six-grid">
+        <button type="button" class="admin-unit-card" onclick="openTimerModal()">
+            <div class="auc-icon" style="background:#DBEAFE; color:#1D4ED8;"><span class="material-symbols-outlined">timer</span></div>
+            <div class="auc-body">
+                <h3>Study Timer</h3>
+                <p>Deep-work H:M:S timer with Wake-Lock &amp; session tracking</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card" onclick="openAnswerWritingBoardModal()">
+            <div class="auc-icon" style="background:#D1FAE5; color:#047857;"><span class="material-symbols-outlined">edit_note</span></div>
+            <div class="auc-body">
+                <h3>Answer Writing Board</h3>
+                <p>Monthly Mains answer evaluation &amp; marks register</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card" onclick="openExerciseStatsModal()">
+            <div class="auc-icon" style="background:#FEF3C7; color:#B45309;"><span class="material-symbols-outlined">monitoring</span></div>
+            <div class="auc-body">
+                <h3>Exercise Analytics</h3>
+                <p>Running KM, Boxing, Meditation &amp; 1.6K/5K telemetry charts</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card" onclick="openScreenTimeStatsModal()">
+            <div class="auc-icon" style="background:#E0E7FF; color:#4338CA;"><span class="material-symbols-outlined">devices</span></div>
+            <div class="auc-body">
+                <h3>Screen Analytics</h3>
+                <p>4-Device screen duration analytics (Mobile, Tablet, Laptop, Earbuds)</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card" onclick="openOverlay('exam-modal-overlay')">
+            <div class="auc-icon" style="background:#FEE2E2; color:#B91C1C;"><span class="material-symbols-outlined">flag</span></div>
+            <div class="auc-body">
+                <h3>Exam Target Manager</h3>
+                <p>Configure competitive exam countdowns &amp; milestones</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+
+        <button type="button" class="admin-unit-card" onclick="openModuleCustomizerModal()">
+            <div class="auc-icon" style="background:#CCFBF1; color:#0F766E;"><span class="material-symbols-outlined">tune</span></div>
+            <div class="auc-body">
+                <h3>Module Customizer</h3>
+                <p>Customize daily modules, weights &amp; exam presets</p>
+            </div>
+            <span class="material-symbols-outlined auc-arrow">arrow_forward</span>
+        </button>
+    </div>
+
+    <div class="surface-card" style="margin-top:16px; border-left:4px solid #D97706;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+                <span class="mono-pill pill-gold">ON PROCESS</span>
+                <h3 style="margin-top:4px; color:var(--navy);">Upcoming Sovereign Modules</h3>
+                <p class="muted-sub">Additional modules &amp; cross-portal command integrations will be added here in upcoming updates.</p>
+            </div>
+        </div>
+    </div>
+</section>

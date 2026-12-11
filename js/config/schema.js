@@ -4,6 +4,8 @@
    ========================================================================== */
 
 const MINIMUM_PASSING_SCORE = 33;
+const SELF_CONTROL_WEIGHT = 2.0;
+const MANDATORY_BOXING_MIN = 20;
 
 const MONTH_NAMES = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -23,13 +25,13 @@ const MEDITATION_TIERS = [
 
 const BOXING_TIERS = [
     { min: '0',  weight: 0,   silverStar: 0, label: '0 Min (0%)' },
-    { min: '5',  weight: 0.5, silverStar: 0, label: '5 Min (0.5%)' },
-    { min: '10', weight: 1.0, silverStar: 0, label: '10 Min (1.0%)' },
-    { min: '15', weight: 1.5, silverStar: 0, label: '15 Min (1.5%)' },
-    { min: '20', weight: 2.0, silverStar: 0, label: '20 Min (2.0%)' },
-    { min: '25', weight: 2.5, silverStar: 0, label: '25 Min (2.5%)' },
-    { min: '30', weight: 3.0, silverStar: 0, label: '30 Min (3.0%)' },
-    { min: '40', weight: 3.0, silverStar: 1, label: '40 Min (3.0% + Silver Star)' }
+    { min: '5',  weight: 1.0, silverStar: 0, label: '5 Min (1.0%)' },
+    { min: '10', weight: 2.0, silverStar: 0, label: '10 Min (2.0%)' },
+    { min: '15', weight: 3.0, silverStar: 0, label: '15 Min (3.0%)' },
+    { min: '20', weight: 4.0, silverStar: 0, label: '20 Min (4.0% • Mandatory ✓)' },
+    { min: '25', weight: 4.5, silverStar: 0, label: '25 Min (4.5%)' },
+    { min: '30', weight: 5.0, silverStar: 0, label: '30 Min (5.0% Full)' },
+    { min: '40', weight: 5.0, silverStar: 1, label: '40 Min (5.0% + Silver Star)' }
 ];
 
 const MANDATE_SCHEMA = [
@@ -38,16 +40,16 @@ const MANDATE_SCHEMA = [
         number: 0,
         codeLabel: 'EX',
         title: 'Exercise & Health',
-        weight: 18.5,
+        weight: 19.5,
         type: 'exercise_complex',
-        subtitle: 'Early Wakeup (0.5%) • Pre-Workout (1.5%) • Running 3KM+ (10%) • Post-Workout (1.5%) • Meditation (2%) • Boxing (3%)',
+        subtitle: 'Early Wakeup (0.5%) • Pre-Workout (1.5%) • Running 3KM+ (9%) • Post-Workout (1.5%) • Meditation (2%) • Boxing 20m+ Mandatory (5%)',
         subItems: [
-            { id: 'ex_wakeup',     name: 'Early Wakeup',                        weight: 0.5 },
-            { id: 'ex_warmup',     name: 'Pre-Workout & Warmup',                weight: 1.5 },
-            { id: 'ex_running',    name: 'Running (Min 3 KM • Up to 10%)',      weight: 10.0, isRunningSpecial: true },
-            { id: 'ex_after',      name: 'Post-Workout',                        weight: 1.5 },
-            { id: 'ex_meditation', name: 'Meditation (Minutes)',                weight: 2.0,  isMeditationSpecial: true },
-            { id: 'ex_boxing',     name: 'Boxing (Minutes + Silver Star)',      weight: 3.0,  isBoxingSpecial: true }
+            { id: 'ex_wakeup',     name: 'Early Wakeup',                         weight: 0.5 },
+            { id: 'ex_warmup',     name: 'Pre-Workout & Warmup',                 weight: 1.5 },
+            { id: 'ex_running',    name: 'Running (Min 3 KM • Up to 9%)',        weight: 9.0, isRunningSpecial: true },
+            { id: 'ex_after',      name: 'Post-Workout',                         weight: 1.5 },
+            { id: 'ex_meditation', name: 'Meditation (Minutes)',                 weight: 2.0, isMeditationSpecial: true },
+            { id: 'ex_boxing',     name: 'Boxing (20 Min Mandatory • Up to 5%)', weight: 5.0, isBoxingSpecial: true, mandatory: true, mandatoryMin: 20 }
         ]
     },
     {
@@ -68,7 +70,7 @@ const MANDATE_SCHEMA = [
         number: 2,
         codeLabel: '02',
         title: 'Mathematics',
-        weight: 12.0,
+        weight: 11.0,
         type: 'direct_topic',
         subtitle: 'Core Mathematics Lecture & Problem Practice',
         topicPlaceholder: 'Enter Mathematics Lecture / Practice Topic...'
@@ -88,7 +90,7 @@ const MANDATE_SCHEMA = [
         number: 4,
         codeLabel: '04',
         title: 'NCERT Foundation',
-        weight: 6.0,
+        weight: 5.5,
         type: 'direct_topic',
         subtitle: 'NCERT Textbook & Chapter Foundation',
         topicPlaceholder: 'Enter NCERT Subject & Chapter Topic...'
@@ -118,9 +120,11 @@ const MANDATE_SCHEMA = [
         number: 7,
         codeLabel: '07',
         title: 'P2I',
-        weight: 12.0,
+        weight: 11.5,
         type: 'direct_topic',
-        subtitle: 'Prelims to Interview Core GS Module',
+        priority: 'HIGH',
+        priorityLabel: 'HIGH PRIORITY • COMPLETE AFTER MANDATORY',
+        subtitle: 'Prelims to Interview Core GS Module (Preferable Directional Priority)',
         topicPlaceholder: 'Enter P2I Subject & Lecture Topic...'
     },
     {
@@ -167,7 +171,7 @@ const MANDATE_SCHEMA = [
         number: 10,
         codeLabel: '10',
         title: 'Answer Writing',
-        weight: 8.0,
+        weight: 7.0,
         type: 'answer_writing',
         subtitle: 'Daily Mains Answer Practice • Flexible Marks Entry & Monthly View Board',
         topicPlaceholder: 'Enter Answer Writing Subject / Paper & Question Topic...'
