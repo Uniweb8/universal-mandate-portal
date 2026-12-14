@@ -239,12 +239,12 @@ async function renderAcademicBankView(container) {
             <div class="bth-shimmer" aria-hidden="true"></div>
             <div class="bth-top-row">
                 <div class="bth-identity">
-                    <div class="bth-logo-box" style="background:#FFFDF7;">
+                    <div class="bth-logo-box">
                         <img src="assets/state-emblem-india.svg" alt="State Emblem of India">
                     </div>
                     <div>
                         <span class="bth-pill">SOVEREIGN ACADEMIC TREASURY • ON PROCESS</span>
-                        <h1 class="bth-title" style="font-family:'Cinzel', serif;">Academic Bank</h1>
+                        <h1 class="bth-title">Academic Bank</h1>
                         <p class="bth-tagline">Receives verified Financial Register Study rewards (Part A, B &amp; C) • Official Transfer to SBI via Parliament &amp; Supreme Court</p>
                     </div>
                 </div>
@@ -276,7 +276,7 @@ async function renderAcademicBankView(container) {
         </div>
 
         <!-- OFFICIAL SBI TRANSFER WORKFLOW (ON PROCESS) -->
-        <div class="surface-card" style="margin-bottom:14px; border-top:4px solid #1B3B82;">
+        <div class="surface-card acad-bank-workflow-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
                 <div>
                     <span class="mono-pill pill-gold">ON PROCESS • NEXT PHASE ACTIVATION</span>
@@ -297,7 +297,7 @@ async function renderAcademicBankView(container) {
         </div>
 
         <!-- ACADEMIC BANK LEDGER -->
-        <div class="surface-card">
+        <div class="surface-card acad-bank-ledger-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
                 <h3 class="section-heading">Academic Bank Credit &amp; Transfer Ledger</h3>
                 <span class="mono-pill">${(ab.ledger || []).length} Entries</span>

@@ -12,6 +12,13 @@
     margin-bottom: 16px;
     box-shadow: var(--shadow-xs);
 }
+.admin-unit-view .fin-display-title {
+    font-family: 'Space Grotesk', var(--font-net-score), sans-serif;
+    font-size: 1.62rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--navy);
+}
 .ahm-left { display: flex; align-items: center; gap: 14px; }
 .ahm-icon-box {
     width: 52px;
@@ -226,7 +233,7 @@
 }
 .reg-cell-empty { color: #CBD5E1; text-align: center; }
 
-/* Academic Bank Hero */
+/* Academic Bank Hero & Page Theme (Royal Sovereign Indigo & Champagne-Gold) */
 .acad-bank-hero {
     border-radius: 18px;
     padding: 22px 24px 18px 24px;
@@ -234,9 +241,89 @@
     color: #FFFFFF;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #07192F 0%, #0F4C5C 52%, #065F46 100%);
-    border: 1.5px solid #D97706;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    background: linear-gradient(135deg, #11183C 0%, #1F2F70 50%, #3730A3 100%);
+    border: 1.5px solid rgba(245, 158, 11, 0.58);
+    box-shadow: 0 14px 34px rgba(23, 31, 74, 0.24);
+}
+.acad-bank-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.18) 0%, transparent 52%);
+    pointer-events: none;
+}
+.acad-bank-hero .bth-logo-box {
+    background: linear-gradient(135deg, #FFFDF7 0%, #FEF3C7 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.62);
+}
+.acad-bank-hero .bth-pill {
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(253, 230, 138, 0.36);
+    color: #FDE68A;
+}
+.acad-bank-hero .bth-title {
+    font-family: 'Fraunces', 'Playfair Display', serif;
+    font-size: 1.66rem;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    color: #FFFBEB;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.26);
+}
+.acad-bank-hero .bth-tagline {
+    color: rgba(224, 231, 255, 0.88);
+}
+.acad-bank-hero .bth-balance-panel {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(253, 230, 138, 0.34);
+}
+.acad-bank-hero .bth-bal-lbl {
+    color: #FDE68A;
+}
+.acad-bank-hero .bth-bal-val {
+    color: #FFFBEB;
+}
+.acad-bank-hero .bth-bal-status.st-ok {
+    background: rgba(16, 185, 129, 0.24);
+    border: 1px solid rgba(110, 231, 183, 0.35);
+    color: #D1FAE5;
+}
+.acad-bank-hero .bth-stat-chip {
+    background: rgba(15, 23, 42, 0.28);
+    border: 1px solid rgba(199, 210, 254, 0.2);
+}
+.acad-bank-hero .bth-stat-chip span {
+    color: #C7D2FE;
+}
+.acad-bank-workflow-card {
+    margin-bottom: 14px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F7F8FF 100%);
+    border: 1px solid #E0E7FF;
+    border-top: 4px solid #3730A3;
+}
+.acad-bank-ledger-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF8 100%);
+    border: 1px solid #E2E8F0;
+    border-top: 4px solid #D97706;
+}
+.academic-bank-view .frp-step {
+    background: #FFFFFF;
+    border-color: #E0E7FF;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.academic-bank-view .frp-step:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(55, 48, 163, 0.08);
+}
+.academic-bank-view .frp-step span {
+    background: linear-gradient(135deg, #1E2A6E 0%, #4338CA 100%);
+    color: #FDE68A;
+}
+.academic-bank-view .dic-empty {
+    background: #F8FAFF;
+    border: 1px dashed #C7D2FE;
+    border-radius: 12px;
+    padding: 18px;
+    color: #475569;
 }
 
 @media (max-width: 900px) {

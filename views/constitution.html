@@ -1,15 +1,20 @@
 <!-- SUPREME CONSTITUTION CHANCERY VIEW (views/constitution.html) -->
-<section class="view-section constitution-view">
+<section class="view-section constitution-view sc-light-canvas">
     <div class="view-toolbar no-print">
-        <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
-            <span class="material-symbols-outlined">arrow_back</span> Home
-        </button>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('home')">
+                <span class="material-symbols-outlined">arrow_back</span> Home
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="const-hub-back-btn" style="display:none;" onclick="navigateConstitutionSection('hub')">
+                <span class="material-symbols-outlined">account_balance</span> Constitution Hub
+            </button>
+        </div>
         <div class="toolbar-actions">
             <button type="button" class="btn btn-gold btn-sm" onclick="openNewDraftModal()">
                 <span class="material-symbols-outlined">post_add</span> Introduce Bill in GA (250)
             </button>
             <button type="button" class="btn btn-primary btn-sm" onclick="triggerHDPrint()">
-                <span class="material-symbols-outlined">picture_as_pdf</span> Print Constitution PDF
+                <span class="material-symbols-outlined">picture_as_pdf</span> Print A4 PDF
             </button>
         </div>
     </div>
@@ -17,42 +22,9 @@
     <!-- INSTITUTION SWITCHER RIBBON -->
     <div id="const-office-switcher-mount" class="no-print"></div>
 
-    <!-- CLEAN MINIMAL CONSTITUTION HEADER (Emblem + Title Only) -->
-    <div class="chancery-masthead chancery-masthead-clean">
-        <div class="chancery-brand">
-            <img src="assets/state-emblem-india.svg" alt="Official Emblem" class="chancery-emblem">
-            <h1 class="editorial-title">The Sovereign Universal Constitution</h1>
-        </div>
-    </div>
-
     <!-- PENDING TRANSFERS / ENFORCEMENT BANNER -->
     <div id="const-transferring-mount"></div>
 
-    <!-- COMPACT COLLAPSIBLE FILTER & INDEX BAR (Closed by Default, Opens on Click) -->
-    <div class="const-filter-accordion no-print" id="const-filter-accordion">
-        <button type="button" class="const-filter-toggle" onclick="toggleConstitutionFilterDrawer()" aria-expanded="false" id="const-filter-toggle-btn">
-            <div class="cft-left">
-                <span class="material-symbols-outlined">filter_list</span>
-                <span class="cft-label">Filter &amp; Index</span>
-                <span class="mono-pill" id="const-active-filter-pill">All Enacted Articles (1)</span>
-            </div>
-            <span class="material-symbols-outlined cft-chevron" id="const-filter-chevron">expand_more</span>
-        </button>
-
-        <div class="const-filter-body" id="const-filter-body">
-            <div class="cfb-search-row">
-                <span class="material-symbols-outlined">search</span>
-                <input type="text" id="const-search-input" class="form-input cfb-search-input" placeholder="Search Article, code or clause...">
-            </div>
-
-            <div class="cfb-section-lbl">Category</div>
-            <div class="const-cat-pills" id="const-category-list"></div>
-
-            <div class="cfb-section-lbl" style="margin-top:8px;">Enacted Articles</div>
-            <div class="const-toc-compact" id="const-toc-list"></div>
-        </div>
-    </div>
-
-    <!-- CONSTITUTION READER PANE -->
-    <div class="chancery-reader-pane" id="const-articles-mount"></div>
+    <!-- DYNAMIC SUPREME CONSTITUTION PORTAL MOUNT (7-BUTTON HUB + ALL CHAMBERS) -->
+    <div id="const-portal-mount"></div>
 </section>

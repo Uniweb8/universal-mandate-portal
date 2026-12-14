@@ -1,0 +1,736 @@
+/* ==========================================================================
+   13-supreme-constitution.css — Soft, Eye-Friendly A4 Editorial Constitution
+   Calm Typography (Lora + DM Sans + JetBrains Mono), Scannable Bullet Cards,
+   Clean Tables, Flowcharts, Origin Timelines & Zero Harsh Visual Clutter
+   ========================================================================== */
+
+@keyframes scCardSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.sc-light-canvas {
+    font-family: 'DM Sans', 'Plus Jakarta Sans', -apple-system, sans-serif;
+    color: #243447;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Soft A4 Paper Surface */
+.a4-paper-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 10px rgba(15, 35, 60, 0.04);
+    margin-bottom: 16px;
+    animation: scCardSlideUp 0.25s ease both;
+}
+
+/* Override harsh A4 Gazette sheet borders inside constitution-view for calm eye comfort */
+.constitution-view .constitution-a4-sheet {
+    max-width: 860px;
+    margin: 0 auto 26px auto;
+    background: #FCFBF9;
+    border: 1px solid #D8DFE9;
+    outline: none;
+    border-radius: 10px;
+    padding: 32px 38px;
+    box-shadow: 0 8px 26px rgba(15, 35, 60, 0.06);
+    font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
+}
+.constitution-view .constitution-a4-sheet::before {
+    height: 3px;
+    background: linear-gradient(90deg, #1E3A5F 0%, #3B82F6 55%, #D97706 100%);
+    opacity: 0.85;
+}
+.constitution-view .constitution-a4-sheet::after {
+    opacity: 0.45;
+    font-family: 'DM Sans', sans-serif;
+}
+.constitution-view .a4-gazette-header {
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #DCE3ED;
+}
+.constitution-view .a4-gazette-title {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.48rem;
+    font-weight: 700;
+    color: #162B47;
+    margin: 6px 0 4px 0;
+    letter-spacing: -0.01em;
+}
+.constitution-view .a4-gazette-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #64748B;
+}
+
+/* ==========================================================================
+   1. HUB MASTHEAD & 7 PRIMARY CONSTITUTION BUTTONS
+   ========================================================================== */
+.sc-hub-masthead {
+    border-top: 3px solid #1E3A5F;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F9FBFE 100%);
+}
+.sc-hm-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+    min-width: 260px;
+}
+.sc-emblem-crest {
+    width: 56px;
+    height: 56px;
+    border-radius: 13px;
+    background: #FFFDF7;
+    border: 1px solid #E5D4A1;
+    padding: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.sc-emblem-crest img { width: 100%; height: 100%; object-fit: contain; }
+
+.sc-hub-title {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #162B47;
+    margin: 4px 0 3px 0;
+}
+.sc-sub-title {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.28rem;
+    font-weight: 700;
+    color: #162B47;
+    margin: 3px 0 2px 0;
+}
+.sc-hub-sub {
+    font-size: 0.82rem;
+    color: #52637A;
+    line-height: 1.5;
+    margin: 0;
+}
+.sc-hm-stats { display: flex; gap: 10px; }
+.sc-mini-stat {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 8px 14px;
+    text-align: center;
+    min-width: 96px;
+}
+.sc-mini-stat span {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #64748B;
+}
+.sc-mini-stat strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.94rem;
+    color: #162B47;
+}
+
+/* 7-Button Stack */
+.sc-hub-stack { display: flex; flex-direction: column; gap: 10px; }
+.sc-hub-btn {
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #1E3A5F;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 2px 6px rgba(15, 35, 60, 0.03);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    animation: scCardSlideUp 0.26s ease both;
+}
+.sc-hub-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 35, 60, 0.07);
+    border-color: #94A3B8;
+}
+.hub-navy    { border-left-color: #1E3A5F; }
+.hub-gold    { border-left-color: #C27803; }
+.hub-crimson { border-left-color: #B91C1C; }
+.hub-blue    { border-left-color: #2563EB; }
+.hub-emerald { border-left-color: #047857; }
+.hub-indigo  { border-left-color: #4338CA; }
+.hub-slate   { border-left-color: #475569; }
+
+.shb-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #64748B;
+    background: #F1F5F9;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.shb-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: #F1F5F9;
+    color: #1E3A5F;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.hub-gold .shb-icon    { background: #FEF6E4; color: #A16207; }
+.hub-crimson .shb-icon { background: #FEF2F2; color: #B91C1C; }
+.hub-blue .shb-icon    { background: #EFF6FF; color: #1D4ED8; }
+.hub-emerald .shb-icon { background: #ECFDF5; color: #047857; }
+.hub-indigo .shb-icon  { background: #EEF2FF; color: #4338CA; }
+.hub-slate .shb-icon   { background: #F1F5F9; color: #334155; }
+.shb-icon .material-symbols-outlined { font-size: 22px; }
+
+.shb-body { flex: 1; min-width: 0; }
+.shb-tag {
+    display: block;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #64748B;
+    margin-bottom: 2px;
+}
+.shb-body h2 {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: #162B47;
+    margin: 0 0 2px 0;
+}
+.shb-body p {
+    font-size: 0.79rem;
+    color: #52637A;
+    line-height: 1.45;
+    margin: 0;
+}
+.shb-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.shb-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: #F8FAFC;
+    border: 1px solid #DCE3ED;
+    color: #334155;
+    white-space: nowrap;
+}
+.shb-arrow { font-size: 19px; color: #94A3B8; transition: transform 0.18s ease, color 0.18s ease; }
+.sc-hub-btn:hover .shb-arrow { transform: translateX(3px); color: #162B47; }
+
+/* ==========================================================================
+   2. DUAL READER CHOICE & CATEGORIZED GRID
+   ========================================================================== */
+.sc-sub-head-row { display: flex; align-items: center; gap: 13px; }
+.sc-dual-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+.sc-dual-card {
+    background: #FFFFFF;
+    border: 1px solid #DCE3ED;
+    border-radius: 14px;
+    padding: 22px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(15, 35, 60, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.sc-dual-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; }
+.dual-complete::before    { background: linear-gradient(90deg, #1E3A5F, #C27803); }
+.dual-categorized::before { background: linear-gradient(90deg, #2563EB, #059669); }
+.sc-dual-card:hover { transform: translateY(-3px); border-color: #94A3B8; box-shadow: 0 12px 26px rgba(15, 35, 60, 0.08); }
+.sdc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sdc-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: #FEF6E4; color: #A16207;
+    display: flex; align-items: center; justify-content: center;
+}
+.dual-categorized .sdc-icon { background: #EFF6FF; color: #1D4ED8; }
+.sdc-icon .material-symbols-outlined { font-size: 24px; }
+.sc-dual-card h2 { font-family: 'Lora', serif; font-size: 1.2rem; font-weight: 700; color: #162B47; margin: 2px 0 0 0; }
+.sc-dual-card p { font-size: 0.82rem; color: #52637A; line-height: 1.55; margin: 0; flex: 1; }
+.sdc-meta {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-top: 10px; border-top: 1px solid #E2E8F0; font-size: 0.76rem; font-weight: 600; color: #64748B;
+}
+.sdc-meta > span { display: inline-flex; align-items: center; gap: 5px; }
+.sdc-meta .material-symbols-outlined { font-size: 16px; }
+.sdc-cta { color: #162B47; font-weight: 700; }
+
+.sc-reader-bar {
+    max-width: 860px; margin: 0 auto 14px auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 16px;
+}
+.srb-left { display: flex; align-items: center; gap: 10px; }
+
+.sc-cat-search-bar {
+    display: flex; align-items: center; gap: 8px; margin-top: 12px;
+    background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 4px 10px;
+}
+.sc-cat-search-bar .form-input { border: none !important; background: transparent !important; box-shadow: none !important; padding: 6px 4px !important; }
+
+.sc-article-btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.sc-art-tile {
+    background: #FFFFFF; border: 1px solid #DCE3ED; border-radius: 12px; padding: 16px 18px;
+    text-align: left; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    display: flex; flex-direction: column; gap: 7px;
+    box-shadow: 0 2px 8px rgba(15, 35, 60, 0.03);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.sc-art-tile:hover { transform: translateY(-2px); border-color: #64748B; box-shadow: 0 8px 20px rgba(15, 35, 60, 0.07); }
+.tile-preamble { background: #FFFDF7; border-color: #E5D4A1; }
+.sat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sat-part { font-size: 0.7rem; font-weight: 600; color: #64748B; }
+.sat-ico { color: #A16207; font-size: 20px; }
+.sc-art-tile h3 { font-family: 'Lora', serif; font-size: 1.02rem; font-weight: 700; color: #162B47; margin: 0; }
+.sc-art-tile p { font-size: 0.79rem; color: #52637A; line-height: 1.48; margin: 0; flex: 1; }
+.sat-open { display: inline-flex; align-items: center; gap: 4px; font-size: 0.76rem; font-weight: 700; color: #1D4ED8; margin-top: 3px; }
+.sat-open .material-symbols-outlined { font-size: 15px; }
+
+/* ==========================================================================
+   3. CALM PREAMBLE & SCANNABLE CONSTITUTIONAL COMPONENTS
+   ========================================================================== */
+.a4-preamble-sheet {
+    background: #FCFBF7 !important;
+    border: 1px solid #DFCFA3 !important;
+}
+.a4-ornament-frame {
+    border: 1px solid #E5D9B6;
+    padding: 20px 24px;
+    border-radius: 6px;
+}
+.a4-emblem-lg { width: 54px !important; height: 54px !important; }
+.a4-preamble-heading {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #162B47;
+    margin: 6px 0;
+}
+.a4-preamble-body { max-width: 680px; margin: 14px auto 16px auto; }
+.preamble-lead {
+    font-family: 'Lora', serif;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #162B47;
+    text-align: center;
+    margin-bottom: 12px;
+}
+.preamble-points {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.preamble-points li {
+    background: #FFFFFF;
+    border: 1px solid #EAE3CE;
+    border-left: 3px solid #C27803;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: #2D3E52;
+}
+.preamble-points li strong {
+    font-family: 'Lora', serif;
+    color: #162B47;
+}
+.preamble-closing {
+    font-family: 'Lora', serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #8A5A0A;
+    text-align: center;
+    padding-top: 12px;
+    border-top: 1px dashed #DFCFA3;
+    margin: 0;
+}
+.a4-preamble-pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 16px 0 14px 0;
+}
+.pp-card {
+    background: #FFFFFF;
+    border: 1px solid #EAE3CE;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+}
+.pp-card .material-symbols-outlined { font-size: 20px; color: #A16207; }
+.pp-card strong { display: block; font-size: 0.76rem; color: #162B47; margin: 3px 0; }
+.pp-card small { font-size: 0.69rem; color: #64748B; line-height: 1.35; display: block; }
+
+/* Soft Badges & Clean Underlines */
+.a4-gazette-subtitle { font-size: 0.84rem; color: #52637A; max-width: 660px; margin: 4px auto 10px auto; line-height: 1.45; }
+.a4-header-badges { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+.a4-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 6px;
+    text-transform: uppercase;
+}
+.badge-navy  { background: #EEF2F7; color: #1E3A5F; border: 1px solid #D1DCE8; }
+.badge-gold  { background: #FEF8EA; color: #9A6008; border: 1px solid #EFE0B8; }
+.badge-ban   { background: #FEF2F2; color: #B91C1C; border: 1px solid #F5CACA; }
+.badge-allow { background: #EEFBF3; color: #047857; border: 1px solid #BEEAD2; }
+.badge-cond  { background: #FEFCE8; color: #854D0E; border: 1px solid #F2E49A; }
+
+.u-mandatory {
+    font-weight: 700;
+    color: #162B47;
+    border-bottom: 1.5px solid #D4A13A;
+    padding-bottom: 1px;
+}
+.u-ban   { font-weight: 700; color: #B91C1C; }
+.u-allow { font-weight: 700; color: #047857; }
+
+/* Core Mandate / Definition Box */
+.a4-def-box {
+    background: #F6F8FB;
+    border: 1px solid #DCE3ED;
+    border-left: 3.5px solid #1E3A5F;
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin-bottom: 16px;
+}
+.a4-def-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em;
+    color: #1E3A5F; margin-bottom: 5px; text-transform: uppercase;
+}
+.a4-def-label .material-symbols-outlined { font-size: 16px; color: #A16207; }
+.a4-def-box p { font-size: 0.86rem; line-height: 1.58; color: #2D3E52; margin: 0; }
+
+/* Scannable Bullet Lists inside Clauses */
+.a4-clause-block { margin-bottom: 18px; }
+.a4-clause-heading {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #162B47;
+    padding: 7px 12px;
+    background: #F3F6FA;
+    border-left: 3px solid #2563EB;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+.a4-clause-para {
+    font-size: 0.85rem;
+    line-height: 1.62;
+    color: #2D3E52;
+    margin: 0 0 8px 0;
+}
+.a4-bullet-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.a4-bullet-list li {
+    position: relative;
+    padding: 7px 12px 7px 26px;
+    background: #FFFFFF;
+    border: 1px solid #E7ECF3;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.52;
+    color: #2D3E52;
+}
+.a4-bullet-list li::before {
+    content: '•';
+    position: absolute;
+    left: 11px;
+    top: 7px;
+    color: #2563EB;
+    font-weight: 900;
+    font-size: 1rem;
+}
+.a4-bullet-list li strong { color: #162B47; }
+
+/* Enacted Plain-Text Law Formatting (e.g. Universal Mandate Act) */
+.a4-subclause-row {
+    background: #FFFFFF;
+    border: 1px solid #E7ECF3;
+    border-radius: 8px;
+    padding: 8px 13px;
+    margin-bottom: 6px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #2D3E52;
+}
+
+/* Flowchart & Diagram Cards */
+.a4-diagram-card {
+    background: #F8FAFC;
+    border: 1px solid #DCE3ED;
+    border-radius: 11px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+.a4-diagram-title {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;
+    color: #1E3A5F; text-transform: uppercase; margin-bottom: 10px;
+}
+.a4-diagram-title .material-symbols-outlined { font-size: 17px; color: #2563EB; }
+.a4-flowchart { display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap; }
+.fc-node {
+    flex: 1; min-width: 118px;
+    background: #FFFFFF; border: 1px solid #D5DEE9; border-radius: 9px;
+    padding: 9px 10px; text-align: center;
+}
+.fc-start  { border-top: 3px solid #1E3A5F; }
+.fc-check  { border-top: 3px solid #2563EB; }
+.fc-branch { border-top: 3px solid #C27803; }
+.fc-step-tag {
+    display: inline-block; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; font-weight: 700; color: #1D4ED8;
+    background: #EFF6FF; padding: 1px 6px; border-radius: 99px; margin-bottom: 3px;
+}
+.fc-node strong { display: block; font-size: 0.78rem; color: #162B47; }
+.fc-node small  { display: block; font-size: 0.69rem; color: #64748B; margin-top: 2px; line-height: 1.3; }
+.fc-arrow { font-weight: 800; font-size: 1rem; color: #94A3B8; }
+.fc-verdict-row { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
+.fc-pass { font-size: 0.68rem; font-weight: 700; color: #047857; background: #EEFBF3; border-radius: 5px; padding: 2px 5px; }
+.fc-ban  { font-size: 0.68rem; font-weight: 700; color: #B91C1C; background: #FEF2F2; border-radius: 5px; padding: 2px 5px; }
+
+/* Tables */
+.a4-table-wrap { overflow-x: auto; margin: 8px 0 12px 0; border: 1px solid #DCE3ED; border-radius: 9px; }
+.a4-law-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: #FFFFFF; }
+.a4-law-table th {
+    background: #F4F7FB; color: #162B47; font-weight: 700;
+    text-align: left; padding: 9px 12px; border-bottom: 1px solid #DCE3ED;
+}
+.a4-law-table td {
+    padding: 9px 12px; border-bottom: 1px solid #EEF2F7;
+    color: #2D3E52; vertical-align: top; line-height: 1.48;
+}
+.a4-law-table tr:last-child td { border-bottom: none; }
+
+/* Split Boxes */
+.a4-split-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 8px 0 12px 0; }
+.a4-split-box { border-radius: 10px; padding: 13px 15px; border: 1px solid #E2E8F0; }
+.box-prohibited { background: #FFF8F8; border-color: #F3D1D1; }
+.box-permitted  { background: #F4FBF7; border-color: #C4E7D5; }
+.sb-head {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 7px;
+}
+.box-prohibited .sb-head { color: #B91C1C; }
+.box-permitted .sb-head  { color: #047857; }
+.sb-head .material-symbols-outlined { font-size: 17px; }
+.a4-split-box ul { margin: 0; padding-left: 18px; font-size: 0.81rem; line-height: 1.6; color: #2D3E52; }
+
+/* Proportion / Cap Bars */
+.a4-cap-meter { background: #F8FAFC; border: 1px solid #DCE3ED; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+.acm-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; color: #162B47; margin-bottom: 7px; }
+.acm-bar-track { display: flex; height: 26px; border-radius: 7px; overflow: hidden; font-size: 0.72rem; font-weight: 700; color: #FFFFFF; }
+.acm-bar-std  { background: #2563EB; display: flex; align-items: center; justify-content: center; }
+.acm-bar-ext  { background: #C27803; display: flex; align-items: center; justify-content: center; }
+.acm-bar-rest { background: #E2E8F0; color: #334155; display: flex; align-items: center; justify-content: center; }
+.acm-bar-edu  { background: #1E3A5F; display: flex; align-items: center; justify-content: center; }
+.acm-note { font-size: 0.77rem; color: #52637A; margin: 7px 0 0 0; line-height: 1.45; }
+
+/* 24-Hour Digital Timeline Bar */
+.a4-timeline-bar { display: flex; border-radius: 9px; overflow: hidden; border: 1px solid #D5DEE9; margin: 8px 0 10px 0; }
+.tl-seg { padding: 9px 10px; text-align: center; }
+.tl-seg strong { display: block; font-size: 0.76rem; }
+.tl-seg span   { display: block; font-size: 0.68rem; opacity: 0.9; }
+.tl-blackout { background: #FFF5F5; color: #991B1B; }
+.tl-active   { background: #F2FBF6; color: #065F46; border-left: 1px solid #D5DEE9; border-right: 1px solid #D5DEE9; }
+
+/* KPI Strip */
+.a4-kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 12px 0; }
+.a4-kpi-box {
+    background: #FFFFFF; border: 1px solid #DCE3ED; border-top: 3px solid #1E3A5F;
+    border-radius: 10px; padding: 12px; text-align: center;
+}
+.a4-kpi-box .kpi-num { display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.32rem; font-weight: 700; color: #162B47; }
+.a4-kpi-box strong { display: block; font-size: 0.8rem; color: #162B47; margin-top: 2px; }
+.a4-kpi-box small  { font-size: 0.7rem; color: #64748B; }
+
+/* Three Pillars / Compact Cards */
+.a4-three-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 10px 0; }
+.tp-card {
+    background: #FFFFFF; border: 1px solid #DCE3ED; border-top: 3px solid #1E3A5F;
+    border-radius: 10px; padding: 12px; text-align: center;
+}
+.tp-ico { font-size: 22px; color: #2563EB; }
+.tp-card strong { display: block; font-size: 0.82rem; color: #162B47; margin: 4px 0; }
+.tp-card p { font-size: 0.76rem; color: #52637A; line-height: 1.45; margin: 0; }
+
+/* 3-Tier Data Security Matrix */
+.a4-matrix-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.matrix-tier { border-radius: 10px; padding: 13px; border: 1px solid #E2E8F0; }
+.tier-red    { background: #FFF8F8; border-color: #F3C6C6; }
+.tier-yellow { background: #FFFDF2; border-color: #F2DF9B; }
+.tier-green  { background: #F4FBF7; border-color: #BDE7D2; }
+.mt-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+.mt-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.tier-red .mt-dot    { background: #DC2626; }
+.tier-yellow .mt-dot { background: #D97706; }
+.tier-green .mt-dot  { background: #059669; }
+.mt-head strong { font-size: 0.76rem; color: #162B47; }
+.mt-tag { margin-left: auto; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; border-radius: 99px; background: #FFFFFF; color: #334155; border: 1px solid #E2E8F0; }
+.mt-rule { font-size: 0.74rem; font-weight: 600; color: #52637A; margin: 0 0 6px 0; }
+.matrix-tier ul { margin: 0; padding-left: 16px; font-size: 0.77rem; line-height: 1.55; color: #2D3E52; }
+
+/* Origin Story Compact Timeline (Article 6) */
+.a4-origin-timeline {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 8px 0 14px 0;
+}
+.ot-card {
+    background: #FFFFFF;
+    border: 1px solid #DCE3ED;
+    border-left: 3.5px solid #2563EB;
+    border-radius: 9px;
+    padding: 10px 13px;
+}
+.ot-card.ot-gold { border-left-color: #C27803; background: #FFFDF8; }
+.ot-card.ot-red  { border-left-color: #B91C1C; background: #FFF9F9; }
+.ot-card.ot-green { border-left-color: #047857; background: #F6FCF9; }
+.ot-date {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #1E3A5F;
+    background: #EEF2F7;
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-bottom: 4px;
+}
+.ot-card strong { display: block; font-size: 0.83rem; color: #162B47; margin-bottom: 3px; }
+.ot-card p { font-size: 0.77rem; color: #52637A; line-height: 1.45; margin: 0; }
+
+/* Pill Tags Row */
+.a4-pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 12px 0; }
+.a4-pill-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #FFFFFF; border: 1px solid #DCE3ED; border-radius: 99px;
+    padding: 5px 12px; font-size: 0.77rem; font-weight: 600; color: #162B47;
+}
+.a4-pill-chip .material-symbols-outlined { font-size: 16px; color: #2563EB; }
+
+/* Oath Boxes */
+.a4-oath-box { border-radius: 11px; padding: 15px 18px; margin-top: 14px; }
+.oath-amber { background: #FFFDF5; border: 1px solid #E5D4A1; }
+.oath-navy  { background: #F7F9FC; border: 1px solid #CBD5E1; }
+.a4-oath-head {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; color: #162B47; margin-bottom: 6px;
+}
+.a4-oath-box p { font-size: 0.84rem; line-height: 1.58; color: #2D3E52; margin: 0; }
+.a4-oath-quote {
+    font-family: 'Lora', Georgia, serif;
+    font-style: italic;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: #162B47;
+    margin: 4px 0 0 0;
+    padding-left: 14px;
+    border-left: 3px solid #C27803;
+}
+
+/* Statutory Cards & Chronicle Timeline */
+.sc-statutory-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+.sc-statute-card { margin-bottom: 0; border-top: 3px solid #2563EB; }
+.ssc-head { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px 0; }
+.ssc-ico { font-size: 21px; color: #2563EB; }
+.ssc-head h3 { font-family: 'Lora', serif; font-size: 0.98rem; font-weight: 700; color: #162B47; margin: 0; }
+.ssc-auth { font-size: 0.72rem; font-weight: 600; color: #9A6008; margin-bottom: 6px; }
+.sc-statute-card p { font-size: 0.8rem; color: #52637A; line-height: 1.5; margin: 0; }
+
+.sc-chronicle-timeline {
+    position: relative; padding-left: 22px; border-left: 2.5px solid #DCE3ED;
+    display: flex; flex-direction: column; gap: 14px;
+}
+.sc-chr-item { position: relative; margin-bottom: 0; }
+.chr-dot {
+    position: absolute; left: -31px; top: 22px; width: 13px; height: 13px;
+    border-radius: 50%; background: #047857; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px #047857;
+}
+.chr-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.chr-code { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700; color: #162B47; }
+.chr-cat  { font-size: 0.72rem; font-weight: 600; color: #64748B; }
+.chr-date { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: #52637A; }
+.chr-date .material-symbols-outlined { font-size: 14px; }
+.chr-title { font-family: 'Lora', serif; font-size: 1.04rem; color: #162B47; margin: 0 0 10px 0; }
+.chr-diff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.chr-diff-box { border-radius: 8px; padding: 9px 12px; font-size: 0.79rem; line-height: 1.48; }
+.diff-before { background: #FFF8F8; border: 1px solid #F3D1D1; }
+.diff-after  { background: #F4FBF7; border: 1px solid #C4E7D5; }
+.diff-lbl { display: block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 3px; color: #162B47; }
+.chr-diff-box p { margin: 0; color: #2D3E52; }
+.chr-foot { margin-top: 8px; font-size: 0.74rem; color: #64748B; }
+
+@media (max-width: 900px) {
+    .sc-dual-choice-grid,
+    .sc-article-btn-grid,
+    .sc-statutory-grid,
+    .a4-split-grid,
+    .a4-kpi-strip,
+    .a4-three-pillars,
+    .a4-matrix-grid,
+    .a4-preamble-pillars,
+    .a4-origin-timeline,
+    .chr-diff-grid {
+        grid-template-columns: 1fr;
+    }
+    .constitution-view .constitution-a4-sheet { padding: 20px 18px; }
+    .sc-hub-btn { flex-wrap: wrap; }
+    .shb-right { width: 100%; justify-content: space-between; padding-top: 8px; border-top: 1px solid #F1F5F9; }
+    .a4-flowchart { flex-direction: column; }
+    .fc-arrow { transform: rotate(90deg); }
+}
