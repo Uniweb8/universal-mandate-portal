@@ -48,12 +48,12 @@ const MANDATE_SCHEMA = [
         type: 'exercise_complex',
         mandatory: true,
         mandatoryMinWeight: 10.0,
-        mandatorySlot: 'Min 10% Mandatory (At least 2 of 3)',
-        subtitle: 'Running 3 KM (5% • ~25m) • Boxing 20m (5%) • Meditation 20m (5%) — ~1 hr 5 min (Separate from Study Time)',
+        mandatorySlot: 'Min 10% Mandatory (Incl. Boxing 5% Mandatory)',
+        subtitle: 'Running 3 KM (5% • ~25m) • Boxing 20m Mandatory (5%) • Meditation 20m (5%) — ~1 hr 5 min (Separate from Study Time)',
         subItems: [
-            { id: 'ex_running',    name: 'Running 3 KM (~25 min)',   weight: 5.0, isRunningSpecial: true },
-            { id: 'ex_boxing',     name: 'Boxing (20 min)',          weight: 5.0, isBoxingSpecial: true },
-            { id: 'ex_meditation', name: 'Meditation (20 min)',      weight: 5.0, isMeditationSpecial: true }
+            { id: 'ex_running',    name: 'Running 3 KM (~25 min)',        weight: 5.0, isRunningSpecial: true },
+            { id: 'ex_boxing',     name: 'Boxing (20 min • Mandatory)',   weight: 5.0, isBoxingSpecial: true, mandatory: true, mandatoryMin: 20 },
+            { id: 'ex_meditation', name: 'Meditation (20 min)',           weight: 5.0, isMeditationSpecial: true }
         ]
     },
 

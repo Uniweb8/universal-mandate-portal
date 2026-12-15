@@ -3,7 +3,7 @@
 ## Done
 - Replaced the legacy Daily Report structure with the new locked **2 Supplementary (17%) + 6 Study Modules (83%) = 100%** architecture (`?v=7.4`):
   - **Supplementary Modules (Top)**:
-    - `EX. Exercise & Health` (`15%`, **Mandatory Min 10%**): Running 3 KM (`5%`), Boxing 20 min (`5%`), Meditation 20 min (`5%`).
+    - `EX. Exercise & Health` (`15%`, **Mandatory Min 10% incl. Boxing 5% Mandatory**): Running 3 KM (`5%`), Boxing 20 min (**`5%` Mandatory**), Meditation 20 min (`5%`).
     - `SC. Self Control` (`2%`, **100% Mandatory**): placed directly below Exercise & Health.
   - **Study Modules (1 to 6 — Locked, no extra study modules can be added)**:
     1. `English & Newspaper` (`15%`): English Lecture + Notes + Practice Sheet (`7%`), The Indian Express Reading + 3–5 Hard Words (`3%`), Without Seeing Summary Writing (`5%`).

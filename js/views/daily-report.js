@@ -235,7 +235,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             const runKmVal = rData.runKm !== '' && rData.runKm !== undefined ? rData.runKm : (rData.totalRunDistanceKm || '');
             const runEarned = getRunningCapEarnedWeight(report);
             const hasWalk = Boolean(walkingSectionOpenState[dateStr] || rData.walkEnabled || parseFloat(rData.walkKm) > 0);
-            const exMinMet = earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01);
+            const boxInfo = getBoxingEarnedInfo(report.boxingMinutes);
+            const boxEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_boxing', weight: 5.0 });
+            const boxingDone = boxEarned >= 4.99;
+            const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone;
 
             let runSummaryText = 'Click to enter Running KM & Time (3 KM = 5% Full • ~25 min)';
             if (parseFloat(runKmVal) > 0 || runEarned > 0) {
@@ -246,7 +249,6 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 5.0 });
             const medLabel = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 5% Full)';
 
-            const boxInfo = getBoxingEarnedInfo(report.boxingMinutes);
             const boxLabel = report.boxingMinutes !== ''
                 ? `${report.boxingMinutes} Min (${boxInfo.weight}%${boxInfo.silverStar ? ' + Silver Star 🥈' : ''})`
                 : 'Click to enter Boxing minutes (20 Min = 5% Full)';
@@ -259,7 +261,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <div class="unit-title-group">
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
-                                <span class="mono-pill ${exMinMet ? 'pill-emerald' : 'pill-crimson'}" id="ex-mand-pill-${domScope}" style="font-size:0.64rem;">MANDATORY • MIN 10%</span>
+                                <span class="mono-pill ${exMinMet ? 'pill-emerald' : 'pill-crimson'}" id="ex-mand-pill-${domScope}" style="font-size:0.64rem;">MANDATORY • MIN 10% (INCL. BOXING 5%)</span>
                             </div>
                             <p>${escHtml(unit.subtitle)}</p>
                         </div>
@@ -401,7 +403,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                     <div class="sub-item-name">
                                         <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}"><span class="material-symbols-outlined">check</span></div>
                                         <div>
-                                            <div>Boxing (20 Min • 5%)</div>
+                                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                                <span>Boxing (20 Min • 5%)</span>
+                                                <span class="mono-pill ${boxMet20 || boxingDone ? 'pill-emerald' : 'pill-crimson'}" id="box-mand-pill-${domScope}" style="font-size:0.62rem; padding:1px 7px;">MANDATORY • 5%</span>
+                                            </div>
                                             <div id="boxing-summary-subtext-${domScope}" style="font-size:0.72rem; color:var(--text-secondary);">${escHtml(boxLabel)}</div>
                                         </div>
                                     </div>
@@ -1068,10 +1073,14 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
         if (cardEl) {
             cardEl.classList.toggle('completed-unit', isFull);
             if (unit.type === 'exercise_complex') {
-                const exMinMet = earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01);
+                const boxEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_boxing', weight: 5.0 });
+                const boxingDone = boxEarned >= 4.99;
+                const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone;
                 cardEl.classList.toggle('mandatory-pending-card', !exMinMet);
                 const exPill = document.getElementById(`ex-mand-pill-${domScope}`);
                 if (exPill) exPill.className = `mono-pill ${exMinMet ? 'pill-emerald' : 'pill-crimson'}`;
+                const boxPill = document.getElementById(`box-mand-pill-${domScope}`);
+                if (boxPill) boxPill.className = `mono-pill ${boxingDone ? 'pill-emerald' : 'pill-crimson'}`;
             } else if (unit.mandatory) {
                 cardEl.classList.toggle('mandatory-pending-card', !isFull);
             }

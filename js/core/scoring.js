@@ -185,20 +185,25 @@ function evaluateMandatoryCompliance(dateStr) {
 
     const unitStatuses = [];
 
-    // 1. Mandatory Exercise & Health (Min 10% out of 15%)
+    // 1. Mandatory Exercise & Health (Min 10% out of 15%, including Mandatory Boxing 5% / 20+ min)
     const exUnit = schema.find(u => u.type === 'exercise_complex');
     if (exUnit) {
         const exEarned = getUnitEarnedPercentage(rep, exUnit);
         const exReq = typeof exUnit.mandatoryMinWeight === 'number' ? exUnit.mandatoryMinWeight : minExWeight;
+        const boxEarned = getExerciseSubItemEarnedWeight(rep, { id: 'ex_boxing', weight: 5.0 });
+        const boxingDone = boxEarned >= 4.99;
+        const exDone = (exEarned >= (exReq - 0.01)) && boxingDone;
         unitStatuses.push({
             id: exUnit.id,
             num: 'EX',
-            label: `EX. Exercise (Min ${exReq}%)`,
+            label: `EX. Exercise (Min ${exReq}% • Boxing 5%)`,
             codeLabel: 'EX',
-            title: `Exercise & Health (${exEarned}% / Min ${exReq}%)`,
-            slot: `Min ${exReq}% Required`,
+            title: !boxingDone
+                ? `Exercise & Health (${exEarned}% / Min ${exReq}% • Boxing 5% Pending)`
+                : `Exercise & Health (${exEarned}% / Min ${exReq}% • Boxing ✓)`,
+            slot: `Min ${exReq}% Incl. Boxing 5%`,
             weight: exReq,
-            done: exEarned >= (exReq - 0.01)
+            done: exDone
         });
     }
 
