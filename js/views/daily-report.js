@@ -69,7 +69,7 @@ function buildFloatingHudInnerHtml(dateStr, comp, domScope, deltaVal = 0) {
     });
     pendingChips.push(`
         <span class="hud-mand-chip ${comp.min33Met ? 'hmc-ok' : 'hmc-miss'}">
-            33% Min
+            40% Min
         </span>
     `);
 
@@ -155,7 +155,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 </div>
                 <div class="fp-date">${formatDisplayDate(dateStr)}${dateStr === TODAY_STR ? ' (Today)' : ''}${dwTodayTxt}</div>
                 <div class="fp-breakdown" id="fg-mandatory-summary-${domScope}">
-                    Mandatory Standard: ${comp.isDayPassed ? 'Passed (33%+ & Mandatory Completed ✓)' : `${comp.completedReqCount}/${comp.totalReqCount} Requirements Completed`}
+                    Mandatory Standard: ${comp.isDayPassed ? 'Passed (40%+ & Mandatory Completed ✓)' : `${comp.completedReqCount}/${comp.totalReqCount} Requirements Completed`}
                 </div>
             </div>
             <div class="fp-track-wrap">
@@ -219,40 +219,49 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
         <div class="${isLocked ? 'locked-report-body' : ''}">
     `;
 
-    // RENDER EXERCISE & HEALTH + ALL 10 STUDY MODULES
+    const bio = report.bioAudit;
+
+    // RENDER 2 SUPPLEMENTARY MODULES (TOP) + 6 LOCKED STUDY MODULES (1 TO 6)
+    html += `<div class="admin-section-label" style="margin:6px 0 8px 2px;">Supplementary Modules (2) — 17% (Mandatory)</div>`;
+
     activeSchema.forEach(unit => {
         const earned = getUnitEarnedPercentage(report, unit);
         const isFull = Math.abs(earned - unit.weight) < 0.02;
         const unitTopicVal = (report.unitNotes && report.unitNotes[unit.id]) ? report.unitNotes[unit.id] : '';
 
-        // 0. EXERCISE & HEALTH (18.5%)
+        // SUPPLEMENTARY MODULE 1: EXERCISE & HEALTH (15% — Min 10% Mandatory)
         if (unit.type === 'exercise_complex') {
             const rData = report.runningData || {};
             const runKmVal = rData.runKm !== '' && rData.runKm !== undefined ? rData.runKm : (rData.totalRunDistanceKm || '');
             const runEarned = getRunningCapEarnedWeight(report);
             const hasWalk = Boolean(walkingSectionOpenState[dateStr] || rData.walkEnabled || parseFloat(rData.walkKm) > 0);
+            const exMinMet = earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01);
 
-            let runSummaryText = 'Click to enter Running KM & Time (Min 3 KM → Up to 9%)';
+            let runSummaryText = 'Click to enter Running KM & Time (3 KM = 5% Full • ~25 min)';
             if (parseFloat(runKmVal) > 0 || runEarned > 0) {
                 const walkBit = parseFloat(rData.walkKm) > 0 ? ` • Walk: ${rData.walkKm} KM (${rData.walkTimeMin || 0}m)` : '';
-                runSummaryText = `${runKmVal || '5'} KM (${rData.totalRunTimeMin || 0}m ${rData.totalRunTimeSec || 0}s) • 1.6K: ${rData.run16KmMin || 0}m ${rData.run16KmSec || 0}s • 5K: ${rData.run5KmMin || 0}m ${rData.run5KmSec || 0}s${walkBit}`;
+                runSummaryText = `${runKmVal || '3'} KM (${rData.totalRunTimeMin || 0}m ${rData.totalRunTimeSec || 0}s) • 1.6K: ${rData.run16KmMin || 0}m ${rData.run16KmSec || 0}s • 5K: ${rData.run5KmMin || 0}m ${rData.run5KmSec || 0}s${walkBit}`;
             }
 
-            const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 2.0 });
-            const medLabel = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes';
+            const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 5.0 });
+            const medLabel = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 5% Full)';
 
             const boxInfo = getBoxingEarnedInfo(report.boxingMinutes);
             const boxLabel = report.boxingMinutes !== ''
                 ? `${report.boxingMinutes} Min (${boxInfo.weight}%${boxInfo.silverStar ? ' + Silver Star 🥈' : ''})`
-                : 'Click to enter Boxing minutes';
+                : 'Click to enter Boxing minutes (20 Min = 5% Full)';
 
             html += `
-            <div class="unit-card ${isFull ? 'completed-unit' : ''}" id="unit-card-${domScope}-${unit.id}">
+            <div class="unit-card ${isFull ? 'completed-unit' : (!exMinMet ? 'mandatory-pending-card' : '')}" id="unit-card-${domScope}-${unit.id}">
                 <div class="unit-card-header" onclick="toggleGroupMaster('${dateStr}', 'exercise', ${isModal})">
                     <div class="unit-left">
                         <div class="unit-num">${escHtml(unit.codeLabel)}</div>
                         <div class="unit-title-group">
-                            <h4>${escHtml(unit.title)}</h4>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>${escHtml(unit.title)}</h4>
+                                <span class="mono-pill ${exMinMet ? 'pill-emerald' : 'pill-crimson'}" id="ex-mand-pill-${domScope}" style="font-size:0.64rem;">MANDATORY • MIN 10%</span>
+                            </div>
+                            <p>${escHtml(unit.subtitle)}</p>
                         </div>
                     </div>
                     <div class="unit-right">
@@ -286,7 +295,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
 
                                 <div class="running-mode-drawer ${isDrawerOpen ? 'open' : ''}" id="running-drawer-${domScope}">
                                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                                        <span class="mono-pill">Min 3 KM = 6% &nbsp;•&nbsp; 4 KM = 7.5% &nbsp;•&nbsp; 5+ KM = 9% Full</span>
+                                        <span class="mono-pill">1 KM = 2% &nbsp;•&nbsp; 2 KM = 3.5% &nbsp;•&nbsp; 3+ KM = 5% Full</span>
                                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                             <button type="button" class="btn ${hasWalk ? 'btn-soft-indigo' : 'btn-outline'} btn-sm" onclick="toggleWalkingInsideRunning('${dateStr}', ${isModal})">
                                                 <span class="material-symbols-outlined">directions_walk</span>
@@ -392,10 +401,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                     <div class="sub-item-name">
                                         <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}"><span class="material-symbols-outlined">check</span></div>
                                         <div>
-                                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                                <span>Boxing</span>
-                                                <span class="mono-pill ${boxMet20 ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.62rem; padding:1px 7px;">MANDATORY • MIN 20 MIN</span>
-                                            </div>
+                                            <div>Boxing (20 Min • 5%)</div>
                                             <div id="boxing-summary-subtext-${domScope}" style="font-size:0.72rem; color:var(--text-secondary);">${escHtml(boxLabel)}</div>
                                         </div>
                                     </div>
@@ -405,7 +411,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                                         <input type="number" min="0" max="180" class="form-input" style="max-width:160px;" placeholder="Enter Minutes..."
                                             value="${escHtml(report.boxingMinutes || '')}" oninput="selectBoxingMinutes('${dateStr}', this.value, ${isModal}, true)">
-                                        <span class="muted-inline">Min 20m Mandatory (4%) • 30m = 5% Full • 40m+ earns Silver Star 🥈</span>
+                                        <span class="muted-inline">20m = 5% Full • 40m+ earns Silver Star 🥈</span>
                                     </div>
                                     <div class="chip-row">
                                         ${BOXING_TIERS.map(t => `
@@ -431,6 +437,145 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <span class="sub-branch-arrow" aria-hidden="true">↳</span>
                         <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input" placeholder="Exercise &amp; health note or focus..."
                             value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUPPLEMENTARY MODULE 2 (TOP): SELF CONTROL (2% — 100% MANDATORY) -->
+            <div class="unit-card ${bio.selfControl === 'YES' ? 'completed-unit' : 'mandatory-pending-card'}" id="unit-card-${domScope}-unit_self_control">
+                <div class="unit-card-header" style="cursor:default;">
+                    <div class="unit-left">
+                        <div class="unit-num">SC</div>
+                        <div class="unit-title-group">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>Self Control</h4>
+                                <span class="mono-pill ${bio.selfControl === 'YES' ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.64rem;">MANDATORY • 2% (100%)</span>
+                            </div>
+                            <p>Zero Shorts + Zero Porn + Zero Group Fights + 7 hrs Sleep (Full Day)</p>
+                        </div>
+                    </div>
+                    <div class="unit-right">
+                        <span class="weight-badge ${bio.selfControl === 'YES' ? 'earned' : ''}">${bio.selfControl === 'YES' ? '2%' : '0%'} / 2%</span>
+                    </div>
+                </div>
+                <div class="unit-sub-body" style="padding:10px 16px 14px 28px;">
+                    <div class="chip-row" style="gap:10px;">
+                        <button type="button" class="select-chip ${bio.selfControl === 'YES' ? 'active-green' : ''}" style="padding:7px 16px; font-size:0.82rem;"
+                            onclick="selectBioOption('${dateStr}', 'selfControl', 'YES', '${domScope}')">Yes (Maintained) • +2%</button>
+                        <button type="button" class="select-chip ${bio.selfControl === 'NO' ? 'active-red' : ''}" style="padding:7px 16px; font-size:0.82rem;"
+                            onclick="selectBioOption('${dateStr}', 'selfControl', 'NO', '${domScope}')">No • 0%</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-section-label" style="margin:14px 0 8px 2px;">Study Modules (1 to 6) — 83% (Pure Study ~9 hrs 45 min • Min Pass: 40%)</div>`;
+        }
+
+        // STRUCTURED MULTI-SECTION STUDY MODULES (01 English & Newspaper, 02 StudyIQ P2I, 04 Deep Self-Study)
+        else if (unit.type === 'subitems_checklist') {
+            html += `
+            <div class="unit-card ${isFull ? 'completed-unit' : ''} ${unit.mandatory && !isFull ? 'mandatory-pending-card' : ''}" id="unit-card-${domScope}-${unit.id}">
+                <div class="unit-card-header" onclick="toggleUnitMasterAll('${dateStr}', '${unit.id}', ${isModal})">
+                    <div class="unit-left">
+                        <div class="unit-num">${escHtml(unit.codeLabel)}</div>
+                        <div class="unit-title-group">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>${escHtml(unit.title)}</h4>
+                                ${unit.mandatory ? `<span class="mono-pill ${isFull ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.64rem;">MANDATORY • FLOOR RULE</span>` : ''}
+                                ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                            </div>
+                            <p>${escHtml(unit.subtitle || '')}</p>
+                        </div>
+                    </div>
+                    <div class="unit-right">
+                        <span class="weight-badge ${isFull ? 'earned' : ''}" id="unit-badge-${domScope}-${unit.id}">${earned}% / ${unit.weight}%</span>
+                        <div class="mandate-checkbox ${isFull ? 'checked' : ''}" id="unit-cb-${domScope}-${unit.id}">
+                            <span class="material-symbols-outlined">check</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="unit-sub-body">
+                    <div class="sub-grid-2col" style="grid-template-columns:1fr;">
+                        ${(unit.subItems || []).map(sub => {
+                            const checked = !!report.checks[sub.id];
+                            return `
+                            <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" onclick="toggleCheckItem('${dateStr}', '${sub.id}', ${isModal})">
+                                <div class="sub-item-name">
+                                    <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}">
+                                        <span class="material-symbols-outlined">check</span>
+                                    </div>
+                                    <div>
+                                        <div>${escHtml(sub.name)}</div>
+                                        ${sub.time ? `<div style="font-size:0.71rem; color:var(--text-muted); font-weight:600;">Target Time: ${escHtml(sub.time)}</div>` : ''}
+                                    </div>
+                                </div>
+                                <span class="sub-weight">${sub.weight}%</span>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                    <div class="topic-entry-bar" style="margin-top:10px;">
+                        <span class="sub-branch-arrow" aria-hidden="true">↳</span>
+                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input"
+                            placeholder="${escHtml(unit.topicPlaceholder || 'Enter topic covered...')}"
+                            value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
+                        <button type="button" class="btn btn-outline btn-sm sub-revise-btn" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // MODULE 06: MATHEMATICAL APTITUDE (7% — Mon/Wed/Fri Mathematics, Tue/Thu/Sat Reasoning)
+        else if (unit.type === 'day_schedule_dual') {
+            const dow = new Date(dateStr + 'T00:00:00').getDay(); // 0=Sun,1=Mon..6=Sat
+            html += `
+            <div class="unit-card ${isFull ? 'completed-unit' : ''}" id="unit-card-${domScope}-${unit.id}">
+                <div class="unit-card-header" onclick="toggleUnitMasterAll('${dateStr}', '${unit.id}', ${isModal})">
+                    <div class="unit-left">
+                        <div class="unit-num">${escHtml(unit.codeLabel)}</div>
+                        <div class="unit-title-group">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>${escHtml(unit.title)}</h4>
+                                ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                            </div>
+                            <p>${escHtml(unit.subtitle || '')}</p>
+                        </div>
+                    </div>
+                    <div class="unit-right">
+                        <span class="weight-badge ${isFull ? 'earned' : ''}" id="unit-badge-${domScope}-${unit.id}">${earned}% / ${unit.weight}%</span>
+                        <div class="mandate-checkbox ${isFull ? 'checked' : ''}" id="unit-cb-${domScope}-${unit.id}">
+                            <span class="material-symbols-outlined">check</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="unit-sub-body">
+                    <div class="sub-grid-2col">
+                        ${(unit.subItems || []).map(sub => {
+                            const checked = !!report.checks[sub.id];
+                            const isScheduledToday = Array.isArray(sub.scheduleDays) && sub.scheduleDays.includes(dow);
+                            return `
+                            <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="${isScheduledToday ? 'border-color:var(--blue); background:#F8FBFF;' : ''}" onclick="toggleCheckItem('${dateStr}', '${sub.id}', ${isModal})">
+                                <div class="sub-item-name">
+                                    <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}">
+                                        <span class="material-symbols-outlined">check</span>
+                                    </div>
+                                    <div>
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <span>${escHtml(sub.name)}</span>
+                                            ${isScheduledToday ? `<span class="mono-pill pill-emerald" style="font-size:0.6rem; padding:1px 6px;">TODAY</span>` : ''}
+                                        </div>
+                                        <div style="font-size:0.71rem; color:var(--text-muted); font-weight:600;">${escHtml(sub.scheduleLabel || '')}</div>
+                                    </div>
+                                </div>
+                                <span class="sub-weight">${sub.weight}%</span>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                    <div class="topic-entry-bar" style="margin-top:10px;">
+                        <span class="sub-branch-arrow" aria-hidden="true">↳</span>
+                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input"
+                            placeholder="${escHtml(unit.topicPlaceholder || 'Enter Mathematics or Reasoning topic...')}"
+                            value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
+                        <button type="button" class="btn btn-outline btn-sm sub-revise-btn" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
                     </div>
                 </div>
             </div>`;
@@ -559,6 +704,28 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 </div>
 
                 <div class="unit-sub-body aw-unlocked-zone">
+                    ${Array.isArray(unit.subItems) && unit.subItems.length > 0 ? `
+                    <div class="sub-grid-2col" style="grid-template-columns:1fr; margin-bottom:12px;">
+                        ${unit.subItems.map(sub => {
+                            const checked = sub.id === 'aw_writing'
+                                ? Boolean(report.checks['aw_writing'] === true || aw.completed === true)
+                                : Boolean(report.checks[sub.id] === true);
+                            return `
+                            <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" onclick="toggleCheckItem('${dateStr}', '${sub.id}', ${isModal})">
+                                <div class="sub-item-name">
+                                    <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}">
+                                        <span class="material-symbols-outlined">check</span>
+                                    </div>
+                                    <div>
+                                        <div>${escHtml(sub.name)}</div>
+                                        ${sub.time ? `<div style="font-size:0.71rem; color:var(--text-muted); font-weight:600;">Target Time: ${escHtml(sub.time)}</div>` : ''}
+                                    </div>
+                                </div>
+                                <span class="sub-weight">${sub.weight}%</span>
+                            </div>`;
+                        }).join('')}
+                    </div>` : ''}
+
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
                         <div>
                             <span class="field-label" style="margin-bottom:4px;">1. Select Number of Questions Written</span>
@@ -656,7 +823,6 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
     });
 
     // DAILY BIO-RHYTHM & 4-DEVICE SCREEN TIME TELEMETRY (ZERO PENALTY!)
-    const bio = report.bioAudit;
     const sleepHourOptions = ['5 Hrs', '6 Hrs', '6.5 Hrs', '7 Hrs', '7.5 Hrs', '8 Hrs', '9 Hrs'];
     const sleepCycleOptions = ['10:00 PM - 04:00 AM', '10:30 PM - 05:00 AM', '11:00 PM - 05:00 AM', '12:00 AM - 06:00 AM'];
     const moodOptions = ['Excellent', 'Focused', 'Good', 'Neutral', 'Stressed', 'Tired'];
@@ -806,33 +972,6 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             </div>
         </div>
 
-        <!-- DEDICATED STANDALONE MANDATORY CATEGORY: SELF CONTROL (2%) -->
-        <div class="unit-card ${bio.selfControl === 'YES' ? 'completed-unit' : 'mandatory-pending-card'}" id="unit-card-${domScope}-unit_self_control" style="margin-top:14px;">
-            <div class="unit-card-header" style="cursor:default;">
-                <div class="unit-left">
-                    <div class="unit-num">SC</div>
-                    <div class="unit-title-group">
-                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <h4>Self Control</h4>
-                            <span class="mono-pill ${bio.selfControl === 'YES' ? 'pill-emerald' : 'pill-crimson'}">MANDATORY • 2%</span>
-                        </div>
-                        <p>Standalone Mandatory Self-Discipline Category — "Yes (Maintained)" is required to pass the day.</p>
-                    </div>
-                </div>
-                <div class="unit-right">
-                    <span class="weight-badge ${bio.selfControl === 'YES' ? 'earned' : ''}">${bio.selfControl === 'YES' ? '2%' : '0%'} / 2%</span>
-                </div>
-            </div>
-            <div class="unit-sub-body" style="padding:12px 16px 14px 28px;">
-                <div class="chip-row" style="gap:10px;">
-                    <button type="button" class="select-chip ${bio.selfControl === 'YES' ? 'active-green' : ''}" style="padding:7px 16px; font-size:0.82rem;"
-                        onclick="selectBioOption('${dateStr}', 'selfControl', 'YES', '${domScope}')">Yes (Maintained) • +2%</button>
-                    <button type="button" class="select-chip ${bio.selfControl === 'NO' ? 'active-red' : ''}" style="padding:7px 16px; font-size:0.82rem;"
-                        onclick="selectBioOption('${dateStr}', 'selfControl', 'NO', '${domScope}')">No • 0%</button>
-                </div>
-            </div>
-        </div>
-
         </div><!-- /.locked-report-body -->
 
         <button type="button" class="btn btn-primary btn-block" style="margin-top:16px;" ${isLocked ? 'disabled' : ''} onclick="submitAndConfirmReport('${dateStr}', ${isModal})">
@@ -870,7 +1009,7 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
 
     const mandSumEl = document.getElementById(`fg-mandatory-summary-${domScope}`);
     if (mandSumEl) {
-        mandSumEl.textContent = `Mandatory Standard: ${comp.isDayPassed ? 'Passed (33%+ & Mandatory Completed ✓)' : `${comp.completedReqCount}/${comp.totalReqCount} Requirements Completed`}`;
+        mandSumEl.textContent = `Mandatory Standard: ${comp.isDayPassed ? 'Passed (40%+ & Mandatory Completed ✓)' : `${comp.completedReqCount}/${comp.totalReqCount} Requirements Completed`}`;
     }
     const bottomBtnPct = document.getElementById(`bottom-btn-pct-${domScope}`);
     if (bottomBtnPct) bottomBtnPct.textContent = `${totalPct}%`;
@@ -911,8 +1050,8 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
 
     const medSubTextEl = document.getElementById(`meditation-summary-subtext-${domScope}`);
     if (medSubTextEl) {
-        const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 2.0 });
-        medSubTextEl.textContent = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes';
+        const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 5.0 });
+        medSubTextEl.textContent = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 5% Full)';
     }
 
     const boxSubTextEl = document.getElementById(`boxing-summary-subtext-${domScope}`);
@@ -928,7 +1067,14 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
         const cardEl = document.getElementById(`unit-card-${domScope}-${unit.id}`);
         if (cardEl) {
             cardEl.classList.toggle('completed-unit', isFull);
-            if (unit.mandatory) cardEl.classList.toggle('mandatory-pending-card', !isFull);
+            if (unit.type === 'exercise_complex') {
+                const exMinMet = earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01);
+                cardEl.classList.toggle('mandatory-pending-card', !exMinMet);
+                const exPill = document.getElementById(`ex-mand-pill-${domScope}`);
+                if (exPill) exPill.className = `mono-pill ${exMinMet ? 'pill-emerald' : 'pill-crimson'}`;
+            } else if (unit.mandatory) {
+                cardEl.classList.toggle('mandatory-pending-card', !isFull);
+            }
         }
         const unitBadge = document.getElementById(`unit-badge-${domScope}-${unit.id}`);
         if (unitBadge) {
@@ -948,6 +1094,21 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
                     const arrow = (sub.isRunningSpecial || sub.isMeditationSpecial || sub.isBoxingSpecial) ? ' ▾' : '';
                     wEl.textContent = `${subEarned}% / ${sub.weight}%${arrow}`;
                 }
+            });
+        } else if (unit.type === 'subitems_checklist' || unit.type === 'day_schedule_dual') {
+            (unit.subItems || []).forEach(item => {
+                const checked = !!report.checks[item.id];
+                document.getElementById(`sub-row-${domScope}-${item.id}`)?.classList.toggle('checked-row', checked);
+                document.getElementById(`sub-cb-${domScope}-${item.id}`)?.classList.toggle('checked', checked);
+            });
+        } else if (unit.type === 'answer_writing' && Array.isArray(unit.subItems)) {
+            const aw = report.answerWriting || {};
+            unit.subItems.forEach(item => {
+                const checked = item.id === 'aw_writing'
+                    ? Boolean(report.checks['aw_writing'] === true || aw.completed === true)
+                    : Boolean(report.checks[item.id] === true);
+                document.getElementById(`sub-row-${domScope}-${item.id}`)?.classList.toggle('checked-row', checked);
+                document.getElementById(`sub-cb-${domScope}-${item.id}`)?.classList.toggle('checked', checked);
             });
         } else if (unit.type === 'objective_split') {
             [...(unit.primaryItems || []), ...(unit.mainItems || [])].forEach(item => {
@@ -998,8 +1159,11 @@ function toggleAnswerWritingUnit(dateStr, unitId, isModal) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
-    const turnOn = !(rep.checks[unitId] === true || rep.answerWriting.completed === true);
+    const unit = getActiveMandateSchema().find(u => u.id === unitId);
+    const turnOn = unit ? (getUnitEarnedPercentage(rep, unit) < unit.weight - 0.02) : !(rep.checks[unitId] === true || rep.answerWriting.completed === true);
     rep.checks[unitId] = turnOn;
+    rep.checks['aw_writing'] = turnOn;
+    rep.checks['aw_interview'] = turnOn;
     rep.answerWriting.completed = turnOn;
     if (turnOn && rep.answerWriting.questionCount === 0) {
         ensureAnswerWritingQuestionsCount(rep.answerWriting, 1);
@@ -1017,6 +1181,9 @@ function toggleCheckItem(dateStr, checkId, isModal) {
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.checks[checkId] = !rep.checks[checkId];
+    if (checkId === 'aw_writing') {
+        rep.answerWriting.completed = !!rep.checks[checkId];
+    }
     rep.updatedAt = new Date().toISOString();
     playTacticalSound('tick');
     saveDB(false);
@@ -1056,11 +1223,11 @@ function toggleGroupMaster(dateStr, groupType, isModal) {
         const exUnit = getActiveMandateSchema().find(u => u.type === 'exercise_complex') || MANDATE_SCHEMA[0];
         const turnOn = getUnitEarnedPercentage(rep, exUnit) < exUnit.weight - 0.02;
         exUnit.subItems.forEach(s => { rep.checks[s.id] = turnOn; });
-        rep.runningData.runKm = turnOn ? (parseFloat(rep.runningData.runKm) >= 5 ? rep.runningData.runKm : '5.0') : '';
+        rep.runningData.runKm = turnOn ? (parseFloat(rep.runningData.runKm) >= 3 ? rep.runningData.runKm : '3.0') : '';
         rep.runningData.totalRunDistanceKm = rep.runningData.runKm;
-        rep.runningData.runningCapTier = turnOn ? '5KM_PLUS' : '';
-        rep.meditationMinutes = turnOn ? '40' : '';
-        rep.boxingMinutes = turnOn ? '30' : '';
+        rep.runningData.runningCapTier = turnOn ? '3KM' : '';
+        rep.meditationMinutes = turnOn ? '20' : '';
+        rep.boxingMinutes = turnOn ? '20' : '';
         if (turnOn && !rep.wakeupLog) rep.wakeupLog = '05:00 AM';
         playTacticalSound('tick');
         saveDB(false);
@@ -1081,17 +1248,19 @@ function markAllUnits(dateStr, state, isModal) {
     getActiveMandateSchema().forEach(unit => {
         if (unit.type === 'exercise_complex') {
             unit.subItems.forEach(s => { rep.checks[s.id] = state; });
-            rep.runningData.runKm = state ? '5.0' : '';
-            rep.runningData.totalRunDistanceKm = state ? '5.0' : '';
-            rep.runningData.runningCapTier = state ? '5KM_PLUS' : '';
-            rep.meditationMinutes = state ? '40' : '';
-            rep.boxingMinutes = state ? '30' : '';
+            rep.runningData.runKm = state ? '3.0' : '';
+            rep.runningData.totalRunDistanceKm = state ? '3.0' : '';
+            rep.runningData.runningCapTier = state ? '3KM' : '';
+            rep.meditationMinutes = state ? '20' : '';
+            rep.boxingMinutes = state ? '20' : '';
             if (state && !rep.wakeupLog) rep.wakeupLog = '05:00 AM';
         } else if (unit.type === 'objective_split') {
             [...(unit.primaryItems || []), ...(unit.mainItems || [])].forEach(i => { rep.checks[i.id] = state; });
             rep.checks[unit.id] = state;
         } else if (unit.type === 'answer_writing') {
             rep.checks[unit.id] = state;
+            rep.checks['aw_writing'] = state;
+            rep.checks['aw_interview'] = state;
             rep.answerWriting.completed = state;
             if (state && rep.answerWriting.questionCount === 0) ensureAnswerWritingQuestionsCount(rep.answerWriting, 1);
         } else if (unit.subItems) {
@@ -1337,7 +1506,7 @@ function submitAndConfirmReport(dateStr, isModal) {
         const names = comp.missingUnits.map(u => `${u.num}. ${u.title}`).join(', ');
         showToast(`Saved (${comp.scorePct}%) • Mandatory Incomplete: ${names}`);
     } else if (!comp.min33Met) {
-        showToast(`Saved (${comp.scorePct}%) • Minimum 33% needed for Passing Status`);
+        showToast(`Saved (${comp.scorePct}%) • Minimum 40% needed for Passing Status`);
     } else {
         showToast(`Daily Report Passed & Saved ✓ • Score: ${comp.scorePct}%`);
     }

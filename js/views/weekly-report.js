@@ -98,7 +98,7 @@ async function renderWeeklyReport(container) {
                             <th>Day</th>
                             <th>Date</th>
                             <th>Score</th>
-                            <th>Mandatory Status (33% + Science + Parcham)</th>
+                            <th>Mandatory Status (40% + EX 10% + SC + P2I)</th>
                             <th>Run / Walk</th>
                             <th>Answer Writing</th>
                             <th>Topics / Notes</th>
@@ -116,7 +116,7 @@ async function renderWeeklyReport(container) {
                                     const missTxt = w.comp.missingUnits.map(u => `${u.num}. ${u.title}`).join(', ');
                                     statusPill = `<span class="mono-pill pill-crimson">Missing: ${escHtml(missTxt)}</span>`;
                                 } else {
-                                    statusPill = `<span class="mono-pill pill-crimson">Below 33% (${w.pct}%)</span>`;
+                                    statusPill = `<span class="mono-pill pill-crimson">Below 40% (${w.pct}%)</span>`;
                                 }
                             }
                             const exStr = (w.runKm > 0 || w.walkKm > 0)
@@ -129,7 +129,7 @@ async function renderWeeklyReport(container) {
                                         ${w.isToday ? `<span class="mono-pill pill-gold" style="margin-left:5px;">TODAY</span>` : ''}
                                     </td>
                                     <td style="white-space:nowrap;">${w.shortDate}</td>
-                                    <td style="font-weight:800; color:${w.isFuture && !w.touched ? 'var(--text-muted)' : (w.comp.isDayPassed ? 'var(--emerald)' : (w.pct >= 33 ? 'var(--gold)' : 'var(--crimson)'))};">
+                                    <td style="font-weight:800; color:${w.isFuture && !w.touched ? 'var(--text-muted)' : (w.comp.isDayPassed ? 'var(--emerald)' : (w.pct >= 40 ? 'var(--gold)' : 'var(--crimson)'))};">
                                         ${w.isFuture && !w.touched ? '--' : `${w.pct}%`}
                                     </td>
                                     <td>${statusPill}</td>
@@ -164,13 +164,13 @@ async function renderWeeklyReport(container) {
                     <div class="rolling-day-box" onclick="openDailyReportModal('${r.ds}')">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                             <strong style="font-size:0.82rem; color:var(--navy);">${r.display}</strong>
-                            <span style="font-size:0.92rem; font-weight:800; color:${r.comp.isDayPassed ? 'var(--emerald)' : (r.pct >= 33 ? 'var(--gold)' : 'var(--crimson)')};">${r.pct}%</span>
+                            <span style="font-size:0.92rem; font-weight:800; color:${r.comp.isDayPassed ? 'var(--emerald)' : (r.pct >= 40 ? 'var(--gold)' : 'var(--crimson)')};">${r.pct}%</span>
                         </div>
                         <div class="weekly-progress-track">
                             <div class="weekly-progress-fill" style="width:${r.pct}%; background:${r.comp.isDayPassed ? 'var(--emerald)' : 'var(--blue)'};"></div>
                         </div>
                         <div style="font-size:0.71rem; color:var(--text-secondary); margin-top:4px;">
-                            ${r.comp.isDayPassed ? 'Passed (33%+ & Mandatory ✓)' : (r.comp.missingUnits.length > 0 ? `Pending: ${r.comp.missingUnits.map(u => u.title).join(', ')}` : 'Below 33% Minimum')}
+                            ${r.comp.isDayPassed ? 'Passed (40%+ & Mandatory ✓)' : (r.comp.missingUnits.length > 0 ? `Pending: ${r.comp.missingUnits.map(u => u.title).join(', ')}` : 'Below 40% Minimum')}
                         </div>
                     </div>
                 `).join('')}

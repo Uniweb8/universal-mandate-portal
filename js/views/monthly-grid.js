@@ -180,8 +180,8 @@ async function renderMonthlyReport(container) {
     if (legendMount) {
         legendMount.innerHTML = `
             <div class="legend-pills-row">
-                <span class="legend-dot-pill lp-red"><i></i> &lt;33% or Mandatory Missing (${failCount})</span>
-                <span class="legend-dot-pill lp-yellow"><i></i> 33–59% Passed (${yellowPassCount})</span>
+                <span class="legend-dot-pill lp-red"><i></i> &lt;40% or Mandatory Missing (${failCount})</span>
+                <span class="legend-dot-pill lp-yellow"><i></i> 40–59% Passed (${yellowPassCount})</span>
                 <span class="legend-dot-pill lp-lgreen"><i></i> 60–89% Strong (${greenGoodCount})</span>
                 <span class="legend-dot-pill lp-dgreen"><i></i> 90–100% Star Tier (${eliteGreenCount})</span>
             </div>

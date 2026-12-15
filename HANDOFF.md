@@ -1,23 +1,28 @@
 # Project Handoff
 
 ## Done
-- Redesigned Supreme Constitution typography and visuals (`?v=7.3`) for eye comfort and instant scannability:
-  - Switched Constitution editorial headings to calm **`Lora`** serif and body/tables/bullets to crisp **`DM Sans`** on soft warm ivory A4 paper (`#FCFBF9` / `#FFFFFF`) with gentle borders.
-  - Replaced long dense paragraphs in **Preamble**, **Articles 1–3**, and the existing enacted **The Universal Mandate Act** with scannable bullet cards, split boxes, tables, and compact flowcharts.
-- Added **Core Articles 4 through 9**:
-  - **Article 4**: *The Financial Discipline Act* (Green List vs. Red List, Special Majority + mandatory SC verification for Green List, Simple Majority for Red List).
-  - **Article 5**: *Character & Conduct Protocol* (immutable max 2/month & 1/day Self-Control cap on 15th & 30th/31st with SC special exception only, zero negative emotions, mandated Equality / Physical Sanity / Prayer before 10 AM max 2 PM, Identity Transformation & Combined Oath).
-  - **Article 6**: *The Enactment of the Constitution Act (The Origin Story)* (compact 2025–2026 evolution timeline from July 2025 conception → 27 Jan 2026 enactment → 7 May ARATS OS death → parallel Sovereign Mandate → 5 Dec 2026 merger into Universal Mandate OS → continuous modernization).
-  - **Article 7**: *The Leave Protocol* (3/4/5 monthly leave KPIs for 28/30/31-day months, Monthly Grid application, same-month / late-month 20th–30th makeup rules).
-  - **Article 8**: *The Consolidated Fund of System (Sanchit Nidhi)* (Golden 95/5 bar, SBI Central Reserve, ₹2,500 Reserve Floor / ₹2,000 Min Budget / ₹8,000 Max Ceiling, Day 1–29 forward-month budget flowchart, Zero Charity/Lending/Borrowing & Abhilekh Month-End Audit).
-  - **Article 9**: *Study Module Definitions* (Science 5-step daily hierarchy flowchart & Mathematics Module 2 registration).
-- Verified all 12 A4 sheets live at `http://127.0.0.1:8095/` with zero console errors and zero overflow.
+- Replaced the legacy Daily Report structure with the new locked **2 Supplementary (17%) + 6 Study Modules (83%) = 100%** architecture (`?v=7.4`):
+  - **Supplementary Modules (Top)**:
+    - `EX. Exercise & Health` (`15%`, **Mandatory Min 10%**): Running 3 KM (`5%`), Boxing 20 min (`5%`), Meditation 20 min (`5%`).
+    - `SC. Self Control` (`2%`, **100% Mandatory**): placed directly below Exercise & Health.
+  - **Study Modules (1 to 6 — Locked, no extra study modules can be added)**:
+    1. `English & Newspaper` (`15%`): English Lecture + Notes + Practice Sheet (`7%`), The Indian Express Reading + 3–5 Hard Words (`3%`), Without Seeing Summary Writing (`5%`).
+    2. `StudyIQ P2I Class` (`25%`, **Mandatory — Floor Rule**): Class Lecture (`10%`), English Notes (`5%`), Revision (`5%`), Current Affairs Programme (`5%`).
+    3. `Answer Writing + Interview` (`15%`): Answer Writing (`10%`, with Marks Board) + Interview Spoken / Opinion Diary (`5%`).
+    4. `Deep Self-Study` (`15%`): 1 NCERT / 1 Standard Book (`10%`) + PT & Mains PYQs (`5%`).
+    5. `Science` (`6%`): Science Lecture / Revision.
+    6. `Mathematical Aptitude` (`7%`): Mon/Wed/Fri Mathematics (`7%`) & Tue/Thu/Sat Reasoning (`7%`) with automatic `TODAY` schedule indicator.
+- Updated Minimum Passing Criteria from `33%` to **`40%`** (`39%` = Fail, `40%+` = Pass) across scoring, Daily Report, Weekly Report, and Monthly Grid.
+- Locked adding new custom study modules in `customizer-reportcard.js` and `schema.js`.
+- Verified live at `http://127.0.0.1:8095/` with zero console errors and clean layout.
 
 ## Changed Files
-- `index.html` (loaded `Lora` & `DM Sans` fonts; bumped `?v=7.3` on Constitution CSS & JS)
-- `css/13-supreme-constitution.css` (soft eye-friendly A4 palette, `Lora` + `DM Sans` typography, `.a4-bullet-list`, `.a4-origin-timeline`, `.a4-pill-row`, `.acm-bar-edu`)
-- `js/governance/core-constitution-data.js` (scannable Preamble + Articles 1–3, full Articles 4–9, updated Chronicle seed & Statutory codes)
-- `js/governance/constitution-view.js` (bulletized Preamble renderer, upgraded `formatConstitutionalClausesHtml` for enacted articles like *The Universal Mandate Act*)
+- `js/config/schema.js` (new 2 Supplementary + 6 Study Modules schema, `MINIMUM_PASSING_SCORE = 40`, `STUDY_MODULES_LOCKED = true`)
+- `js/core/scoring.js` (updated Exercise 5%/5%/5% tiers, `subitems_checklist`, `day_schedule_dual`, `answer_writing` sub-items, 40% pass & Exercise Min 10% + SC + P2I mandatory compliance)
+- `js/views/daily-report.js` (moved Self Control to top under Exercise, added `subitems_checklist` & `day_schedule_dual` & dual `answer_writing` UI, updated all `33%` labels to `40%`)
+- `js/views/customizer-reportcard.js` (locked adding new custom study modules)
+- `js/views/monthly-grid.js` & `js/views/weekly-report.js` (updated passing threshold labels/colors to `40%`)
+- `index.html` (bumped `?v=7.4` cache versions)
 
 ## Next Step
-- Await user instructions for remaining Study Module definitions under **Article 9** (Mathematics onward) or any further Constitutional articles.
+- Review the live Daily Report at `http://127.0.0.1:8095/` and push to GitHub when ready.
