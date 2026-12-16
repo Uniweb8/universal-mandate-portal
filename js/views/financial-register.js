@@ -102,9 +102,18 @@ async function renderFinancialRegisterView(container) {
         FIN_REGISTER_PARTS.forEach(p => {
             const done = isPartCompletedOnReport(rep, p.unitId);
             if (done) counts[p.unitId]++;
+            let topic = '';
+            if (rep && rep.unitNotes) {
+                topic = (rep.unitNotes[p.unitId] || '').trim();
+                if (!topic && p.unitId === 'unit_math_science') {
+                    topic = [rep.unitNotes['unit_math_aptitude'], rep.unitNotes['unit_2_science']]
+                        .map(v => (v || '').trim()).filter(Boolean).join(' • ');
+                }
+            }
             rowCells[p.unitId] = {
                 done,
-                time: done ? getPartTimestampLabel(rep, p.unitId) : ''
+                time: done ? getPartTimestampLabel(rep, p.unitId) : '',
+                topic
             };
         });
 
@@ -211,9 +220,13 @@ async function renderFinancialRegisterView(container) {
                                 </td>
                                 ${FIN_REGISTER_PARTS.map(p => {
                                     const cell = r.cells[p.unitId];
-                                    return cell.done
-                                        ? `<td class="reg-cell-present"><span class="reg-tick">✓ Present</span> <span class="reg-time">${escHtml(cell.time)}</span></td>`
-                                        : `<td class="reg-cell-empty">—</td>`;
+                                    const topicHtml = cell.topic
+                                        ? `<div style="font-size:0.72rem; color:var(--text-secondary); margin-top:3px; font-weight:600;">📝 ${escHtml(cell.topic)}</div>`
+                                        : '';
+                                    if (cell.done) {
+                                        return `<td class="reg-cell-present"><div><span class="reg-tick">✓ Present</span> <span class="reg-time">${escHtml(cell.time)}</span></div>${topicHtml}</td>`;
+                                    }
+                                    return `<td class="reg-cell-empty">${topicHtml || '—'}</td>`;
                                 }).join('')}
                             </tr>
                         `).join('')}

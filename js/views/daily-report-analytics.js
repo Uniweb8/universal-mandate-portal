@@ -265,6 +265,35 @@ const TIME_BUCKET_LABELS = [
     'Night (8 PM–4 AM)'
 ];
 
+/* HELPER: LOGGED TOPIC / NOTE FOR A MODULE (Blank if not written) */
+function getUnitLoggedTopicText(rep, unitId) {
+    if (!rep) return '';
+    if (unitId === 'unit_11_answer') {
+        const awT = rep.answerWriting && rep.answerWriting.topic ? rep.answerWriting.topic.trim() : '';
+        const nT = rep.unitNotes && rep.unitNotes[unitId] ? rep.unitNotes[unitId].trim() : '';
+        return awT || nT || '';
+    }
+    const direct = (rep.unitNotes && rep.unitNotes[unitId]) ? rep.unitNotes[unitId].trim() : '';
+    if (direct) return direct;
+    if (unitId === 'unit_math_science' && rep.unitNotes) {
+        const parts = [rep.unitNotes['unit_math_aptitude'], rep.unitNotes['unit_2_science']]
+            .map(v => (v || '').trim()).filter(Boolean);
+        return parts.join(' • ');
+    }
+    return '';
+}
+
+function getDayTopicsCompactSummary(rep) {
+    if (!rep) return '';
+    const schema = getActiveMandateSchema();
+    const parts = [];
+    schema.forEach(u => {
+        const t = getUnitLoggedTopicText(rep, u.id);
+        if (t) parts.push(`${u.codeLabel}: ${t}`);
+    });
+    return parts.join(' | ');
+}
+
 /* BUILD COMPLETE SUB-ACTIVITY MATRIX ROWS FOR A SINGLE DATE */
 function buildDetailedActivityRowsForDate(dateStr, rep) {
     const schema = getActiveMandateSchema();
@@ -274,7 +303,7 @@ function buildDetailedActivityRowsForDate(dateStr, rep) {
 
     schema.forEach((u, uIdx) => {
         const color = DRA_MODULE_COLORS[uIdx % DRA_MODULE_COLORS.length];
-        const unitNote = (rep.unitNotes && rep.unitNotes[u.id]) ? rep.unitNotes[u.id].trim() : '';
+        const unitNote = getUnitLoggedTopicText(rep, u.id);
 
         if (u.type === 'exercise_complex') {
             (u.subItems || []).forEach(sub => {
@@ -376,7 +405,7 @@ function buildDetailedActivityRowsForDate(dateStr, rep) {
                     time: getTs(sub.id),
                     earned: done ? sub.weight : 0,
                     max: sub.weight,
-                    detail: unitNote || (sub.time ? `Target: ${sub.time}` : '—')
+                    detail: unitNote
                 });
             });
         }
@@ -672,6 +701,7 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                             const gapHtml = idx > 0
                                 ? `<div class="dra-flow-connector"><span>↓ ${formatDurationGap(events[idx - 1].iso, ev.iso)}</span></div>`
                                 : `<div class="dra-flow-connector"><span>↓</span></div>`;
+                            const evTopic = ev.unitId ? getUnitLoggedTopicText(rep, ev.unitId) : '';
                             return `
                                 ${gapHtml}
                                 <div class="dra-flow-node">
@@ -679,6 +709,7 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                                     <div class="dra-flow-content">
                                         <div class="dra-flow-title">${escHtml(ev.itemName || ev.itemKey)}</div>
                                         <div class="dra-flow-unit">${escHtml(ev.unitTitle || '')}</div>
+                                        ${evTopic ? `<div style="font-size:0.72rem; color:var(--blue); font-weight:600; margin-top:2px;">📝 ${escHtml(evTopic)}</div>` : ''}
                                     </div>
                                     <div class="dra-flow-badge">+${ev.weight || 0}%</div>
                                 </div>
@@ -726,6 +757,44 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                 </div>
             </div>
         </div>
+
+        <!-- LOGGED MODULE TOPICS & STUDY NOTES (TABLE-BOX) -->
+        <div class="surface-card dra-anim-card" style="margin-top:14px; --d:5;">
+            <div class="dra-card-head">
+                <h4>Logged Module Topics &amp; Notes</h4>
+                <span class="mono-pill">${formatDisplayDate(dateStr)}</span>
+            </div>
+            <div class="dra-table-box-wrap">
+                <table class="dra-table-box">
+                    <thead>
+                        <tr>
+                            <th style="width:80px;">Code</th>
+                            <th style="width:240px;">Module</th>
+                            <th>Logged Topic / Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rep.instruction && rep.instruction.trim() ? `
+                            <tr>
+                                <td><span class="dra-mod-chip" style="border-left:3px solid var(--navy);">DAY</span></td>
+                                <td style="font-weight:700; color:var(--navy);">Daily Focus Summary</td>
+                                <td style="color:var(--navy); font-weight:600;">${escHtml(rep.instruction.trim())}</td>
+                            </tr>
+                        ` : ''}
+                        ${schema.map((u, idx) => {
+                            const topicTxt = getUnitLoggedTopicText(rep, u.id);
+                            return `
+                                <tr>
+                                    <td><span class="dra-mod-chip" style="border-left:3px solid ${DRA_MODULE_COLORS[idx % DRA_MODULE_COLORS.length]};">${escHtml(u.codeLabel)}</span></td>
+                                    <td style="font-weight:700; color:var(--navy);">${escHtml(u.title)}</td>
+                                    <td style="color:var(--navy); font-weight:${topicTxt ? '600' : '400'};">${topicTxt ? escHtml(topicTxt) : ''}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     `;
 }
 
@@ -753,7 +822,8 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
             comp,
             unitScores,
             sc: rep.bioAudit.selfControl || '—',
-            screenMin: getReportTotalScreenMins(rep)
+            screenMin: getReportTotalScreenMins(rep),
+            topicsSummary: getDayTopicsCompactSummary(rep)
         };
     });
 
@@ -888,6 +958,7 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
                             ${schema.map(u => `<th>${escHtml(u.codeLabel)} (${u.weight}%)</th>`).join('')}
                             <th>Self Ctrl</th>
                             <th>Screen</th>
+                            <th>Topics Logged</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -906,6 +977,7 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
                                 }).join('')}
                                 <td class="dra-mono-cell">${escHtml(d.sc)}</td>
                                 <td class="dra-mono-cell">${formatMinsShort(d.screenMin)}</td>
+                                <td style="max-width:220px; font-size:0.73rem; color:var(--text-secondary);" title="${escHtml(d.topicsSummary)}">${d.topicsSummary ? escHtml(d.topicsSummary) : ''}</td>
                             </tr>
                         `).join('')}
                     </tbody>
@@ -959,7 +1031,8 @@ function buildMonthlyAnalyticsHtml(year, month) {
             runKm: rep.runningData.runKm || '',
             boxMin: rep.boxingMinutes || '',
             medMin: rep.meditationMinutes || '',
-            sc: rep.bioAudit.selfControl || '—'
+            sc: rep.bioAudit.selfControl || '—',
+            topicsSummary: getDayTopicsCompactSummary(rep)
         });
 
         getDateChronologicalEvents(ds).forEach(ev => {
@@ -1175,6 +1248,7 @@ function buildMonthlyAnalyticsHtml(year, month) {
                             <th>Boxing</th>
                             <th>Meditation</th>
                             <th>Self Ctrl</th>
+                            <th>Topics Logged</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1193,6 +1267,7 @@ function buildMonthlyAnalyticsHtml(year, month) {
                                 <td class="dra-mono-cell">${r.boxMin ? `${r.boxMin}m` : '—'}</td>
                                 <td class="dra-mono-cell">${r.medMin ? `${r.medMin}m` : '—'}</td>
                                 <td class="dra-mono-cell">${escHtml(r.sc)}</td>
+                                <td style="max-width:220px; font-size:0.73rem; color:var(--text-secondary);" title="${escHtml(r.topicsSummary)}">${r.topicsSummary ? escHtml(r.topicsSummary) : ''}</td>
                             </tr>
                         `).join('')}
                     </tbody>
