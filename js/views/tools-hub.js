@@ -67,6 +67,15 @@ function addManualVictoryEntry() {
     const text = input ? input.value.trim() : '';
     if (!text) return;
     if (!Array.isArray(portalDB.victoryLedger)) portalDB.victoryLedger = [];
+    const todayEntries = portalDB.victoryLedger.filter(v => v.date === TODAY_STR);
+    if (todayEntries.length >= 2) {
+        showToast('Daily limit reached: Max 2 Victory Ledger entries per day (+20 Pts max/day).');
+        return;
+    }
+    if (todayEntries.some(v => (v.win || '').trim().toLowerCase() === text.toLowerCase())) {
+        showToast('Duplicate victory entry already logged today.');
+        return;
+    }
     portalDB.victoryLedger.unshift({
         id: 'win_' + Date.now(),
         date: TODAY_STR,
@@ -449,20 +458,40 @@ function recordCompletedStudySession(minutesSpent) {
 
 function logCurrentTimerSessionManually() {
     const mins = Math.floor(customTimerElapsedSeconds / 60);
-    if (mins < 1) {
-        const plannedMin = (parseInt(document.getElementById('timer-input-hr')?.value) || 0) * 60
-            + (parseInt(document.getElementById('timer-input-min')?.value) || 0);
-        if (plannedMin <= 0) {
-            showToast('Run the timer or enter minutes to log a Deep-Work session.');
-            return;
-        }
-        const ok = window.confirm(`Timer hasn't elapsed 1 full minute yet. Log ${plannedMin} minutes manually?`);
-        if (!ok) return;
-        recordCompletedStudySession(plannedMin);
+    if (mins < 10) {
+        showToast(`Anti-Cheat Rule: Run the Study Timer for at least 10 actual minutes before logging (Current: ${mins}m).`);
         return;
     }
     recordCompletedStudySession(mins);
     customTimerElapsedSeconds = 0;
+}
+
+let customTimerEndMs = 0;
+let customTimerLastTickMs = 0;
+
+function runWallClockTimerTick() {
+    const nowMs = Date.now();
+    const deltaSec = Math.max(0, Math.floor((nowMs - customTimerLastTickMs) / 1000));
+    if (deltaSec > 0) {
+        customTimerElapsedSeconds += deltaSec;
+        customTimerLastTickMs += deltaSec * 1000;
+    }
+    customTimerTotalSeconds = Math.max(0, Math.ceil((customTimerEndMs - nowMs) / 1000));
+    updateCustomTimerDisplay();
+    if (customTimerTotalSeconds <= 0) {
+        clearInterval(customTimerInterval);
+        customTimerRunning = false;
+        if (typeof toggleScreenWakeLock === 'function') toggleScreenWakeLock(false);
+        playTacticalSound('fanfare');
+        if (customTimerElapsedSeconds >= 600) {
+            recordCompletedStudySession(Math.floor(customTimerElapsedSeconds / 60));
+            customTimerElapsedSeconds = 0;
+        } else {
+            showToast('Study Timer Completed! (Sessions >= 10 min earn +10 Mandate Pts)');
+        }
+        const miniEl = document.getElementById('header-timer-mini');
+        if (miniEl) miniEl.textContent = 'Done!';
+    }
 }
 
 function openTimerModal() {
@@ -495,60 +524,28 @@ function setAndStartCustomTimer() {
 
     if (customTimerInterval) clearInterval(customTimerInterval);
     customTimerRunning = true;
+    customTimerLastTickMs = Date.now();
+    customTimerEndMs = customTimerLastTickMs + (customTimerTotalSeconds * 1000);
     if (typeof toggleScreenWakeLock === 'function') toggleScreenWakeLock(true);
     updateCustomTimerDisplay();
 
-    customTimerInterval = setInterval(() => {
-        if (customTimerTotalSeconds > 0) {
-            customTimerTotalSeconds--;
-            customTimerElapsedSeconds++;
-            updateCustomTimerDisplay();
-        } else {
-            clearInterval(customTimerInterval);
-            customTimerRunning = false;
-            if (typeof toggleScreenWakeLock === 'function') toggleScreenWakeLock(false);
-            playTacticalSound('fanfare');
-            if (customTimerElapsedSeconds >= 60) {
-                recordCompletedStudySession(customTimerElapsedSeconds / 60);
-                customTimerElapsedSeconds = 0;
-            } else {
-                showToast('Study Timer Completed!');
-            }
-            const miniEl = document.getElementById('header-timer-mini');
-            if (miniEl) miniEl.textContent = 'Done!';
-        }
-    }, 1000);
-
+    customTimerInterval = setInterval(runWallClockTimerTick, 500);
     showToast(`Timer Started (${hr}h ${min}m ${sec}s)`);
 }
 
 function pauseResumeCustomTimer() {
     if (customTimerRunning) {
+        runWallClockTimerTick();
         clearInterval(customTimerInterval);
         customTimerRunning = false;
         if (typeof toggleScreenWakeLock === 'function') toggleScreenWakeLock(false);
         showToast('Timer Paused');
     } else if (customTimerTotalSeconds > 0) {
         customTimerRunning = true;
+        customTimerLastTickMs = Date.now();
+        customTimerEndMs = customTimerLastTickMs + (customTimerTotalSeconds * 1000);
         if (typeof toggleScreenWakeLock === 'function') toggleScreenWakeLock(true);
-        customTimerInterval = setInterval(() => {
-            if (customTimerTotalSeconds > 0) {
-                customTimerTotalSeconds--;
-                customTimerElapsedSeconds++;
-                updateCustomTimerDisplay();
-            } else {
-                clearInterval(customTimerInterval);
-                customTimerRunning = false;
-                if (typeof toggleScreenWakeLock === 'function') toggleScreenWakeLock(false);
-                playTacticalSound('fanfare');
-                if (customTimerElapsedSeconds >= 60) {
-                    recordCompletedStudySession(customTimerElapsedSeconds / 60);
-                    customTimerElapsedSeconds = 0;
-                } else {
-                    showToast('Study Timer Completed!');
-                }
-            }
-        }, 1000);
+        customTimerInterval = setInterval(runWallClockTimerTick, 500);
         showToast('Timer Resumed');
     }
 }

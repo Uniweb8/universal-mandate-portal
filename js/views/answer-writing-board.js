@@ -27,6 +27,7 @@ function ensureAnswerWritingQuestionsCount(aw, count) {
 }
 
 function setAnswerWritingQuestionCount(dateStr, countVal, isModal) {
+    if (typeof guardTodayOnlyEdit === 'function' && !guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
@@ -34,26 +35,58 @@ function setAnswerWritingQuestionCount(dateStr, countVal, isModal) {
     ensureAnswerWritingQuestionsCount(rep.answerWriting, count);
     if (count > 0) {
         rep.answerWriting.completed = true;
+        rep.checks['aw_writing'] = true;
         rep.checks['unit_11_answer'] = true;
+        if (typeof recordActivityTimestamp === 'function') {
+            recordActivityTimestamp(rep, 'aw_writing', 'unit_11_answer', 'Answer Writing + Interview', `Answer Writing (${count} Qs)`, 10, true);
+        }
+    } else {
+        rep.answerWriting.completed = false;
+        rep.checks['aw_writing'] = false;
+        rep.checks['unit_11_answer'] = false;
+        if (typeof recordActivityTimestamp === 'function') {
+            recordActivityTimestamp(rep, 'aw_writing', 'unit_11_answer', 'Answer Writing + Interview', 'Answer Writing', 0, false);
+        }
     }
+    rep.updatedAt = new Date().toISOString();
     playTacticalSound('tick');
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
 }
 
 function updateAnswerWritingQuestionField(dateStr, qIdx, field, val) {
+    if (field === 'obtainedMarks') {
+        if (typeof isAnswerMarksEditable === 'function' && !isAnswerMarksEditable(dateStr)) {
+            showToast('15-Day Marks Entry Window Closed: Obtained Marks can only be entered within 15 days of submission.');
+            return;
+        }
+    } else {
+        // Word Limit & Max Marks are strictly Today-only (24h lock)
+        if (typeof guardTodayOnlyEdit === 'function' && !guardTodayOnlyEdit(dateStr)) return;
+    }
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     if (!rep.answerWriting.questions[qIdx]) return;
-    rep.answerWriting.questions[qIdx][field] = val;
+
+    let cleanVal = val;
     if (field === 'obtainedMarks' && String(val).trim() !== '') {
+        const maxM = parseFloat(rep.answerWriting.questions[qIdx].maxMarks) || 100;
+        let num = parseFloat(val);
+        if (isNaN(num) || num < 0) num = 0;
+        if (num > maxM) {
+            num = maxM;
+            showToast(`Obtained Marks cannot exceed Total Marks (${maxM}). Clamped to ${maxM}.`);
+        }
+        cleanVal = String(num);
         rep.answerWriting.questions[qIdx].evaluatedAt = getRealTodayStr();
     }
+    rep.answerWriting.questions[qIdx][field] = cleanVal;
     saveDB(false);
     updateAnswerWritingSummaryPillDOM(dateStr);
 }
 
 function saveAnswerWritingTopic(dateStr, text) {
+    if (typeof guardTodayOnlyEdit === 'function' && !guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.answerWriting.topic = text;
@@ -179,7 +212,7 @@ function renderAnswerWritingBoardContent() {
                 <button type="button" class="month-arrow-btn" onclick="shiftAnswerWritingBoardMonth(1)">&#8594;</button>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <span class="mono-pill pill-emerald">Flexible Marks Entry: Update Obtained Marks Anytime (1–30+ Days Later)</span>
+                <span class="mono-pill pill-emerald">Obtained Marks Entry: 15-Day Window • Word Limit &amp; Max Marks Locked After 24h</span>
                 <button type="button" class="btn btn-primary btn-sm" onclick="closeOverlay('answer-writing-board-overlay'); openTodayDailyReport();">
                     + Today's Answer Writing
                 </button>
@@ -194,7 +227,7 @@ function renderAnswerWritingBoardContent() {
             <div class="surface-card text-center" style="padding:36px 20px;">
                 <span class="material-symbols-outlined" style="font-size:40px; color:var(--text-muted);">edit_note</span>
                 <h3 style="margin-top:8px; color:var(--navy);">No Answer Writing Sessions Logged in ${escHtml(monthLabel)}</h3>
-                <p class="muted-sub" style="margin-top:4px;">Select questions &amp; word limits under Study Module 10 (Answer Writing) in Daily Report to track marks here.</p>
+                <p class="muted-sub" style="margin-top:4px;">Select questions &amp; word limits under Study Module 03 (Answer Writing + Interview) in Daily Report to track marks here.</p>
             </div>
         ` : `
             <div class="data-table-wrap">
@@ -215,6 +248,8 @@ function renderAnswerWritingBoardContent() {
                             const qs = ent.aw.questions && ent.aw.questions.length > 0
                                 ? ent.aw.questions
                                 : [{ qNo: 1, wordLimit: '250', maxMarks: '15', obtainedMarks: '' }];
+                            const isTodayRow = (typeof isDateEditableTodayOnly === 'function') ? isDateEditableTodayOnly(ent.dateStr) : (ent.dateStr === TODAY_STR);
+                            const marksWin = (typeof getAnswerMarksWindowInfo === 'function') ? getAnswerMarksWindowInfo(ent.dateStr) : { editable: true, daysLeft: 15 };
                             return qs.map((q, qIdx) => {
                                 const hasMarks = String(q.obtainedMarks).trim() !== '' && !isNaN(parseFloat(q.obtainedMarks));
                                 const pct = (hasMarks && parseFloat(q.maxMarks) > 0)
@@ -226,25 +261,28 @@ function renderAnswerWritingBoardContent() {
                                         ${qIdx === 0 ? `<td rowspan="${qs.length}" style="max-width:240px;">${escHtml(ent.aw.topic || 'General Answer Practice')}</td>` : ''}
                                         <td><span class="mono-pill">Q${q.qNo || (qIdx + 1)}</span></td>
                                         <td>
-                                            <input type="number" min="20" step="10" class="form-input" style="width:88px; padding:5px 8px;"
+                                            <input type="number" min="20" step="10" class="form-input" style="width:88px; padding:5px 8px;" ${!isTodayRow ? 'disabled title="Locked after 24h"' : ''}
                                                 value="${escHtml(q.wordLimit || '250')}"
-                                                oninput="ensureAnswerWritingQuestionsCount(ensureReportStructure(portalDB.reports['${ent.dateStr}']).answerWriting, Math.max(${qs.length}, 1)); updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'wordLimit', this.value)">
+                                                oninput="updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'wordLimit', this.value)">
                                         </td>
                                         <td>
-                                            <input type="number" min="1" step="0.5" class="form-input" style="width:82px; padding:5px 8px;"
+                                            <input type="number" min="1" step="0.5" class="form-input" style="width:82px; padding:5px 8px;" ${!isTodayRow ? 'disabled title="Locked after 24h"' : ''}
                                                 value="${escHtml(q.maxMarks || '15')}"
-                                                oninput="ensureAnswerWritingQuestionsCount(ensureReportStructure(portalDB.reports['${ent.dateStr}']).answerWriting, Math.max(${qs.length}, 1)); updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'maxMarks', this.value)">
+                                                oninput="updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'maxMarks', this.value)">
                                         </td>
                                         <td>
-                                            <input type="number" min="0" step="0.25" class="form-input" style="width:105px; padding:5px 8px; border-color:${hasMarks ? 'var(--emerald)' : 'var(--gold-bright)'};"
-                                                placeholder="Enter Marks"
+                                            <input type="number" min="0" max="${escHtml(q.maxMarks || '15')}" step="0.25" class="form-input" style="width:105px; padding:5px 8px; border-color:${hasMarks ? 'var(--emerald)' : 'var(--gold-bright)'};"
+                                                ${!marksWin.editable ? 'disabled title="15-Day Marks Window Closed"' : ''}
+                                                placeholder="${marksWin.editable ? 'Enter Marks' : 'Locked'}"
                                                 value="${escHtml(q.obtainedMarks !== undefined ? q.obtainedMarks : '')}"
-                                                oninput="ensureAnswerWritingQuestionsCount(ensureReportStructure(portalDB.reports['${ent.dateStr}']).answerWriting, Math.max(${qs.length}, 1)); updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'obtainedMarks', this.value)">
+                                                oninput="updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'obtainedMarks', this.value)">
                                         </td>
                                         <td>
                                             ${hasMarks
                                                 ? `<span class="mono-pill pill-emerald">${q.obtainedMarks} / ${q.maxMarks} (${pct}%)</span>`
-                                                : `<span class="mono-pill pill-gold">Pending Evaluation</span>`}
+                                                : (marksWin.editable
+                                                    ? `<span class="mono-pill pill-gold">Pending (${marksWin.daysLeft}d left)</span>`
+                                                    : `<span class="mono-pill pill-crimson">15d Window Closed</span>`)}
                                         </td>
                                     </tr>
                                 `;

@@ -1,22 +1,27 @@
 # Project Handoff
 
 ## Done
-- Updated Daily Report architecture to **1 Supplementary Module (15%) + 5 Locked Study Modules (85%) = 100%** (`?v=7.6`):
-  - **Merged `Self Control` into `EX. Exercise & Health` (`15%`)**:
-    - Running 3 KM (`5%`), Boxing 20 min (`5%` Mandatory), Meditation 20 min (`4%`, reduced from `5%`), and Self Control (`1%` Mandatory, moved from separate card into 4th sub-category after Meditation with Yes/No buttons).
-    - Exercise & Health mandatory compliance now requires Min `10%` including Boxing (`5%`) and Self Control (`1%`).
-  - **Merged `Science` and `Mathematical Aptitude` into Study Module `05`: `Mathematical Aptitude and General Science` (`15%`)**:
-    - `Mathematical Aptitude` (`8%`, increased from `7%`): full day names (`Monday, Wednesday, Friday (3 Days)` for Mathematics; `Tuesday, Thursday, Saturday (3 Days)` for Reasoning) plus a clear today/day indicator (`Today is <Day> • Active: <Subject>` and `TODAY • <DAY>` badge).
-    - `General Science` (`7%`, increased from `6%`): directly below Mathematical Aptitude inside Module `05`.
-    - Removed separate Module `06`.
-- Verified live at `http://127.0.0.1:8095/` with zero JS console errors and confirmed interactive scoring for both Exercise & Health and Module `05`.
+- **Strict 24-Hour Today-Only Rule + Exception Windows (`?v=7.8`)**:
+  - Daily Report activities & Health/Focus items (1–6) are strictly editable **Today-only** (`dateStr === TODAY_STR`); past & future dates are sealed and the `"Unlock with Reason"` bypass is removed.
+  - **Multi-Device Screen Time (Section 7)**: **5-day edit window** (today + past 4 days; future & day 6+ locked).
+  - **Answer Writing Obtained Marks**: **15-day edit window** (today + past 14 days) strictly for **Obtained Marks ONLY** (clamped `0 <= obtained <= maxMarks`); completion tick, question count, word limit, maxMarks & topic remain strictly 24h Today-only, and setting count to `0` clears completion.
+- **One-Time Self Control + Confirmation Modal**:
+  - Clicking `Yes (+1%)` or `No (0%)` opens a confirmation dialog before permanently locking the choice for the day (`🔒 LOCKED (ONE-TIME)`), protected against `Check All`, `Exercise Master`, and `Reset Day`.
+- **Activity Completion Timestamps & New `Daily Report Analytics` Page**:
+  - Full interactive page (`Particular Date`, `Weekly Report`, `Monthly Report`) with SVG donut/pie charts, clickable bar charts, chronological Activity Execution Flowchart (time gaps + exact timestamps), and hourly productivity distribution.
+- **Full-Website Audit & Legacy Sync (All 19 Loopholes Addressed)**:
+  - **Server-Synced Clock**: Firebase `/.info/serverTimeOffset` via `getServerNowMs()` / `getRealTodayStr()`.
+  - **Firebase & Auth Hardening**: Granular `.update()` sync, `ownerUid` verification in dismiss/forgot-key, Security Key + audit log on JSON backup restore (disabled in Strict Mode).
+  - **Financial Register Study**: Updated to **Part A: StudyIQ P2I Class (₹4,000)** & **Part B: Mathematical Aptitude and General Science (₹4,000)** using live `getUnitEarnedPercentage()` + `itemTimestamps`.
+  - **Monthly Grid, APK Notifications, CSV Export, Exercise Analytics & SW**: Synced all stale `33%`, `18.5%`, `unit_2_science`, `unit_9_parcham`, and dead `ex_wakeup` references; bumped `sw.js` to `v7.8` with navigate-only HTML fallback.
+  - **Anti-Farming & Discipline Hardening**: Wall-clock Study Timer (`>= 10 min` to earn points), Victory Ledger daily cap (max 2/day, deduplicated), Sick Shield limited to today/yesterday with append-only monthly quota, Strict Mode OFF requires Security Key/reason, Customizer delete locked, Financial transfer destination validation + fund min-balance warning + cash sync reason, and accurate streak calculation (no 1% inflation or 365-day cap).
+- Verified live at `http://127.0.0.1:8095/?v=78` with **0 JS console errors** and pushed to GitHub.
 
 ## Changed Files
-- `js/config/schema.js` (merged Exercise & Health + Self Control 1%, Meditation 4% tiers, merged Module 05 `Mathematical Aptitude and General Science` 8% + 7% = 15%)
-- `js/core/scoring.js` (4% meditation tiers, Self Control 1% inside Exercise & Health without double-counting, `math_science_combo` scoring, updated mandatory compliance)
-- `js/views/daily-report.js` (4th sub-item Self Control inside Exercise & Health, removed separate SC card, new `math_science_combo` UI with full day names & today's active schedule indicator, surgical DOM updates & master toggles)
-- `js/views/customizer-reportcard.js` (updated locked architecture label to 1 Supplementary + 5 Study Modules)
-- `index.html` (bumped script cache versions to `?v=7.6`)
+- `js/core/utils.js`, `js/core/scoring.js`, `js/core/storage-firebase.js`, `js/core/auth-security.js`, `js/core/apk-tech.js`, `js/core/templates-fallback.js`
+- `js/config/question-banks.js`
+- `js/views/daily-report.js`, `js/views/daily-report-analytics.js`, `js/views/answer-writing-board.js`, `js/views/financial-register.js`, `js/views/financial-discipline.js`, `js/views/monthly-grid.js`, `js/views/analytics-modals.js`, `js/views/customizer-reportcard.js`, `js/views/tools-hub.js`
+- `js/governance/engine.js`, `js/app.js`, `views/admin-unit.html`, `css/05-daily-report.css`, `index.html`, `sw.js`
 
 ## Next Step
-- Review the live Daily Report at `http://127.0.0.1:8095/` and commit/push changes to GitHub when ready.
+- Optionally configure matching Firebase Realtime Database Security Rules in the Firebase Console (`auth != null && auth.uid == root.child('sovereign_auth/ownerUid').val()`) for server-side database protection.

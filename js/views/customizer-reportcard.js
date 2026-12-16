@@ -128,6 +128,10 @@ function addNewCustomStudyModule() {
 }
 
 function removeDraftCustomModule(idx) {
+    if (typeof STUDY_MODULES_LOCKED !== 'undefined' && STUDY_MODULES_LOCKED) {
+        showToast('Locked: Core modules cannot be deleted (1 Supplementary + 5 Study Modules constitutionally fixed at 100%).');
+        return;
+    }
     const u = draftCustomSchema[idx];
     if (!u) return;
     if (u.type === 'exercise_complex') {

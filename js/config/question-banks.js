@@ -9,7 +9,7 @@ const GA_25_QUESTIONS = [
     "3. Consequence Analysis: Could this rule create any negative side-effects on health, sleep, or study hours?",
     "4. Loophole & Misuse Audit: Can this rule be exploited as an excuse to skip any of the 10 Daily Mandate Modules?",
     "5. 05:00 AM Dawn Compatibility: Does this draft respect and protect the 05:00 AM Dawn wakeup standard?",
-    "6. Conditioning Impact: How does this law affect Exercise & Conditioning (18.5% weightage) and physical stamina?",
+    "6. Conditioning Impact: How does this law affect Exercise & Health (15% weightage) and physical stamina?",
     "7. Academic Core Impact: How does this law strengthen Science, Mathematics, P2I, Parcham, or Deep Learning targets?",
     "8. Daily Feasibility: Can this rule be realistically executed 365 days a year even during high-pressure exam seasons?",
     "9. Mental Clarity Impact: Will enforcing this law reduce overthinking and mental stress, or increase it?",

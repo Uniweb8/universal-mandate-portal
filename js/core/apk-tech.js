@@ -43,7 +43,7 @@ async function toggleMandatoryNotifications() {
         saveDB(false);
         sendPortalSystemNotification(
             'Mandatory Alerts Active ✓',
-            'Reminders enabled for 08:00 AM Science, 06:00 PM Parcham Classes & 33% Daily Standard.'
+            'Reminders enabled for 08:00 AM Exercise & Health, 06:00 PM StudyIQ P2I Class & 40% Daily Standard.'
         );
         if (currentTab === 'features') renderToolsHubView();
         updateFloatingFabDOM();
@@ -101,28 +101,30 @@ function checkMandatoryScheduleNotificationsTick() {
     const today = getRealTodayStr();
     const comp = evaluateMandatoryCompliance(today);
 
-    // 08:00 AM Window (07:58 to 08:05) — Science Mandatory (#1)
+    const minPass = typeof MINIMUM_PASSING_SCORE === 'number' ? MINIMUM_PASSING_SCORE : 40;
+
+    // 08:00 AM Window (07:58 to 08:05) — Exercise & Health Mandatory (EX)
     if ((h === 7 && m >= 58) || (h === 8 && m <= 5)) {
-        const key = `${today}_SCI_8AM`;
-        const sci = comp.unitStatuses.find(u => u.id === 'unit_2_science');
-        if (lastNotifiedSlotKey !== key && sci && !sci.done) {
+        const key = `${today}_EX_8AM`;
+        const ex = comp.unitStatuses.find(u => u.id === 'unit_1_exercise');
+        if (lastNotifiedSlotKey !== key && ex && !ex.done) {
             lastNotifiedSlotKey = key;
             sendPortalSystemNotification(
-                '08:00 AM Mandatory Slot: 1. Science',
-                'Fixed window 08:00 AM – 09:00 AM has started. Complete Science (10%) to qualify today.'
+                '08:00 AM Mandatory Check: EX. Exercise & Health',
+                'Complete Exercise & Health (Min 10% incl. Boxing 5% & Self Control 1% Mandatory) to qualify today.'
             );
         }
     }
 
-    // 06:00 PM Window (17:58 to 18:05) — Parcham Classes Mandatory (#8)
+    // 06:00 PM Window (17:58 to 18:05) — StudyIQ P2I Class Mandatory (02)
     if ((h === 17 && m >= 58) || (h === 18 && m <= 5)) {
-        const key = `${today}_PAR_6PM`;
-        const par = comp.unitStatuses.find(u => u.id === 'unit_9_parcham');
-        if (lastNotifiedSlotKey !== key && par && !par.done) {
+        const key = `${today}_P2I_6PM`;
+        const p2i = comp.unitStatuses.find(u => u.id === 'unit_8_p2i');
+        if (lastNotifiedSlotKey !== key && p2i && !p2i.done) {
             lastNotifiedSlotKey = key;
             sendPortalSystemNotification(
-                '06:00 PM Mandatory Slot: 8. Parcham Classes',
-                'Fixed window 06:00 PM – 09:00 PM is active. Complete Parcham Classes (10%).'
+                '06:00 PM Mandatory Check: 02. StudyIQ P2I Class',
+                'Complete StudyIQ P2I Class (25% Floor Rule) to qualify today.'
             );
         }
     }
@@ -135,7 +137,7 @@ function checkMandatoryScheduleNotificationsTick() {
             const miss = comp.missingUnits.map(u => `${u.num}. ${u.title}`).join(', ');
             sendPortalSystemNotification(
                 'Daily Mandatory Compliance Pending',
-                `Today Score: ${comp.scorePct}% (Min 33%). ${miss ? 'Incomplete Mandatory: ' + miss : 'Reach 33% to pass today.'}`
+                `Today Score: ${comp.scorePct}% (Min ${minPass}%). ${miss ? 'Incomplete Mandatory: ' + miss : `Reach ${minPass}% to pass today.`}`
             );
         }
     }

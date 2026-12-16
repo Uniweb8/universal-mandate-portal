@@ -391,12 +391,30 @@ function isStrictDisciplineModeActive() {
     return Boolean(portalDB && portalDB.settings && portalDB.settings.strictMode);
 }
 
-function toggleStrictDisciplineMode() {
+async function toggleStrictDisciplineMode() {
     if (!portalDB.settings) portalDB.settings = { strictMode: false, activePreset: 'upsc_default' };
+    if (portalDB.settings.strictMode) {
+        // Turning OFF requires Security Key (if registered) or explicit confirmation + reason
+        if (typeof verifySecurityKeyAgainstCloud === 'function' && typeof sovereignAuthState !== 'undefined' && sovereignAuthState && sovereignAuthState.registered) {
+            const enteredKey = window.prompt('Security Check: Enter your 12-character Sovereign Security Key to turn Strict Discipline Mode OFF:', '');
+            if (!enteredKey) return;
+            const res = await verifySecurityKeyAgainstCloud(enteredKey);
+            if (!res.ok) {
+                showToast('Strict Mode remains ON: ' + (res.error || 'Invalid Security Key'));
+                return;
+            }
+        } else {
+            const reason = window.prompt('Enter a genuine reason (min 10 chars) to turn Strict Discipline Mode OFF:', '');
+            if (!reason || reason.trim().length < 10) {
+                showToast('Strict Mode remains ON — valid reason required.');
+                return;
+            }
+        }
+    }
     portalDB.settings.strictMode = !portalDB.settings.strictMode;
     saveDB(false);
     showToast(portalDB.settings.strictMode
-        ? 'Strict Discipline Mode ON — Skip Timer & Verify All Qs locked!'
+        ? 'Strict Discipline Mode ON — Skip Timer, Check All & JSON Import locked!'
         : 'Strict Discipline Mode OFF — Standard mode active');
     if (currentTab === 'features') renderToolsHubView();
     else if (currentTab === 'governance') renderTab('governance', true);

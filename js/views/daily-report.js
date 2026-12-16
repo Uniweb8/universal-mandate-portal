@@ -112,6 +112,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
 
     const activeSchema = getActiveMandateSchema();
     const isLocked = isPastDateLocked(dateStr);
+    const isFutureDate = dateStr > TODAY_STR;
+    const screenWin = (typeof getScreenTimeWindowInfo === 'function')
+        ? getScreenTimeWindowInfo(dateStr)
+        : { editable: !isLocked, daysAgo: 0, daysLeft: isLocked ? 0 : 5, isFuture: isFutureDate };
     const isFrozen = Boolean(portalDB.streakFreezes && portalDB.streakFreezes[dateStr]);
     const monthFreezesUsed = getMonthlyFreezeCount(dateStr.slice(0, 7));
     const dwTodayMin = (typeof getDeepWorkStats === 'function') ? Math.floor((getDeepWorkStats('today', dateStr).totalSec || 0) / 60) : 0;
@@ -129,6 +133,9 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 <span class="material-symbols-outlined">arrow_back</span> Home
             </button>
             <div class="toolbar-actions">
+                <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openDailyReportAnalyticsPage('${dateStr}')">
+                    <span class="material-symbols-outlined">analytics</span> Daily Report Analytics
+                </button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="openAnswerWritingBoardModal()">
                     <span class="material-symbols-outlined">edit_note</span> Answer Writing Board
                 </button>
@@ -174,12 +181,15 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             <div class="dlb-left">
                 <span class="material-symbols-outlined">lock</span>
                 <div>
-                    <strong>24-Hour Anti-Cheating Seal Active</strong>
-                    <div class="dlb-sub">Past reports older than yesterday are sealed (Answer Writing Marks can still be entered anytime).</div>
+                    <strong>Fixed 24-Hour Rule Active — ${isFutureDate ? 'Future Date Locked' : 'Past Report Permanently Sealed'}</strong>
+                    <div class="dlb-sub">
+                        Only Today's Daily Report (${formatDisplayDate(TODAY_STR)}) can be checked or edited.
+                        ${screenWin.editable ? `Multi-Device Screen Time (Section 7) remains editable within its 5-day window (${screenWin.daysLeft} ${screenWin.daysLeft === 1 ? 'day' : 'days'} left).` : 'All activities & bio logs are read-only.'}
+                    </div>
                 </div>
             </div>
-            <button type="button" class="btn btn-gold btn-sm" onclick="unlockPastDateWithReason('${dateStr}', ${isModal})">
-                <span class="material-symbols-outlined">lock_open</span> Unlock with Reason
+            <button type="button" class="btn btn-gold btn-sm" onclick="changeActiveReportDate('${TODAY_STR}', ${isModal})">
+                <span class="material-symbols-outlined">today</span> Open Today's Report
             </button>
         </div>` : ''}
 
@@ -431,23 +441,28 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                             if (sub.isSelfControlSpecial) {
                                 const scYes = bio.selfControl === 'YES';
                                 const scNo = bio.selfControl === 'NO';
+                                const scLocked = scYes || scNo;
+                                const scDisabledAttr = (scLocked || isLocked) ? 'disabled' : '';
                                 return `
                                 <div class="sub-item-row ${scYes ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="grid-column: 1 / -1; flex-wrap:wrap; gap:10px; cursor:default;">
-                                    <div class="sub-item-name" style="cursor:pointer;" onclick="selectBioOption('${dateStr}', 'selfControl', 'YES', '${domScope}')">
+                                    <div class="sub-item-name" style="cursor:${scLocked || isLocked ? 'default' : 'pointer'};" ${(!scLocked && !isLocked) ? `onclick="requestSelfControlConfirmation('${dateStr}', 'YES', '${domScope}')"` : ''}>
                                         <div class="mandate-checkbox ${scYes ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}"><span class="material-symbols-outlined">check</span></div>
                                         <div>
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                 <span>Self Control (1%)</span>
                                                 <span class="mono-pill ${scYes ? 'pill-emerald' : 'pill-crimson'}" id="sc-mand-pill-${domScope}" style="font-size:0.62rem; padding:1px 7px;">MANDATORY • 1%</span>
+                                                ${scLocked
+                                                    ? `<span class="mono-pill" style="font-size:0.61rem; padding:1px 7px; background:#F1F5F9; color:#334155; border-color:#CBD5E1;">🔒 LOCKED (ONE-TIME)</span>`
+                                                    : `<span class="mono-pill" style="font-size:0.61rem; padding:1px 7px; background:#FEF3C7; color:#B45309; border-color:#FCD34D;">ONE-TIME CHOICE</span>`}
                                             </div>
                                             <div style="font-size:0.72rem; color:var(--text-secondary);">Zero Shorts + Zero Porn + Zero Group Fights + 7 hrs Sleep (Full Day)</div>
                                         </div>
                                     </div>
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-left:auto;">
-                                        <button type="button" class="select-chip ${scYes ? 'active-green' : ''}" style="padding:5px 12px; font-size:0.76rem;"
-                                            onclick="selectBioOption('${dateStr}', 'selfControl', 'YES', '${domScope}')">Yes (Maintained) • +1%</button>
-                                        <button type="button" class="select-chip ${scNo ? 'active-red' : ''}" style="padding:5px 12px; font-size:0.76rem;"
-                                            onclick="selectBioOption('${dateStr}', 'selfControl', 'NO', '${domScope}')">No • 0%</button>
+                                        <button type="button" class="select-chip ${scYes ? 'active-green' : ''}" style="padding:5px 12px; font-size:0.76rem; ${scLocked && !scYes ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${scDisabledAttr}
+                                            onclick="requestSelfControlConfirmation('${dateStr}', 'YES', '${domScope}')">Yes (Maintained) • +1%</button>
+                                        <button type="button" class="select-chip ${scNo ? 'active-red' : ''}" style="padding:5px 12px; font-size:0.76rem; ${scLocked && !scNo ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${scDisabledAttr}
+                                            onclick="requestSelfControlConfirmation('${dateStr}', 'NO', '${domScope}')">No • 0%</button>
                                         <span class="sub-weight" id="sub-w-${domScope}-${sub.id}">${subEarned}% / ${sub.weight}%</span>
                                     </div>
                                 </div>`;
@@ -803,12 +818,15 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             </div>`;
         }
 
-        // MODULE 10: ANSWER WRITING (8.0% + Flexible Marks Entry & Monthly View Board)
+        // MODULE 03: ANSWER WRITING + INTERVIEW (15% — 24h Lock on Completion/Qs/MaxMarks • 15-Day Window on Obtained Marks ONLY)
         else if (unit.type === 'answer_writing') {
             const aw = report.answerWriting || { completed: false, topic: '', questionCount: 0, questions: [] };
             const qCount = aw.questionCount || 0;
             const qs = aw.questions || [];
             const awTopic = aw.topic || unitTopicVal || '';
+            const awMarksWin = (typeof getAnswerMarksWindowInfo === 'function')
+                ? getAnswerMarksWindowInfo(dateStr)
+                : { editable: !isFutureDate, daysLeft: isFutureDate ? 0 : 15, isFuture: isFutureDate };
 
             html += `
             <div class="unit-card ${isFull ? 'completed-unit' : ''}" id="unit-card-${domScope}-${unit.id}">
@@ -827,7 +845,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     </div>
                 </div>
 
-                <div class="unit-sub-body aw-unlocked-zone">
+                <div class="unit-sub-body">
                     ${Array.isArray(unit.subItems) && unit.subItems.length > 0 ? `
                     <div class="sub-grid-2col" style="grid-template-columns:1fr; margin-bottom:12px;">
                         ${unit.subItems.map(sub => {
@@ -876,7 +894,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                         <th>Question</th>
                                         <th>Word Limit</th>
                                         <th>Total Marks</th>
-                                        <th>Obtained Marks (Fill Anytime — Even Days Later)</th>
+                                        <th>Obtained Marks (${awMarksWin.editable ? `15-Day Window: ${awMarksWin.daysLeft}d Left` : (awMarksWin.isFuture ? 'Future Locked' : '15-Day Window Closed')})</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -884,20 +902,20 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                         <tr>
                                             <td><strong>Question ${qIdx + 1}</strong></td>
                                             <td>
-                                                <select class="form-select" style="max-width:140px; padding:5px 8px;"
+                                                <select class="form-select" style="max-width:140px; padding:5px 8px;" ${isLocked ? 'disabled' : ''}
                                                     onchange="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'wordLimit', this.value)">
                                                     ${['100', '150', '200', '250', '300', '500'].map(w => `<option value="${w}" ${String(q.wordLimit) === w ? 'selected' : ''}>${w} Words</option>`).join('')}
                                                 </select>
                                             </td>
                                             <td>
-                                                <select class="form-select" style="max-width:130px; padding:5px 8px;"
+                                                <select class="form-select" style="max-width:130px; padding:5px 8px;" ${isLocked ? 'disabled' : ''}
                                                     onchange="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'maxMarks', this.value)">
                                                     ${['10', '12.5', '15', '20', '25', '50'].map(m => `<option value="${m}" ${String(q.maxMarks) === m ? 'selected' : ''}>${m} Marks</option>`).join('')}
                                                 </select>
                                             </td>
-                                            <td>
-                                                <input type="number" min="0" step="0.25" class="form-input" style="max-width:150px; padding:5px 9px;"
-                                                    placeholder="Obtained Marks"
+                                            <td class="${awMarksWin.editable ? 'aw-marks-unlocked' : ''}">
+                                                <input type="number" min="0" max="${escHtml(q.maxMarks || '50')}" step="0.25" class="form-input" style="max-width:150px; padding:5px 9px;" ${!awMarksWin.editable ? 'disabled' : ''}
+                                                    placeholder="${awMarksWin.editable ? 'Obtained Marks' : '15d Window Closed'}"
                                                     value="${escHtml(q.obtainedMarks !== undefined ? q.obtainedMarks : '')}"
                                                     oninput="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'obtainedMarks', this.value)">
                                             </td>
@@ -1042,20 +1060,27 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     oninput="updateBioText('${dateStr}', 'generalRemark', this.value)">${escHtml(bio.generalRemark || '')}</textarea>
             </div>
 
-            <!-- 7. 4-DEVICE SCREEN TIME TELEMETRY (ZERO PENALTY — FOR SCREEN ANALYTICS) -->
-            <div class="bio-block" style="margin-bottom:0; background:#F8FAFC; border-color:var(--border-strong);">
+            <!-- 7. 4-DEVICE SCREEN TIME TELEMETRY (5-DAY EDIT WINDOW • ZERO PENALTY — FOR SCREEN ANALYTICS) -->
+            <div class="bio-block ${screenWin.editable ? 'screen-unlocked-zone' : ''}" style="margin-bottom:0; background:#F8FAFC; border-color:${screenWin.editable ? 'var(--blue)' : 'var(--border-strong)'};">
                 <div class="bio-label">
                     <span>7. Multi-Device Screen Time Log (Mobile • Tablet • Laptop • Earbuds)</span>
-                    <span class="mono-pill pill-emerald">0% Penalty • Analytics Tracking Only</span>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="mono-pill ${screenWin.editable ? 'pill-emerald' : 'pill-crimson'}">
+                            ${screenWin.editable
+                                ? `5-Day Edit Window Open (${screenWin.daysLeft} ${screenWin.daysLeft === 1 ? 'Day' : 'Days'} Left)`
+                                : (screenWin.isFuture ? 'Future Date Locked' : '5-Day Window Closed (Sealed)')}
+                        </span>
+                        <span class="mono-pill pill-emerald">0% Penalty</span>
+                    </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:10px; margin-bottom:10px;">
                     <div class="device-input-card">
                         <label class="field-label">Mobile Screen Time</label>
                         <div class="time-pair-box">
-                            <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" value="${escHtml(bio.mobileHr || '')}"
+                            <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.mobileHr || '')}"
                                 oninput="updateBioText('${dateStr}', 'mobileHr', this.value)">
-                            <input type="number" min="0" max="59" class="form-input" placeholder="Min" value="${escHtml(bio.mobileMin || '')}"
+                            <input type="number" min="0" max="59" class="form-input" placeholder="Min" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.mobileMin || '')}"
                                 oninput="updateBioText('${dateStr}', 'mobileMin', this.value)">
                         </div>
                     </div>
@@ -1063,9 +1088,9 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     <div class="device-input-card">
                         <label class="field-label">Tablet Screen Time</label>
                         <div class="time-pair-box">
-                            <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" value="${escHtml(bio.tabletHr || '')}"
+                            <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.tabletHr || '')}"
                                 oninput="updateBioText('${dateStr}', 'tabletHr', this.value)">
-                            <input type="number" min="0" max="59" class="form-input" placeholder="Min" value="${escHtml(bio.tabletMin || '')}"
+                            <input type="number" min="0" max="59" class="form-input" placeholder="Min" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.tabletMin || '')}"
                                 oninput="updateBioText('${dateStr}', 'tabletMin', this.value)">
                         </div>
                     </div>
@@ -1073,9 +1098,9 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     <div class="device-input-card">
                         <label class="field-label">Laptop Screen Time</label>
                         <div class="time-pair-box">
-                            <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" value="${escHtml(bio.laptopHr || '')}"
+                            <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.laptopHr || '')}"
                                 oninput="updateBioText('${dateStr}', 'laptopHr', this.value)">
-                            <input type="number" min="0" max="59" class="form-input" placeholder="Min" value="${escHtml(bio.laptopMin || '')}"
+                            <input type="number" min="0" max="59" class="form-input" placeholder="Min" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.laptopMin || '')}"
                                 oninput="updateBioText('${dateStr}', 'laptopMin', this.value)">
                         </div>
                     </div>
@@ -1083,15 +1108,15 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     <div class="device-input-card">
                         <label class="field-label">Earbuds Usage Time</label>
                         <div class="time-pair-box">
-                            <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" value="${escHtml(bio.earbudsHr || '')}"
+                            <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.earbudsHr || '')}"
                                 oninput="updateBioText('${dateStr}', 'earbudsHr', this.value)">
-                            <input type="number" min="0" max="59" class="form-input" placeholder="Min" value="${escHtml(bio.earbudsMin || '')}"
+                            <input type="number" min="0" max="59" class="form-input" placeholder="Min" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.earbudsMin || '')}"
                                 oninput="updateBioText('${dateStr}', 'earbudsMin', this.value)">
                         </div>
                     </div>
                 </div>
 
-                <input type="text" class="form-input" placeholder="Device usage purpose note (optional)..."
+                <input type="text" class="form-input" placeholder="Device usage purpose note (optional)..." ${!screenWin.editable ? 'disabled' : ''}
                     value="${escHtml(bio.screenRemark || '')}" oninput="updateBioText('${dateStr}', 'screenRemark', this.value)">
             </div>
         </div>
@@ -1279,6 +1304,132 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
 }
 
 /* MODULE INTERACTION HANDLERS */
+const SCREEN_TIME_FIELD_KEYS = [
+    'mobileHr', 'mobileMin', 'tabletHr', 'tabletMin',
+    'laptopHr', 'laptopMin', 'earbudsHr', 'earbudsMin', 'screenRemark'
+];
+
+function guardTodayOnlyEdit(dateStr) {
+    if (typeof isDateEditableTodayOnly === 'function' && !isDateEditableTodayOnly(dateStr)) {
+        const isFuture = dateStr > TODAY_STR;
+        showToast(isFuture
+            ? `Fixed 24-Hour Rule: Future date (${formatDisplayDate(dateStr)}) cannot be edited.`
+            : `Fixed 24-Hour Rule: Only Today's Daily Report (${formatDisplayDate(TODAY_STR)}) can be edited.`);
+        return false;
+    }
+    return true;
+}
+
+function findItemMetaInSchema(checkId) {
+    const schema = getActiveMandateSchema();
+    for (let i = 0; i < schema.length; i++) {
+        const u = schema[i];
+        if (u.id === checkId) {
+            return { unitId: u.id, unitTitle: u.title, itemName: u.title, weight: u.weight };
+        }
+        if (Array.isArray(u.subItems)) {
+            const s = u.subItems.find(x => x.id === checkId);
+            if (s) return { unitId: u.id, unitTitle: u.title, itemName: s.name, weight: s.weight };
+        }
+        if (u.type === 'math_science_combo') {
+            const maItems = (u.mathAptitude && u.mathAptitude.items) || [];
+            const ms = maItems.find(x => x.id === checkId);
+            if (ms) return { unitId: u.id, unitTitle: u.title, itemName: `Mathematical Aptitude — ${ms.name}`, weight: ms.weight };
+            if (u.scienceItem && u.scienceItem.id === checkId) {
+                return { unitId: u.id, unitTitle: u.title, itemName: u.scienceItem.name, weight: u.scienceItem.weight };
+            }
+        }
+        if (u.type === 'objective_split') {
+            const allObj = [...(u.primaryItems || []), ...(u.mainItems || [])];
+            const os = allObj.find(x => x.id === checkId);
+            if (os) return { unitId: u.id, unitTitle: u.title, itemName: os.name, weight: os.weight };
+        }
+    }
+    return { unitId: '', unitTitle: 'Daily Report', itemName: checkId, weight: 0 };
+}
+
+function requestSelfControlConfirmation(dateStr, choice, domScope) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const existing = rep.bioAudit && rep.bioAudit.selfControl;
+    if (existing === 'YES' || existing === 'NO') {
+        showToast('Self Control is already locked for today (One-Time Selection Only).');
+        return;
+    }
+
+    closeSelfControlConfirmModal();
+    const isYes = (choice === 'YES');
+    const modal = document.createElement('div');
+    modal.id = 'sc-confirm-modal-overlay';
+    modal.className = 'sc-confirm-backdrop';
+    modal.innerHTML = `
+        <div class="sc-confirm-card" role="dialog" aria-modal="true" aria-labelledby="sc-confirm-title">
+            <div class="sc-confirm-icon ${isYes ? 'sci-yes' : 'sci-no'}">
+                <span class="material-symbols-outlined">${isYes ? 'verified_user' : 'gpp_maybe'}</span>
+            </div>
+            <h3 id="sc-confirm-title" class="sc-confirm-title">
+                ${isYes ? 'Are you sure to confirm YES? (+1%)' : 'Confirm Self Control — NO (0%)'}
+            </h3>
+            <p class="sc-confirm-body">
+                ${isYes
+                    ? 'Confirm that you truly maintained <strong>100% Self Control</strong> today (Zero Shorts + Zero Porn + Zero Group Fights + 7 hrs Sleep). This is a proud discipline achievement — once confirmed, your choice will be <strong>permanently locked</strong> for today and cannot be changed.'
+                    : 'Honesty builds real discipline. Confirming <strong>NO</strong> will record <strong>0%</strong> and mark today\'s mandatory Self Control requirement as incomplete. Once confirmed, this choice will be <strong>permanently locked</strong> for today and cannot be changed.'}
+            </p>
+            <div class="sc-confirm-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeSelfControlConfirmModal()">Cancel</button>
+                <button type="button" class="btn ${isYes ? 'btn-emerald' : 'btn-danger-outline'} btn-sm"
+                    onclick="confirmAndLockSelfControl('${dateStr}', '${choice}', '${domScope}')">
+                    <span class="material-symbols-outlined">${isYes ? 'lock' : 'check'}</span>
+                    ${isYes ? 'Yes, Lock Achievement (+1%)' : 'OK, Confirm No (0%)'}
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+
+function closeSelfControlConfirmModal() {
+    const existing = document.getElementById('sc-confirm-modal-overlay');
+    if (existing) existing.remove();
+}
+
+function confirmAndLockSelfControl(dateStr, choice, domScope) {
+    closeSelfControlConfirmModal();
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const prevPct = calculateReportPercentage(dateStr);
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const existing = rep.bioAudit && rep.bioAudit.selfControl;
+    if (existing === 'YES' || existing === 'NO') {
+        showToast('Self Control is already locked for today.');
+        return;
+    }
+
+    rep.bioAudit.selfControl = choice;
+    rep.checks['ex_self_control'] = (choice === 'YES');
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(
+            rep,
+            'ex_self_control',
+            'unit_1_exercise',
+            'Exercise & Health',
+            choice === 'YES' ? 'Self Control — Maintained (YES)' : 'Self Control — Not Maintained (NO)',
+            choice === 'YES' ? (typeof SELF_CONTROL_WEIGHT === 'number' ? SELF_CONTROL_WEIGHT : 1.0) : 0,
+            choice === 'YES',
+            choice === 'YES' ? 'LOCKED_YES' : 'LOCKED_NO'
+        );
+    }
+    rep.updatedAt = new Date().toISOString();
+    playTacticalSound(choice === 'YES' ? 'fanfare' : 'tick');
+    saveDB(false);
+    const newPct = calculateReportPercentage(dateStr);
+    renderDailyReportPage(getActiveReportContainer(domScope === 'modal'), dateStr, domScope === 'modal', newPct - prevPct);
+    showToast(choice === 'YES'
+        ? 'Self Control Locked: YES (+1%) ✓'
+        : 'Self Control Locked: NO (0%)');
+}
+
 function getActiveReportContainer(isModal) {
     return isModal
         ? document.getElementById('overlay-report-container')
@@ -1286,6 +1437,7 @@ function getActiveReportContainer(isModal) {
 }
 
 function toggleDirectUnit(dateStr, unitId, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
@@ -1303,6 +1455,9 @@ function toggleDirectUnit(dateStr, unitId, isModal) {
     } else {
         delete rep.unitTimestamps[unitId];
     }
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(rep, unitId, unitId, unit ? unit.title : unitId, unit ? unit.title : unitId, unit ? unit.weight : 0, nextState);
+    }
     rep.updatedAt = new Date().toISOString();
     playTacticalSound('tick');
     saveDB(false);
@@ -1312,6 +1467,7 @@ function toggleDirectUnit(dateStr, unitId, isModal) {
 }
 
 function toggleAnswerWritingUnit(dateStr, unitId, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
@@ -1321,6 +1477,10 @@ function toggleAnswerWritingUnit(dateStr, unitId, isModal) {
     rep.checks['aw_writing'] = turnOn;
     rep.checks['aw_interview'] = turnOn;
     rep.answerWriting.completed = turnOn;
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(rep, 'aw_writing', unitId, unit ? unit.title : 'Answer Writing', 'Answer Writing (Own English Words)', 10, turnOn);
+        recordActivityTimestamp(rep, 'aw_interview', unitId, unit ? unit.title : 'Answer Writing', 'Interview Spoken / Opinion Diary', 5, turnOn);
+    }
     if (turnOn && rep.answerWriting.questionCount === 0) {
         ensureAnswerWritingQuestionsCount(rep.answerWriting, 1);
         saveDB(false);
@@ -1333,12 +1493,21 @@ function toggleAnswerWritingUnit(dateStr, unitId, isModal) {
 }
 
 function toggleCheckItem(dateStr, checkId, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (checkId === 'ex_self_control') {
+        requestSelfControlConfirmation(dateStr, 'YES', isModal ? 'modal' : 'page');
+        return;
+    }
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.checks[checkId] = !rep.checks[checkId];
     if (checkId === 'aw_writing') {
         rep.answerWriting.completed = !!rep.checks[checkId];
+    }
+    if (typeof recordActivityTimestamp === 'function') {
+        const meta = findItemMetaInSchema(checkId);
+        recordActivityTimestamp(rep, checkId, meta.unitId, meta.unitTitle, meta.itemName, meta.weight, !!rep.checks[checkId]);
     }
     rep.updatedAt = new Date().toISOString();
     playTacticalSound('tick');
@@ -1349,6 +1518,7 @@ function toggleCheckItem(dateStr, checkId, isModal) {
 }
 
 function toggleUnitMasterAll(dateStr, unitId, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
@@ -1362,65 +1532,112 @@ function toggleUnitMasterAll(dateStr, unitId, isModal) {
         const sciId = (unit.scienceItem && unit.scienceItem.id) || 'sci_general';
         if (turnOn) {
             const todayItem = maItems.find(s => Array.isArray(s.scheduleDays) && s.scheduleDays.includes(dow)) || maItems[0];
-            if (todayItem) rep.checks[todayItem.id] = true;
+            if (todayItem) {
+                rep.checks[todayItem.id] = true;
+                if (typeof recordActivityTimestamp === 'function') {
+                    recordActivityTimestamp(rep, todayItem.id, unit.id, unit.title, `Mathematical Aptitude — ${todayItem.name}`, todayItem.weight, true);
+                }
+            }
             rep.checks[sciId] = true;
+            if (typeof recordActivityTimestamp === 'function') {
+                recordActivityTimestamp(rep, sciId, unit.id, unit.title, unit.scienceItem ? unit.scienceItem.name : 'General Science', unit.scienceItem ? unit.scienceItem.weight : 7, true);
+            }
         } else {
-            maItems.forEach(s => { rep.checks[s.id] = false; });
+            maItems.forEach(s => {
+                if (rep.checks[s.id]) {
+                    rep.checks[s.id] = false;
+                    if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, unit.id, unit.title, `Mathematical Aptitude — ${s.name}`, s.weight, false);
+                }
+            });
             rep.checks[sciId] = false;
+            if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, sciId, unit.id, unit.title, 'General Science', 7, false);
             rep.checks['unit_2_science'] = false;
             rep.checks['unit_math_aptitude'] = false;
         }
         rep.checks[unit.id] = turnOn;
     } else if (unit.type === 'objective_split') {
-        [...(unit.primaryItems || []), ...(unit.mainItems || [])].forEach(i => { rep.checks[i.id] = turnOn; });
+        [...(unit.primaryItems || []), ...(unit.mainItems || [])].forEach(i => {
+            rep.checks[i.id] = turnOn;
+            if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, i.id, unit.id, unit.title, i.name, i.weight, turnOn);
+        });
         rep.checks[unit.id] = turnOn;
     } else if (unit.subItems) {
-        unit.subItems.forEach(s => { rep.checks[s.id] = turnOn; });
+        unit.subItems.forEach(s => {
+            rep.checks[s.id] = turnOn;
+            if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, unit.id, unit.title, s.name, s.weight, turnOn);
+        });
         rep.checks[unit.id] = turnOn;
     } else {
         rep.checks[unit.id] = turnOn;
+        if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, unit.id, unit.id, unit.title, unit.title, unit.weight, turnOn);
     }
 
+    rep.updatedAt = new Date().toISOString();
     playTacticalSound('tick');
     saveDB(false);
     refreshReportDOMSurgically(dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
 }
 
 function toggleGroupMaster(dateStr, groupType, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (typeof isStrictDisciplineModeActive === 'function' && isStrictDisciplineModeActive()) {
+        showToast('Strict Discipline Mode Active: Log Running, Boxing & Meditation individually.');
+        return;
+    }
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     if (groupType === 'exercise') {
         const exUnit = getActiveMandateSchema().find(u => u.type === 'exercise_complex') || MANDATE_SCHEMA[0];
-        const turnOn = getUnitEarnedPercentage(rep, exUnit) < exUnit.weight - 0.02;
-        exUnit.subItems.forEach(s => { rep.checks[s.id] = turnOn; });
+        const nonScWeight = 14.0;
+        const nonScEarned = getExerciseSubItemEarnedWeight(rep, { id: 'ex_running', weight: 5 })
+            + getExerciseSubItemEarnedWeight(rep, { id: 'ex_boxing', weight: 5 })
+            + getExerciseSubItemEarnedWeight(rep, { id: 'ex_meditation', weight: 4 });
+        const turnOn = nonScEarned < nonScWeight - 0.02;
+        exUnit.subItems.forEach(s => {
+            if (s.id === 'ex_self_control') return; // Self Control requires explicit one-time confirmation
+            rep.checks[s.id] = turnOn;
+            if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, exUnit.id, exUnit.title, s.name, s.weight, turnOn);
+        });
         rep.runningData.runKm = turnOn ? (parseFloat(rep.runningData.runKm) >= 3 ? rep.runningData.runKm : '3.0') : '';
         rep.runningData.totalRunDistanceKm = rep.runningData.runKm;
         rep.runningData.runningCapTier = turnOn ? '3KM' : '';
         rep.meditationMinutes = turnOn ? '20' : '';
         rep.boxingMinutes = turnOn ? '20' : '';
-        if (rep.bioAudit) rep.bioAudit.selfControl = turnOn ? 'YES' : '';
-        if (turnOn && !rep.wakeupLog) rep.wakeupLog = '05:00 AM';
+        rep.updatedAt = new Date().toISOString();
         playTacticalSound('tick');
         saveDB(false);
         renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
+        if (turnOn && !(rep.bioAudit && (rep.bioAudit.selfControl === 'YES' || rep.bioAudit.selfControl === 'NO'))) {
+            showToast('Exercise ticked! Please confirm Self Control (1%) separately using its One-Time button.');
+        }
     }
 }
 
 function confirmAndMarkAllUnits(dateStr, isModal) {
-    const ok = window.confirm(`Confirm: Mark ALL modules as 100% completed for ${formatDisplayDate(dateStr)}?`);
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (typeof isStrictDisciplineModeActive === 'function' && isStrictDisciplineModeActive()) {
+        showToast('Strict Discipline Mode Active: One-click "Check All" is disabled. Tick each module honestly.');
+        return;
+    }
+    const ok = window.confirm(`Confirm: Mark ALL modules as completed for ${formatDisplayDate(dateStr)}? (Self Control requires its own One-Time confirmation.)`);
     if (!ok) return;
     markAllUnits(dateStr, true, isModal);
 }
 
 function markAllUnits(dateStr, state, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     const dow = new Date(dateStr + 'T00:00:00').getDay();
     getActiveMandateSchema().forEach(unit => {
         if (unit.type === 'exercise_complex') {
-            unit.subItems.forEach(s => { rep.checks[s.id] = state; });
+            unit.subItems.forEach(s => {
+                if (s.id === 'ex_self_control') return; // Never bypass one-time Self Control lock
+                rep.checks[s.id] = state;
+                if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, unit.id, unit.title, s.name, s.weight, state);
+            });
             rep.runningData.runKm = state ? '3.0' : '';
             rep.runningData.totalRunDistanceKm = state ? '3.0' : '';
             rep.runningData.runningCapTier = state ? '3KM' : '';
@@ -1432,8 +1649,12 @@ function markAllUnits(dateStr, state, isModal) {
             const sciId = (unit.scienceItem && unit.scienceItem.id) || 'sci_general';
             if (state) {
                 const todayItem = maItems.find(s => Array.isArray(s.scheduleDays) && s.scheduleDays.includes(dow)) || maItems[0];
-                if (todayItem) rep.checks[todayItem.id] = true;
+                if (todayItem) {
+                    rep.checks[todayItem.id] = true;
+                    if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, todayItem.id, unit.id, unit.title, `Mathematical Aptitude — ${todayItem.name}`, todayItem.weight, true);
+                }
                 rep.checks[sciId] = true;
+                if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, sciId, unit.id, unit.title, 'General Science', 7, true);
             } else {
                 maItems.forEach(s => { rep.checks[s.id] = false; });
                 rep.checks[sciId] = false;
@@ -1449,35 +1670,46 @@ function markAllUnits(dateStr, state, isModal) {
             rep.checks['aw_writing'] = state;
             rep.checks['aw_interview'] = state;
             rep.answerWriting.completed = state;
+            if (typeof recordActivityTimestamp === 'function') {
+                recordActivityTimestamp(rep, 'aw_writing', unit.id, unit.title, 'Answer Writing', 10, state);
+                recordActivityTimestamp(rep, 'aw_interview', unit.id, unit.title, 'Interview Spoken / Opinion Diary', 5, state);
+            }
             if (state && rep.answerWriting.questionCount === 0) ensureAnswerWritingQuestionsCount(rep.answerWriting, 1);
         } else if (unit.subItems) {
-            unit.subItems.forEach(s => { rep.checks[s.id] = state; });
+            unit.subItems.forEach(s => {
+                rep.checks[s.id] = state;
+                if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, unit.id, unit.title, s.name, s.weight, state);
+            });
             rep.checks[unit.id] = state;
         } else {
             rep.checks[unit.id] = state;
-            if (!rep.unitTimestamps) rep.unitTimestamps = {};
-            if (state) {
-                const now = new Date();
-                rep.unitTimestamps[unit.id] = {
-                    time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
-                    iso: now.toISOString()
-                };
-            } else {
-                delete rep.unitTimestamps[unit.id];
-            }
+            if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, unit.id, unit.id, unit.title, unit.title, unit.weight, state);
         }
     });
-    if (rep.bioAudit) rep.bioAudit.selfControl = state ? 'YES' : '';
+    rep.updatedAt = new Date().toISOString();
     playTacticalSound(state ? 'fanfare' : 'tick');
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
 }
 
 function deleteDayReport(dateStr, isModal) {
-    const ok = window.confirm(`Reset ALL checks, topics, and telemetry for ${formatDisplayDate(dateStr)}? You can undo within 5 seconds.`);
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    const ok = window.confirm(`Reset checks, topics, and telemetry for ${formatDisplayDate(dateStr)}? (Locked Self Control choice is preserved.)`);
     if (!ok) return;
-    const backupSnapshot = JSON.parse(JSON.stringify(portalDB.reports[dateStr] || createBlankReport('')));
-    portalDB.reports[dateStr] = createBlankReport('');
+    const prevRep = ensureReportStructure(portalDB.reports[dateStr] || createBlankReport(''));
+    const backupSnapshot = JSON.parse(JSON.stringify(prevRep));
+    const lockedSelfControl = (prevRep.bioAudit && (prevRep.bioAudit.selfControl === 'YES' || prevRep.bioAudit.selfControl === 'NO'))
+        ? prevRep.bioAudit.selfControl
+        : '';
+    const fresh = createBlankReport('');
+    if (lockedSelfControl) {
+        fresh.bioAudit.selfControl = lockedSelfControl;
+        fresh.checks['ex_self_control'] = (lockedSelfControl === 'YES');
+        if (prevRep.itemTimestamps && prevRep.itemTimestamps['ex_self_control']) {
+            fresh.itemTimestamps['ex_self_control'] = prevRep.itemTimestamps['ex_self_control'];
+        }
+    }
+    portalDB.reports[dateStr] = fresh;
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
     showToast(`Report Reset for ${formatDisplayDate(dateStr)}`, {
@@ -1493,33 +1725,32 @@ function deleteDayReport(dateStr, isModal) {
 }
 
 function unlockPastDateWithReason(dateStr, isModal) {
-    const reason = window.prompt(`Enter genuine reason to unlock past report (${formatDisplayDate(dateStr)}):`, '');
-    if (!reason || reason.trim().length < 5) {
-        showToast('Unlock cancelled — enter a valid reason (min 5 characters).');
-        return;
-    }
-    if (!portalDB.dayLockOverrides) portalDB.dayLockOverrides = {};
-    portalDB.dayLockOverrides[dateStr] = {
-        reason: reason.trim(),
-        unlockedAt: new Date().toISOString()
-    };
-    saveDB(false);
-    renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
-    showToast('Past Date Unlocked & Logged');
+    showToast('Fixed 24-Hour Rule: Past & Future dates are permanently sealed and cannot be unlocked.');
 }
 
 function toggleStreakFreezeForDate(dateStr, isModal) {
+    const yesterdayStr = getDateOffsetStr(TODAY_STR, -1);
+    if (dateStr !== TODAY_STR && dateStr !== yesterdayStr) {
+        showToast('Sick Shield can only be applied on Today or Yesterday (no retroactive or future shields).');
+        return;
+    }
     if (!portalDB.streakFreezes) portalDB.streakFreezes = {};
+    if (!portalDB.streakFreezeUsedCount) portalDB.streakFreezeUsedCount = {};
     const ym = dateStr.slice(0, 7);
     if (portalDB.streakFreezes[dateStr]) {
+        if (dateStr !== TODAY_STR) {
+            showToast('Past Sick Shield cannot be removed to recycle monthly quota.');
+            return;
+        }
         delete portalDB.streakFreezes[dateStr];
         saveDB(false);
         renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
-        showToast('Streak Shield Removed');
+        showToast('Streak Shield Removed (monthly quota remains consumed)');
         return;
     }
-    const used = getMonthlyFreezeCount(ym);
-    if (used >= 2) {
+    const usedActive = getMonthlyFreezeCount(ym);
+    const usedTotal = Math.max(usedActive, portalDB.streakFreezeUsedCount[ym] || 0);
+    if (usedTotal >= 2) {
         showToast('Monthly limit reached: Max 2 Sick/Emergency Shields per month.');
         return;
     }
@@ -1529,6 +1760,7 @@ function toggleStreakFreezeForDate(dateStr, isModal) {
         reason: (reason || 'Recovery Shield').trim(),
         appliedAt: new Date().toISOString()
     };
+    portalDB.streakFreezeUsedCount[ym] = usedTotal + 1;
     playTacticalSound('tick');
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
@@ -1536,12 +1768,14 @@ function toggleStreakFreezeForDate(dateStr, isModal) {
 }
 
 function updateDayInstruction(dateStr, text) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     portalDB.reports[dateStr].instruction = text;
     saveDB(false);
 }
 
 function saveUnitNote(dateStr, unitId, text) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.unitNotes[unitId] = text;
@@ -1564,12 +1798,14 @@ function pushUnitNoteToRevision(dateStr, unitId, unitTitle) {
 }
 
 function handleRunningRowClick(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     runningDrawerOpenState[dateStr] = !runningDrawerOpenState[dateStr];
     const domScope = isModal ? 'modal' : 'page';
     document.getElementById(`running-drawer-${domScope}`)?.classList.toggle('open', !!runningDrawerOpenState[dateStr]);
 }
 
 function toggleWalkingInsideRunning(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     walkingSectionOpenState[dateStr] = !walkingSectionOpenState[dateStr];
     rep.runningData.walkEnabled = walkingSectionOpenState[dateStr];
@@ -1579,6 +1815,7 @@ function toggleWalkingInsideRunning(dateStr, isModal) {
 }
 
 function autoSyncTotalRunningDistance(dateStr, val, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.runningData.runKm = val;
@@ -1589,11 +1826,16 @@ function autoSyncTotalRunningDistance(dateStr, val, isModal) {
     else if (km >= 3) rep.runningData.runningCapTier = '3KM';
     else rep.runningData.runningCapTier = '';
     rep.checks['ex_running'] = km >= 3;
+    const earned = getRunningCapEarnedWeight(rep);
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(rep, 'ex_running', 'unit_1_exercise', 'Exercise & Health', `Running (${km} KM)`, earned, earned > 0);
+    }
     saveDB(false);
     refreshReportDOMSurgically(dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
 }
 
 function saveRunningTelemetryField(dateStr, key, val, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.runningData[key] = val;
     saveDB(false);
@@ -1601,35 +1843,51 @@ function saveRunningTelemetryField(dateStr, key, val, isModal) {
 }
 
 function submitRunningModule(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.runningData.submitted = true;
     runningDrawerOpenState[dateStr] = false;
+    const earned = getRunningCapEarnedWeight(rep);
+    if (typeof recordActivityTimestamp === 'function' && earned > 0) {
+        recordActivityTimestamp(rep, 'ex_running', 'unit_1_exercise', 'Exercise & Health', `Running (${rep.runningData.runKm || 3} KM)`, earned, true);
+    }
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
     showToast('Running & Walking Telemetry Saved ✓');
 }
 
 function clearRunningData(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.runningData = createBlankReport().runningData;
     rep.checks['ex_running'] = false;
     walkingSectionOpenState[dateStr] = false;
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(rep, 'ex_running', 'unit_1_exercise', 'Exercise & Health', 'Running', 0, false);
+    }
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
 }
 
 function toggleMeditationDrawer(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     meditationDrawerOpenState[dateStr] = !meditationDrawerOpenState[dateStr];
     const domScope = isModal ? 'modal' : 'page';
     document.getElementById(`meditation-drawer-${domScope}`)?.classList.toggle('open', !!meditationDrawerOpenState[dateStr]);
 }
 
 function selectMeditationMinutes(dateStr, minsStr, isModal, keepOpen = false) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.meditationMinutes = minsStr;
-    rep.checks['ex_meditation'] = parseFloat(minsStr) > 0;
+    const m = parseFloat(minsStr) || 0;
+    rep.checks['ex_meditation'] = m > 0;
+    const earned = getMeditationEarnedWeight(minsStr);
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(rep, 'ex_meditation', 'unit_1_exercise', 'Exercise & Health', `Meditation (${m} Min)`, earned, earned > 0);
+    }
     if (!keepOpen) playTacticalSound('tick');
     saveDB(false);
     if (keepOpen) {
@@ -1640,16 +1898,23 @@ function selectMeditationMinutes(dateStr, minsStr, isModal, keepOpen = false) {
 }
 
 function toggleBoxingDrawer(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     boxingDrawerOpenState[dateStr] = !boxingDrawerOpenState[dateStr];
     const domScope = isModal ? 'modal' : 'page';
     document.getElementById(`boxing-drawer-${domScope}`)?.classList.toggle('open', !!boxingDrawerOpenState[dateStr]);
 }
 
 function selectBoxingMinutes(dateStr, minsStr, isModal, keepOpen = false) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.boxingMinutes = minsStr;
-    rep.checks['ex_boxing'] = parseFloat(minsStr) > 0;
+    const m = parseFloat(minsStr) || 0;
+    rep.checks['ex_boxing'] = m > 0;
+    const earned = getBoxingEarnedInfo(minsStr).weight;
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(rep, 'ex_boxing', 'unit_1_exercise', 'Exercise & Health', `Boxing (${m} Min)`, earned, earned > 0);
+    }
     if (!keepOpen) playTacticalSound('tick');
     saveDB(false);
     if (keepOpen) {
@@ -1660,12 +1925,14 @@ function selectBoxingMinutes(dateStr, minsStr, isModal, keepOpen = false) {
 }
 
 function selectBioOption(dateStr, fieldKey, val, domScope) {
+    if (fieldKey === 'selfControl') {
+        requestSelfControlConfirmation(dateStr, val, domScope);
+        return;
+    }
+    if (!guardTodayOnlyEdit(dateStr)) return;
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.bioAudit[fieldKey] = (rep.bioAudit[fieldKey] === val) ? '' : val;
-    if (fieldKey === 'selfControl') {
-        rep.checks['ex_self_control'] = (rep.bioAudit.selfControl === 'YES');
-    }
     playTacticalSound('tick');
     saveDB(false);
     const newPct = calculateReportPercentage(dateStr);
@@ -1673,6 +1940,15 @@ function selectBioOption(dateStr, fieldKey, val, domScope) {
 }
 
 function updateBioText(dateStr, fieldKey, text) {
+    if (SCREEN_TIME_FIELD_KEYS.includes(fieldKey)) {
+        if (typeof isScreenTimeEditable === 'function' && !isScreenTimeEditable(dateStr)) {
+            showToast('Multi-Device Screen Time can only be edited within its 5-day window (not future dates).');
+            return;
+        }
+    } else {
+        if (!guardTodayOnlyEdit(dateStr)) return;
+    }
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.bioAudit[fieldKey] = text;
     saveDB(false);

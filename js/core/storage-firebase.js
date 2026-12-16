@@ -135,6 +135,8 @@ function createBlankReport(instructionText = '') {
             tomorrowFix: '',
             sealed: false
         },
+        itemTimestamps: {},
+        activityLog: [],
         updatedAt: new Date().toISOString()
     };
 }
@@ -144,6 +146,8 @@ function ensureReportStructure(rep) {
     if (!rep.checks) rep.checks = {};
     if (!rep.subTopics) rep.subTopics = {};
     if (!rep.unitNotes) rep.unitNotes = {};
+    if (!rep.itemTimestamps || typeof rep.itemTimestamps !== 'object') rep.itemTimestamps = {};
+    if (!Array.isArray(rep.activityLog)) rep.activityLog = [];
 
     const defR = createBlankReport().runningData;
     if (!rep.runningData) {
@@ -374,32 +378,29 @@ try {
     }
 } catch (e) {}
 
-/* FIXED 05:00 AM DAWN WAKEUP SENSOR:
-   Only auto-awards 0.5% ex_wakeup credit when portal is opened at/before 05:30 AM! */
+/* DAWN WAKEUP LOGGER (Non-Scoring Telemetry — Never Polutes Checks or Touched Status) */
 function triggerAutoWakeupSensingForToday() {
     const todayKey = getRealTodayStr();
+    const now = typeof getServerNowDate === 'function' ? getServerNowDate() : new Date();
+    const h = now.getHours();
+    const m = now.getMinutes();
+    const isBeforeOrAt530AM = (h >= 3 && h < 5) || (h === 5 && m <= 30);
+    if (!isBeforeOrAt530AM) return;
+
     if (!portalDB.reports[todayKey]) {
         portalDB.reports[todayKey] = createBlankReport('');
     }
     const rep = ensureReportStructure(portalDB.reports[todayKey]);
-    if (!rep.autoSensedWakeup) {
-        const now = new Date();
-        const h = now.getHours();
-        const m = now.getMinutes();
+    if (!rep.autoSensedWakeup && !rep.wakeupLog) {
         const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-        const isBeforeOrAt530AM = (h >= 3 && h < 5) || (h === 5 && m <= 30);
-
         rep.autoSensedWakeup = true;
-        if (isBeforeOrAt530AM && !rep.wakeupLog) {
-            rep.wakeupLog = timeStr;
-            rep.wakeupVerified = true;
-            rep.checks['ex_wakeup'] = true;
-            rep.updatedAt = now.toISOString();
-            saveDB(false);
-            setTimeout(() => {
-                showToast(`Dawn Wakeup Verified at ${timeStr} • 0.5% Awarded!`);
-            }, 600);
-        }
+        rep.wakeupLog = timeStr;
+        rep.wakeupVerified = true;
+        rep.updatedAt = now.toISOString();
+        saveDB(false);
+        setTimeout(() => {
+            showToast(`Dawn Wakeup Logged at ${timeStr} ✓`);
+        }, 600);
     }
 }
 
@@ -415,7 +416,10 @@ function saveDB(skipCloud = false) {
         setCloudIndicator('SYNCING...', '#D97706');
         if (cloudDebounceTimer) clearTimeout(cloudDebounceTimer);
         cloudDebounceTimer = setTimeout(() => {
-            firebaseDB.ref(CLOUD_NODE_PATH).set(portalDB).then(() => {
+            // Use granular top-level update() so concurrent sibling nodes aren't blindly wiped
+            const payload = {};
+            Object.keys(portalDB).forEach(k => { payload[k] = portalDB[k]; });
+            firebaseDB.ref(CLOUD_NODE_PATH).update(payload).then(() => {
                 setCloudIndicator('LIVE SYNC', '#10B981');
                 setTimeout(() => { isLocalSaveInProgress = false; }, 300);
             }).catch(() => {
@@ -432,6 +436,21 @@ function initFirebaseRealtimeListener() {
         return;
     }
     try {
+        // Subscribe to Firebase Server Time Offset to prevent OS clock manipulation
+        firebaseDB.ref('.info/serverTimeOffset').on('value', snap => {
+            const offset = snap.val();
+            if (typeof offset === 'number' && !isNaN(offset)) {
+                window.__serverTimeOffsetMs = offset;
+                if (typeof getRealTodayStr === 'function') {
+                    const realToday = getRealTodayStr();
+                    if (typeof TODAY_STR !== 'undefined' && realToday !== TODAY_STR) {
+                        TODAY_STR = realToday;
+                        if (typeof updateHeaderBadge === 'function') updateHeaderBadge();
+                    }
+                }
+            }
+        });
+
         firebaseDB.ref(CLOUD_NODE_PATH).on('value', snapshot => {
             if (isLocalSaveInProgress) return;
             const cloudData = snapshot.val();
@@ -476,17 +495,41 @@ function exportDatabaseBackup() {
     showToast('Full JSON Backup Downloaded');
 }
 
-function importDatabaseBackup(event) {
+async function importDatabaseBackup(event) {
     const file = event.target.files[0];
     if (!file) return;
+    if (typeof isStrictDisciplineModeActive === 'function' && isStrictDisciplineModeActive()) {
+        showToast('Strict Discipline Mode Active: JSON Backup Import is disabled to prevent lock tampering.');
+        event.target.value = '';
+        return;
+    }
+    if (typeof verifySecurityKeyAgainstCloud === 'function' && typeof sovereignAuthState !== 'undefined' && sovereignAuthState && sovereignAuthState.registered) {
+        const enteredKey = window.prompt('Security Verification: Enter your 12-character Sovereign Security Key to restore backup:', '');
+        if (!enteredKey) { event.target.value = ''; return; }
+        const check = await verifySecurityKeyAgainstCloud(enteredKey);
+        if (!check.ok) {
+            showToast('Backup Restore Blocked: ' + (check.error || 'Invalid Security Key'));
+            event.target.value = '';
+            return;
+        }
+    }
     const reader = new FileReader();
     reader.onload = function (e) {
         try {
             const imported = JSON.parse(e.target.result);
-            portalDB = normalizeDatabase(imported);
+            const normalized = normalizeDatabase(imported);
+            // Audit-log the restore event
+            if (!Array.isArray(normalized.assemblyLogs)) normalized.assemblyLogs = [];
+            normalized.assemblyLogs.unshift({
+                id: 'audit_restore_' + Date.now(),
+                date: getRealTodayStr(),
+                title: 'JSON Backup Restored',
+                details: `Restored from file "${file.name}" at ${new Date().toLocaleString()}`
+            });
+            portalDB = normalized;
             saveDB(false);
             renderTab(currentTab);
-            showToast('Backup Restored & Synced');
+            showToast('Backup Verified, Audited & Restored ✓');
         } catch (err) {
             showToast('Invalid JSON backup file.');
         }
@@ -502,7 +545,7 @@ function exportTelemetryToCSV() {
     }
     const headers = [
         'Date', 'Wakeup_Dawn', 'Net_Score_Pct', 'Mandatory_Passed',
-        'Science_Mandatory_1', 'Parcham_Mandatory_8',
+        'Exercise_Mandatory_EX', 'P2I_Mandatory_02',
         'Run_KM', 'Run_Total_Time', 'Run_1.6KM_Time', 'Run_5KM_Time', 'Walk_KM', 'Walk_Time',
         'Meditation_Min', 'Boxing_Min', 'Silver_Star',
         'Answer_Writing_Qs', 'Answer_Writing_Marks',
@@ -519,8 +562,8 @@ function exportTelemetryToCSV() {
         const netP = calculateReportPercentage(ds);
         const comp = evaluateMandatoryCompliance(ds);
         const sStar = getDayBoxingSilverStar(ds);
-        const sciStatus = comp.unitStatuses.find(u => u.id === 'unit_2_science')?.done ? 'YES' : 'NO';
-        const parStatus = comp.unitStatuses.find(u => u.id === 'unit_9_parcham')?.done ? 'YES' : 'NO';
+        const exStatus = comp.unitStatuses.find(u => u.id === 'unit_1_exercise')?.done ? 'YES' : 'NO';
+        const p2iStatus = comp.unitStatuses.find(u => u.id === 'unit_8_p2i')?.done ? 'YES' : 'NO';
         const awObt = (aw.questions || []).reduce((a, q) => a + (parseFloat(q.obtainedMarks) || 0), 0);
         const awMax = (aw.questions || []).reduce((a, q) => a + (parseFloat(q.maxMarks) || 0), 0);
 
@@ -529,8 +572,8 @@ function exportTelemetryToCSV() {
             `"${rep.wakeupLog || '-'}"`,
             netP,
             comp.isDayPassed ? 'PASSED' : 'INCOMPLETE',
-            sciStatus,
-            parStatus,
+            exStatus,
+            p2iStatus,
             r.runKm || r.totalRunDistanceKm || 0,
             `"${r.totalRunTimeMin || 0}m ${r.totalRunTimeSec || 0}s"`,
             `"${r.run16KmMin || 0}m ${r.run16KmSec || 0}s"`,

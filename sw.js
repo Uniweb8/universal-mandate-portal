@@ -4,7 +4,7 @@
    seamless offline fallback when internet is unavailable).
    ========================================================================== */
 
-const CACHE_NAME = 'universal-mandate-pwa-v7.0';
+const CACHE_NAME = 'universal-mandate-pwa-v7.8';
 const CORE_ASSETS = [
     './',
     './index.html',
@@ -19,7 +19,11 @@ const CORE_ASSETS = [
     './css/06-analytics-monthly.css',
     './css/07-constitution-pillars.css',
     './css/08-tools-modals.css',
-    './css/09-print-a4.css'
+    './css/09-print-a4.css',
+    './css/10-financial-discipline.css',
+    './css/11-auth-security.css',
+    './css/12-admin-register-bank.css',
+    './css/13-supreme-constitution.css'
 ];
 
 self.addEventListener('install', event => {
@@ -57,6 +61,10 @@ self.addEventListener('fetch', event => {
                 }
                 return networkResp;
             })
-            .catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
+            .catch(() => caches.match(req).then(cached => {
+                if (cached) return cached;
+                if (req.mode === 'navigate') return caches.match('./index.html');
+                return new Response('', { status: 503, statusText: 'Offline' });
+            }))
     );
 });

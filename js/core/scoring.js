@@ -305,16 +305,19 @@ function getStarsForPercentage(pct, dateStr) {
 
 function calculateActiveStreak() {
     let streak = 0;
-    const now = new Date();
+    const now = typeof getServerNowDate === 'function' ? getServerNowDate() : new Date();
     const freezes = (portalDB && portalDB.streakFreezes) ? portalDB.streakFreezes : {};
-    for (let i = 0; i < 365; i++) {
+    for (let i = 0; i < 3650; i++) {
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
         const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const comp = evaluateMandatoryCompliance(ds);
         const isFrozen = Boolean(freezes[ds]);
-        if (comp.isDayPassed || (i === 0 && comp.scorePct > 0) || isFrozen) {
+        if (comp.isDayPassed || isFrozen) {
             streak++;
-        } else if (i > 0) {
+        } else if (i === 0) {
+            // Today is still in progress: don't break yesterday's streak, but don't prematurely +1
+            continue;
+        } else {
             break;
         }
     }
@@ -345,11 +348,97 @@ function getMonthlyFreezeCount(ymPrefix = TODAY_STR.slice(0, 7)) {
     return Object.keys(portalDB.streakFreezes || {}).filter(ds => ds.startsWith(ymPrefix)).length;
 }
 
+/* STRICT 24-HOUR TODAY-ONLY RULE:
+   Daily Report can ONLY be edited on today itself (dateStr === realToday).
+   Neither past dates nor future dates can be edited. */
+function isDateEditableTodayOnly(dateStr) {
+    if (!dateStr) return false;
+    const realToday = (typeof getRealTodayStr === 'function') ? getRealTodayStr() : TODAY_STR;
+    return dateStr === realToday;
+}
+
 function isPastDateLocked(dateStr) {
-    if (!dateStr || dateStr >= TODAY_STR) return false;
-    if (portalDB.dayLockOverrides && portalDB.dayLockOverrides[dateStr]) return false;
-    const yesterdayStr = getDateOffsetStr(TODAY_STR, -1);
-    return dateStr < yesterdayStr;
+    return !isDateEditableTodayOnly(dateStr);
+}
+
+/* 5-DAY MULTI-DEVICE SCREEN TIME WINDOW (Today + past 4 days = 5 days total; future locked) */
+function getScreenTimeWindowInfo(dateStr) {
+    if (!dateStr) return { editable: false, daysAgo: 999, daysLeft: 0, isFuture: false };
+    const realToday = (typeof getRealTodayStr === 'function') ? getRealTodayStr() : TODAY_STR;
+    const dTarget = new Date(dateStr + 'T00:00:00');
+    const dToday = new Date(realToday + 'T00:00:00');
+    const diffDays = Math.round((dToday - dTarget) / 86400000);
+    if (diffDays < 0) {
+        return { editable: false, daysAgo: diffDays, daysLeft: 0, isFuture: true };
+    }
+    const editable = diffDays >= 0 && diffDays < 5;
+    const daysLeft = editable ? (5 - diffDays) : 0;
+    return { editable, daysAgo: diffDays, daysLeft, isFuture: false };
+}
+
+function isScreenTimeEditable(dateStr) {
+    return getScreenTimeWindowInfo(dateStr).editable;
+}
+
+/* 15-DAY ANSWER WRITING OBTAINED MARKS WINDOW (Today + past 14 days = 15 days total; future locked) */
+function getAnswerMarksWindowInfo(dateStr) {
+    if (!dateStr) return { editable: false, daysAgo: 999, daysLeft: 0, isFuture: false };
+    const realToday = (typeof getRealTodayStr === 'function') ? getRealTodayStr() : TODAY_STR;
+    const dTarget = new Date(dateStr + 'T00:00:00');
+    const dToday = new Date(realToday + 'T00:00:00');
+    const diffDays = Math.round((dToday - dTarget) / 86400000);
+    if (diffDays < 0) {
+        return { editable: false, daysAgo: diffDays, daysLeft: 0, isFuture: true };
+    }
+    const editable = diffDays >= 0 && diffDays < 15;
+    const daysLeft = editable ? (15 - diffDays) : 0;
+    return { editable, daysAgo: diffDays, daysLeft, isFuture: false };
+}
+
+function isAnswerMarksEditable(dateStr) {
+    return getAnswerMarksWindowInfo(dateStr).editable;
+}
+
+/* ACTIVITY COMPLETION TIMESTAMP & AUDIT TRACKER (Used by Daily Report Analytics) */
+function recordActivityTimestamp(rep, itemKey, unitId, unitTitle, itemName, weight, isCompleted, customAction = '') {
+    if (!rep) return;
+    if (!rep.itemTimestamps || typeof rep.itemTimestamps !== 'object') rep.itemTimestamps = {};
+    if (!Array.isArray(rep.activityLog)) rep.activityLog = [];
+    const now = new Date();
+    const timeLabel = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const iso = now.toISOString();
+    const hour = now.getHours();
+
+    if (isCompleted) {
+        rep.itemTimestamps[itemKey] = {
+            itemKey,
+            unitId: unitId || '',
+            unitTitle: unitTitle || '',
+            itemName: itemName || itemKey,
+            weight: typeof weight === 'number' ? weight : 0,
+            time: timeLabel,
+            iso,
+            hour
+        };
+    } else {
+        delete rep.itemTimestamps[itemKey];
+    }
+
+    rep.activityLog.push({
+        id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        itemKey,
+        unitId: unitId || '',
+        unitTitle: unitTitle || '',
+        itemName: itemName || itemKey,
+        weight: typeof weight === 'number' ? weight : 0,
+        action: customAction || (isCompleted ? 'COMPLETED' : 'UNCHECKED'),
+        time: timeLabel,
+        iso,
+        hour
+    });
+    if (rep.activityLog.length > 200) {
+        rep.activityLog = rep.activityLog.slice(-200);
+    }
 }
 
 function calculateTotalStarsEarned() {

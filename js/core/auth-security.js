@@ -964,8 +964,12 @@ async function handleDismissDeviceSubmit(e) {
     if (!keyCheck.ok) { showAmErr(keyCheck.error); return; }
 
     try {
-        await firebaseAuth.signInWithEmailAndPassword(email, pass);
-        const now = Date.now();
+        const cred = await firebaseAuth.signInWithEmailAndPassword(email, pass);
+        if (sovereignAuthState && sovereignAuthState.ownerUid && cred.user && cred.user.uid !== sovereignAuthState.ownerUid) {
+            showAmErr('Access Denied: Signed-in account does not match registered owner UID.');
+            return;
+        }
+        const now = typeof getServerNowMs === 'function' ? getServerNowMs() : Date.now();
         await firebaseDB.ref(`${SOVEREIGN_AUTH_NODE}/sessions/${dismissTargetDeviceId}`).update({
             status: 'TERMINATED',
             terminatedAt: now,
@@ -986,7 +990,8 @@ async function handleDismissDeviceSubmit(e) {
 async function handleForgotKeySubmit(e) {
     e.preventDefault();
     const sec = (sovereignAuthState && sovereignAuthState.security) || {};
-    if (sec.keyLockUntil && sec.keyLockUntil > Date.now()) {
+    const nowServer = typeof getServerNowMs === 'function' ? getServerNowMs() : Date.now();
+    if (sec.keyLockUntil && sec.keyLockUntil > nowServer) {
         showAmErr('50-Day Security Key Change Lock is active. Cannot regenerate key right now.');
         return;
     }
@@ -1002,11 +1007,15 @@ async function handleForgotKeySubmit(e) {
     }
 
     try {
-        await firebaseAuth.signInWithEmailAndPassword(email, pass);
+        const cred = await firebaseAuth.signInWithEmailAndPassword(email, pass);
+        if (sovereignAuthState && sovereignAuthState.ownerUid && cred.user && cred.user.uid !== sovereignAuthState.ownerUid) {
+            showAmErr('Access Denied: Signed-in account does not match registered owner UID.');
+            return;
+        }
         const newKey = generateRandom12CharKey();
         const salt = generateRandomSaltHex();
         const hash = await computeSaltedSha256(salt, newKey);
-        const now = Date.now();
+        const now = typeof getServerNowMs === 'function' ? getServerNowMs() : Date.now();
 
         await firebaseDB.ref(`${SOVEREIGN_AUTH_NODE}/security`).update({
             keySalt: salt,

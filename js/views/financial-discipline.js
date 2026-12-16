@@ -1158,6 +1158,11 @@ function syncPhysicalCashFromCounter() {
         showToast('Physical Cash wallet already matches note counter ✓');
         return;
     }
+    const reason = window.prompt(`Enter reason for Physical Cash reconciliation (${formatINR(prev)} → ${formatINR(counted)}):`, '');
+    if (!reason || reason.trim().length < 3) {
+        showToast('Cash sync cancelled — please enter a brief reconciliation reason.');
+        return;
+    }
     fin.banks.PC.balance = counted;
     appendFinancialLedger({
         scope: 'CASH', accountId: 'PC', accountName: 'Physical Cash (PC)',
@@ -1165,7 +1170,7 @@ function syncPhysicalCashFromCounter() {
         amount: Math.abs(diff),
         balanceAfter: counted,
         category: 'Wallet Denomination Sync',
-        reason: `Cash count reconciliation (${formatINR(prev)} → ${formatINR(counted)})`
+        reason: `${reason.trim()} (${formatINR(prev)} → ${formatINR(counted)})`
     });
     playTacticalSound('tick');
     saveDB(false);
@@ -1227,6 +1232,12 @@ function executeBankTransaction(bankKey) {
     } else if (txType === 'TRANSFER') {
         const destStr = document.getElementById('fin-tx-target')?.value || '';
         const [destKind, destId] = destStr.split(':');
+        const isValidBankDest = (destKind === 'BANK' && fin.banks[destId] && destId !== bankKey);
+        const isValidFundDest = (destKind === 'FUND' && fin.funds[destId]);
+        if (!isValidBankDest && !isValidFundDest) {
+            showToast('Invalid transfer destination selected (cannot transfer to the same account).');
+            return;
+        }
         const nextBal = Math.round((curBal - amount) * 100) / 100;
         if (nextBal < 0) {
             showToast(`Insufficient balance in ${bank.shortName} for transfer.`);
@@ -1284,11 +1295,16 @@ function executeFundAction(fundKey, action) {
     if (action === 'CREDIT') {
         if (srcKey !== 'EXTERNAL' && fin.banks[srcKey]) {
             const b = fin.banks[srcKey];
-            if ((Number(b.balance) || 0) < amount) {
+            const nextBankBal = Math.round(((Number(b.balance) || 0) - amount) * 100) / 100;
+            if (nextBankBal < 0) {
                 showToast(`Insufficient balance in ${b.shortName}.`);
                 return;
             }
-            b.balance = Math.round(((Number(b.balance) || 0) - amount) * 100) / 100;
+            if (typeof b.minBalance === 'number' && nextBankBal < b.minBalance) {
+                const ok = window.confirm(`Warning: This deposit drops ${b.shortName} to ${formatINR(nextBankBal)}, below its mandatory minimum of ${formatINR(b.minBalance)}. Proceed?`);
+                if (!ok) return;
+            }
+            b.balance = nextBankBal;
             appendFinancialLedger({
                 scope: srcKey === 'PC' ? 'CASH' : 'BANK',
                 accountId: srcKey, accountName: `${b.shortName} (${b.fullName})`,

@@ -66,17 +66,17 @@ async function renderMonthlyReport(container) {
         } else if (!isTouched && pct === 0 && !isToday) {
             cellClass = 'tier-untouched-past';
         } else if (!comp.allMandatoryUnitsDone) {
-            // Even if 80%+, missing Mandatory (#1 Science or #8 Parcham) marks incomplete/red
+            // Even if 80%+, missing Mandatory (Exercise Min 10% incl. Boxing & SC, or P2I 25%) marks incomplete/red
             cellClass = 'tier-red';
             failCount++;
             if (pct > 0) {
                 statusTag = `<span class="cal-micro-tag tag-mand-miss" title="Mandatory Activity Incomplete">Mand ✗</span>`;
             }
-        } else if (pct < 33) {
+        } else if (pct < (typeof MINIMUM_PASSING_SCORE === 'number' ? MINIMUM_PASSING_SCORE : 40)) {
             cellClass = 'tier-red';
             failCount++;
         } else if (pct < 60) {
-            // 33% to 59% + Mandatory Completed -> Passing Yellow Tier!
+            // 40% to 59% + Mandatory Completed -> Passing Yellow Tier!
             cellClass = 'tier-yellow-pass';
             yellowPassCount++;
             passedDaysCount++;

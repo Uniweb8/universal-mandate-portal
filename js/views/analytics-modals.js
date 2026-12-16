@@ -129,7 +129,7 @@ function renderExerciseStatsContent(container) {
                 <button type="button" class="btn ${exStatsRange === 'weekly' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="openExerciseStatsModal('weekly')">Last 7 Days</button>
                 <button type="button" class="btn ${exStatsRange === 'monthly' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="openExerciseStatsModal('monthly')">${MONTH_NAMES[calMonth]} ${calYear}</button>
             </div>
-            <span class="mono-pill">EXERCISE &amp; HEALTH = 18.5%</span>
+            <span class="mono-pill">EXERCISE &amp; HEALTH = ${(getActiveMandateSchema().find(u => u.type === 'exercise_complex')?.weight || 15)}%</span>
         </div>
 
         <div class="stats-kpi-grid">
@@ -198,7 +198,7 @@ function renderExerciseStatsContent(container) {
                             <td>${r.walkKm > 0 ? r.walkTimeStr : '-'}</td>
                             <td>${r.medMin ? `${r.medMin}m (${r.medEarned}%)` : '-'}</td>
                             <td>${r.boxMin ? `${r.boxMin}m (${r.boxEarned}%)` : '-'}${r.silverStar ? ' 🥈' : ''}</td>
-                            <td style="font-weight:800; color:var(--navy);">${r.exPct}% / 18.5%</td>
+                            <td style="font-weight:800; color:var(--navy);">${r.exPct}% / ${(getActiveMandateSchema().find(u => u.type === 'exercise_complex')?.weight || 15)}%</td>
                         </tr>
                     `).join('')}
                 </tbody>

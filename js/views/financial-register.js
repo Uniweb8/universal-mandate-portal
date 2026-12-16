@@ -1,7 +1,7 @@
 /* ==========================================================================
-   js/views/financial-register.js — Financial Register Study (Part A Science
-   ₹2,000, Part B P2I ₹4,000, Part C Parcham Classes ₹2,000 • 25/30 Days
-   Auto-Attendance with Exact Timestamp) & Academic Bank Dashboard
+   js/views/financial-register.js — Financial Register Study
+   Part A: StudyIQ P2I Class (₹4,000) • Part B: Mathematical Aptitude & General Science (₹4,000)
+   25/30 Days Auto-Attendance with Exact Timestamp & Academic Bank Dashboard
    ========================================================================== */
 
 let finRegMonth = new Date().getMonth();
@@ -10,30 +10,21 @@ let finRegYear = new Date().getFullYear();
 const FIN_REGISTER_PARTS = [
     {
         part: 'Part A',
-        unitId: 'unit_2_science',
-        title: 'Science',
-        reward: 2000,
-        targetDays: 25,
-        accent: '#0B5ED7',
-        bgSoft: '#EFF6FF'
-    },
-    {
-        part: 'Part B',
         unitId: 'unit_8_p2i',
-        title: 'P2I',
+        title: 'StudyIQ P2I Class',
         reward: 4000,
         targetDays: 25,
         accent: '#7C3AED',
         bgSoft: '#F5F3FF'
     },
     {
-        part: 'Part C',
-        unitId: 'unit_9_parcham',
-        title: 'Parcham Classes',
-        reward: 2000,
+        part: 'Part B',
+        unitId: 'unit_math_science',
+        title: 'Mathematical Aptitude and General Science',
+        reward: 4000,
         targetDays: 25,
-        accent: '#059669',
-        bgSoft: '#ECFDF5'
+        accent: '#0B5ED7',
+        bgSoft: '#EFF6FF'
     }
 ];
 
@@ -58,12 +49,24 @@ function shiftFinRegisterMonth(delta) {
 
 function isPartCompletedOnReport(rep, unitId) {
     if (!rep) return false;
+    const schema = (typeof getActiveMandateSchema === 'function') ? getActiveMandateSchema() : [];
+    const unit = schema.find(u => u.id === unitId);
+    if (unit && typeof getUnitEarnedPercentage === 'function') {
+        const earned = getUnitEarnedPercentage(rep, unit);
+        if (earned >= unit.weight - 0.02) return true;
+    }
     if (rep.checks && rep.checks[unitId] === true) return true;
     if (typeof isLegacyUnitCompleted === 'function' && isLegacyUnitCompleted(rep, unitId)) return true;
     return false;
 }
 
 function getPartTimestampLabel(rep, unitId) {
+    if (rep && rep.itemTimestamps) {
+        const matching = Object.values(rep.itemTimestamps)
+            .filter(t => t && t.unitId === unitId && t.iso)
+            .sort((a, b) => new Date(b.iso) - new Date(a.iso));
+        if (matching.length > 0 && matching[0].time) return matching[0].time;
+    }
     if (rep && rep.unitTimestamps && rep.unitTimestamps[unitId] && rep.unitTimestamps[unitId].time) {
         return rep.unitTimestamps[unitId].time;
     }
@@ -86,7 +89,8 @@ async function renderFinancialRegisterView(container) {
     const monthLabel = `${MONTH_NAMES[finRegMonth]} ${finRegYear}`;
     const lastDateStr = `${daysInMonth} ${MONTH_NAMES[finRegMonth]} ${finRegYear}`;
 
-    const counts = { unit_2_science: 0, unit_8_p2i: 0, unit_9_parcham: 0 };
+    const counts = {};
+    FIN_REGISTER_PARTS.forEach(p => { counts[p.unitId] = 0; });
     const rows = [];
 
     for (let day = 1; day <= daysInMonth; day++) {
@@ -194,9 +198,7 @@ async function renderFinancialRegisterView(container) {
                     <thead>
                         <tr>
                             <th>Date</th>
-                            <th>Part A — Science (₹2,000)</th>
-                            <th>Part B — P2I (₹4,000)</th>
-                            <th>Part C — Parcham Classes (₹2,000)</th>
+                            ${FIN_REGISTER_PARTS.map(p => `<th>${escHtml(p.part)} — ${escHtml(p.title)} (₹${p.reward.toLocaleString('en-IN')})</th>`).join('')}
                         </tr>
                     </thead>
                     <tbody>
