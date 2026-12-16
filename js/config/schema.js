@@ -1,11 +1,12 @@
 /* ==========================================================================
-   js/config/schema.js — Locked 2 Supplementary (17%) + 6 Study Modules (83%)
+   js/config/schema.js — Locked 1 Supplementary (15%) + 5 Study Modules (85%)
    Total = 100.00% | Minimum Passing Score = 40%
-   Mandatory: Exercise & Health (Min 10%), Self Control (2%), StudyIQ P2I (25%)
+   Mandatory: Exercise & Health (Min 10% incl. Boxing 5% & Self Control 1%),
+              StudyIQ P2I Class (25%)
    ========================================================================== */
 
 const MINIMUM_PASSING_SCORE = 40;
-const SELF_CONTROL_WEIGHT = 2.0;
+const SELF_CONTROL_WEIGHT = 1.0;
 const MANDATORY_EXERCISE_MIN_WEIGHT = 10.0;
 const MANDATORY_BOXING_MIN = 20;
 const STUDY_MODULES_LOCKED = true;
@@ -16,12 +17,12 @@ const MONTH_NAMES = [
 ];
 
 const MEDITATION_TIERS = [
-    { min: '0',  weight: 0,    label: '0 Min (0%)' },
-    { min: '5',  weight: 1.25, label: '5 Min (1.25%)' },
-    { min: '10', weight: 2.5,  label: '10 Min (2.5%)' },
-    { min: '15', weight: 3.75, label: '15 Min (3.75%)' },
-    { min: '20', weight: 5.0,  label: '20 Min (5.0% Full ✓)' },
-    { min: '30', weight: 5.0,  label: '30 Min (5.0% Full ✓)' }
+    { min: '0',  weight: 0,   label: '0 Min (0%)' },
+    { min: '5',  weight: 1.0, label: '5 Min (1.0%)' },
+    { min: '10', weight: 2.0, label: '10 Min (2.0%)' },
+    { min: '15', weight: 3.0, label: '15 Min (3.0%)' },
+    { min: '20', weight: 4.0, label: '20 Min (4.0% Full ✓)' },
+    { min: '30', weight: 4.0, label: '30 Min (4.0% Full ✓)' }
 ];
 
 const BOXING_TIERS = [
@@ -48,12 +49,13 @@ const MANDATE_SCHEMA = [
         type: 'exercise_complex',
         mandatory: true,
         mandatoryMinWeight: 10.0,
-        mandatorySlot: 'Min 10% Mandatory (Incl. Boxing 5% Mandatory)',
-        subtitle: 'Running 3 KM (5% • ~25m) • Boxing 20m Mandatory (5%) • Meditation 20m (5%) — ~1 hr 5 min (Separate from Study Time)',
+        mandatorySlot: 'Min 10% Mandatory (Incl. Boxing 5% & Self Control 1% Mandatory)',
+        subtitle: 'Running 3 KM (5% • ~25m) • Boxing 20m Mandatory (5%) • Meditation 20m (4%) • Self Control Mandatory (1%) — ~1 hr 5 min',
         subItems: [
-            { id: 'ex_running',    name: 'Running 3 KM (~25 min)',        weight: 5.0, isRunningSpecial: true },
-            { id: 'ex_boxing',     name: 'Boxing (20 min • Mandatory)',   weight: 5.0, isBoxingSpecial: true, mandatory: true, mandatoryMin: 20 },
-            { id: 'ex_meditation', name: 'Meditation (20 min)',           weight: 5.0, isMeditationSpecial: true }
+            { id: 'ex_running',      name: 'Running 3 KM (~25 min)',        weight: 5.0, isRunningSpecial: true },
+            { id: 'ex_boxing',       name: 'Boxing (20 min • Mandatory)',   weight: 5.0, isBoxingSpecial: true, mandatory: true, mandatoryMin: 20 },
+            { id: 'ex_meditation',   name: 'Meditation (20 min)',           weight: 4.0, isMeditationSpecial: true },
+            { id: 'ex_self_control', name: 'Self Control (Mandatory)',      weight: 1.0, isSelfControlSpecial: true, mandatory: true }
         ]
     },
 
@@ -144,51 +146,59 @@ const MANDATE_SCHEMA = [
     },
 
     /* ======================================================================
-       STUDY MODULE 5: SCIENCE (6% — Direct Topic)
+       STUDY MODULE 5: MATHEMATICAL APTITUDE AND GENERAL SCIENCE (15%)
+       - Mathematical Aptitude (8% — Mon/Wed/Fri Mathematics, Tue/Thu/Sat Reasoning)
+       - General Science (7% — Lecture / Revision)
        ====================================================================== */
     {
-        id: 'unit_2_science',
+        id: 'unit_math_science',
         number: 5,
         codeLabel: '05',
         group: 'study',
-        title: 'Science',
-        weight: 6.0,
-        type: 'direct_topic',
-        timeTarget: '~45–60 min',
-        subtitle: 'Science Lecture (~45–60 min; becomes 25–30 min Science Revision after course completion)',
-        topicPlaceholder: 'Enter Science Lecture / Revision Topic...'
-    },
-
-    /* ======================================================================
-       STUDY MODULE 6: MATHEMATICAL APTITUDE (7% — 3 Days Math / 3 Days Reasoning)
-       ====================================================================== */
-    {
-        id: 'unit_math_aptitude',
-        number: 6,
-        codeLabel: '06',
-        group: 'study',
-        title: 'Mathematical Aptitude',
-        weight: 7.0,
-        type: 'day_schedule_dual',
-        timeTarget: '~45–60 min',
-        subtitle: 'Mon / Wed / Fri: Mathematics (3 Days) • Tue / Thu / Sat: Reasoning (3 Days)',
-        topicPlaceholder: 'Enter Mathematics or Reasoning Topic...',
-        subItems: [
-            { id: 'ma_math',      name: 'Mathematics', scheduleDays: [1, 3, 5], scheduleLabel: 'Mon / Wed / Fri (3 Days)', weight: 7.0 },
-            { id: 'ma_reasoning', name: 'Reasoning',   scheduleDays: [2, 4, 6], scheduleLabel: 'Tue / Thu / Sat (3 Days)', weight: 7.0 }
-        ]
+        title: 'Mathematical Aptitude and General Science',
+        weight: 15.0,
+        type: 'math_science_combo',
+        timeTarget: '~1 hr 30 min – 2 hrs',
+        subtitle: 'Mathematical Aptitude (8% • Mon/Wed/Fri Mathematics & Tue/Thu/Sat Reasoning) • General Science (7%)',
+        topicPlaceholder: 'Enter Mathematics / Reasoning & General Science Topic...',
+        mathAptitude: {
+            weight: 8.0,
+            time: '~45–60 min',
+            items: [
+                {
+                    id: 'ma_math',
+                    name: 'Mathematics',
+                    scheduleDays: [1, 3, 5],
+                    scheduleLabel: 'Monday, Wednesday, Friday (3 Days)',
+                    weight: 8.0
+                },
+                {
+                    id: 'ma_reasoning',
+                    name: 'Reasoning',
+                    scheduleDays: [2, 4, 6],
+                    scheduleLabel: 'Tuesday, Thursday, Saturday (3 Days)',
+                    weight: 8.0
+                }
+            ]
+        },
+        scienceItem: {
+            id: 'sci_general',
+            name: 'General Science (Lecture / Revision)',
+            time: '~45–60 min (25–30 min revision after course completion)',
+            weight: 7.0
+        }
     }
 ];
 
 const UNIVERSAL_SCHEMA_PRESETS = {
     upsc_default: {
-        name: 'Locked Universal Mandate Structure (2 Supplementary + 6 Study = 100%)',
-        description: 'EX Exercise (15%, Min 10% Mandatory) + SC Self Control (2% Mandatory) + 6 Locked Study Modules (83%) • Min Pass: 40%.',
+        name: 'Locked Universal Mandate Structure (1 Supplementary + 5 Study = 100%)',
+        description: 'EX Exercise & Health (15%, Min 10% Mandatory incl. Boxing 5% & Self Control 1%) + 5 Locked Study Modules (85%) • Min Pass: 40%.',
         build: () => JSON.parse(JSON.stringify(MANDATE_SCHEMA))
     }
 };
 
-/* Schema is constitutionally locked to 2 Supplementary + 6 Study Modules (100%) */
+/* Schema is constitutionally locked to 1 Supplementary + 5 Study Modules (100%) */
 function getActiveMandateSchema() {
     return MANDATE_SCHEMA;
 }

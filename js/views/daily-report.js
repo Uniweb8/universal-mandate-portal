@@ -221,15 +221,15 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
 
     const bio = report.bioAudit;
 
-    // RENDER 2 SUPPLEMENTARY MODULES (TOP) + 6 LOCKED STUDY MODULES (1 TO 6)
-    html += `<div class="admin-section-label" style="margin:6px 0 8px 2px;">Supplementary Modules (2) — 17% (Mandatory)</div>`;
+    // RENDER 1 SUPPLEMENTARY MODULE (TOP) + 5 LOCKED STUDY MODULES (1 TO 5)
+    html += `<div class="admin-section-label" style="margin:6px 0 8px 2px;">Supplementary Module (1) — 15% (Mandatory)</div>`;
 
     activeSchema.forEach(unit => {
         const earned = getUnitEarnedPercentage(report, unit);
         const isFull = Math.abs(earned - unit.weight) < 0.02;
         const unitTopicVal = (report.unitNotes && report.unitNotes[unit.id]) ? report.unitNotes[unit.id] : '';
 
-        // SUPPLEMENTARY MODULE 1: EXERCISE & HEALTH (15% — Min 10% Mandatory)
+        // SUPPLEMENTARY MODULE 1: EXERCISE & HEALTH (15% — Min 10% Mandatory incl. Boxing 5% & Self Control 1%)
         if (unit.type === 'exercise_complex') {
             const rData = report.runningData || {};
             const runKmVal = rData.runKm !== '' && rData.runKm !== undefined ? rData.runKm : (rData.totalRunDistanceKm || '');
@@ -238,7 +238,8 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             const boxInfo = getBoxingEarnedInfo(report.boxingMinutes);
             const boxEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_boxing', weight: 5.0 });
             const boxingDone = boxEarned >= 4.99;
-            const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone;
+            const selfCtrlDone = Boolean(bio && bio.selfControl === 'YES');
+            const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone && selfCtrlDone;
 
             let runSummaryText = 'Click to enter Running KM & Time (3 KM = 5% Full • ~25 min)';
             if (parseFloat(runKmVal) > 0 || runEarned > 0) {
@@ -246,8 +247,8 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 runSummaryText = `${runKmVal || '3'} KM (${rData.totalRunTimeMin || 0}m ${rData.totalRunTimeSec || 0}s) • 1.6K: ${rData.run16KmMin || 0}m ${rData.run16KmSec || 0}s • 5K: ${rData.run5KmMin || 0}m ${rData.run5KmSec || 0}s${walkBit}`;
             }
 
-            const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 5.0 });
-            const medLabel = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 5% Full)';
+            const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 4.0 });
+            const medLabel = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 4% Full)';
 
             const boxLabel = report.boxingMinutes !== ''
                 ? `${report.boxingMinutes} Min (${boxInfo.weight}%${boxInfo.silverStar ? ' + Silver Star 🥈' : ''})`
@@ -261,7 +262,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <div class="unit-title-group">
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
-                                <span class="mono-pill ${exMinMet ? 'pill-emerald' : 'pill-crimson'}" id="ex-mand-pill-${domScope}" style="font-size:0.64rem;">MANDATORY • MIN 10% (INCL. BOXING 5%)</span>
+                                <span class="mono-pill ${exMinMet ? 'pill-emerald' : 'pill-crimson'}" id="ex-mand-pill-${domScope}" style="font-size:0.64rem;">MANDATORY • MIN 10% (INCL. BOXING 5% &amp; SELF CONTROL 1%)</span>
                             </div>
                             <p>${escHtml(unit.subtitle)}</p>
                         </div>
@@ -427,6 +428,31 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                 </div>`;
                             }
 
+                            if (sub.isSelfControlSpecial) {
+                                const scYes = bio.selfControl === 'YES';
+                                const scNo = bio.selfControl === 'NO';
+                                return `
+                                <div class="sub-item-row ${scYes ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="grid-column: 1 / -1; flex-wrap:wrap; gap:10px; cursor:default;">
+                                    <div class="sub-item-name" style="cursor:pointer;" onclick="selectBioOption('${dateStr}', 'selfControl', 'YES', '${domScope}')">
+                                        <div class="mandate-checkbox ${scYes ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}"><span class="material-symbols-outlined">check</span></div>
+                                        <div>
+                                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                                <span>Self Control (1%)</span>
+                                                <span class="mono-pill ${scYes ? 'pill-emerald' : 'pill-crimson'}" id="sc-mand-pill-${domScope}" style="font-size:0.62rem; padding:1px 7px;">MANDATORY • 1%</span>
+                                            </div>
+                                            <div style="font-size:0.72rem; color:var(--text-secondary);">Zero Shorts + Zero Porn + Zero Group Fights + 7 hrs Sleep (Full Day)</div>
+                                        </div>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-left:auto;">
+                                        <button type="button" class="select-chip ${scYes ? 'active-green' : ''}" style="padding:5px 12px; font-size:0.76rem;"
+                                            onclick="selectBioOption('${dateStr}', 'selfControl', 'YES', '${domScope}')">Yes (Maintained) • +1%</button>
+                                        <button type="button" class="select-chip ${scNo ? 'active-red' : ''}" style="padding:5px 12px; font-size:0.76rem;"
+                                            onclick="selectBioOption('${dateStr}', 'selfControl', 'NO', '${domScope}')">No • 0%</button>
+                                        <span class="sub-weight" id="sub-w-${domScope}-${sub.id}">${subEarned}% / ${sub.weight}%</span>
+                                    </div>
+                                </div>`;
+                            }
+
                             return `
                             <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" onclick="toggleCheckItem('${dateStr}', '${sub.id}', ${isModal})">
                                 <div class="sub-item-name">
@@ -446,34 +472,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 </div>
             </div>
 
-            <!-- SUPPLEMENTARY MODULE 2 (TOP): SELF CONTROL (2% — 100% MANDATORY) -->
-            <div class="unit-card ${bio.selfControl === 'YES' ? 'completed-unit' : 'mandatory-pending-card'}" id="unit-card-${domScope}-unit_self_control">
-                <div class="unit-card-header" style="cursor:default;">
-                    <div class="unit-left">
-                        <div class="unit-num">SC</div>
-                        <div class="unit-title-group">
-                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <h4>Self Control</h4>
-                                <span class="mono-pill ${bio.selfControl === 'YES' ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.64rem;">MANDATORY • 2% (100%)</span>
-                            </div>
-                            <p>Zero Shorts + Zero Porn + Zero Group Fights + 7 hrs Sleep (Full Day)</p>
-                        </div>
-                    </div>
-                    <div class="unit-right">
-                        <span class="weight-badge ${bio.selfControl === 'YES' ? 'earned' : ''}">${bio.selfControl === 'YES' ? '2%' : '0%'} / 2%</span>
-                    </div>
-                </div>
-                <div class="unit-sub-body" style="padding:10px 16px 14px 28px;">
-                    <div class="chip-row" style="gap:10px;">
-                        <button type="button" class="select-chip ${bio.selfControl === 'YES' ? 'active-green' : ''}" style="padding:7px 16px; font-size:0.82rem;"
-                            onclick="selectBioOption('${dateStr}', 'selfControl', 'YES', '${domScope}')">Yes (Maintained) • +2%</button>
-                        <button type="button" class="select-chip ${bio.selfControl === 'NO' ? 'active-red' : ''}" style="padding:7px 16px; font-size:0.82rem;"
-                            onclick="selectBioOption('${dateStr}', 'selfControl', 'NO', '${domScope}')">No • 0%</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="admin-section-label" style="margin:14px 0 8px 2px;">Study Modules (1 to 6) — 83% (Pure Study ~9 hrs 45 min • Min Pass: 40%)</div>`;
+            <div class="admin-section-label" style="margin:14px 0 8px 2px;">Study Modules (1 to 5) — 85% (Pure Study ~9 hrs 45 min • Min Pass: 40%)</div>`;
         }
 
         // STRUCTURED MULTI-SECTION STUDY MODULES (01 English & Newspaper, 02 StudyIQ P2I, 04 Deep Self-Study)
@@ -529,7 +528,127 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             </div>`;
         }
 
-        // MODULE 06: MATHEMATICAL APTITUDE (7% — Mon/Wed/Fri Mathematics, Tue/Thu/Sat Reasoning)
+        // MODULE 05: MATHEMATICAL APTITUDE (8%) AND GENERAL SCIENCE (7%) = 15%
+        else if (unit.type === 'math_science_combo') {
+            const FULL_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const dow = new Date(dateStr + 'T00:00:00').getDay(); // 0=Sun, 1=Mon..6=Sat
+            const dayName = FULL_DAY_NAMES[dow] || '';
+            const isViewingToday = (dateStr === TODAY_STR);
+            const isMathDay = [1, 3, 5].includes(dow);
+            const isReasoningDay = [2, 4, 6].includes(dow);
+            const scheduledLabel = isMathDay
+                ? 'Mathematics'
+                : (isReasoningDay ? 'Reasoning' : 'Flexible Revision (Sunday)');
+
+            const maCfg = unit.mathAptitude || { weight: 8.0, time: '~45–60 min', items: [] };
+            const maItems = maCfg.items || [];
+            const maEarned = (maItems.some(s => report.checks[s.id] === true) || report.checks['unit_math_aptitude'] === true) ? (maCfg.weight || 8.0) : 0;
+
+            const sciCfg = unit.scienceItem || { id: 'sci_general', name: 'General Science (Lecture / Revision)', time: '~45–60 min', weight: 7.0 };
+            const sciChecked = report.checks[sciCfg.id] === true
+                || (report.checks[sciCfg.id] === undefined && (report.checks['unit_2_science'] === true || isLegacyUnitCompleted(report, 'unit_2_science')));
+
+            html += `
+            <div class="unit-card ${isFull ? 'completed-unit' : ''}" id="unit-card-${domScope}-${unit.id}">
+                <div class="unit-card-header" onclick="toggleUnitMasterAll('${dateStr}', '${unit.id}', ${isModal})">
+                    <div class="unit-left">
+                        <div class="unit-num">${escHtml(unit.codeLabel)}</div>
+                        <div class="unit-title-group">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>${escHtml(unit.title)}</h4>
+                                ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                            </div>
+                            <p>${escHtml(unit.subtitle || '')}</p>
+                        </div>
+                    </div>
+                    <div class="unit-right">
+                        <span class="weight-badge ${isFull ? 'earned' : ''}" id="unit-badge-${domScope}-${unit.id}">${earned}% / ${unit.weight}%</span>
+                        <div class="mandate-checkbox ${isFull ? 'checked' : ''}" id="unit-cb-${domScope}-${unit.id}">
+                            <span class="material-symbols-outlined">check</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="unit-sub-body">
+                    <!-- PART A: MATHEMATICAL APTITUDE (8% — ALTERNATING SCHEDULE) -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span style="font-size:0.78rem; font-weight:800; color:var(--text-primary); letter-spacing:0.02em; text-transform:uppercase;">
+                                1. Mathematical Aptitude
+                            </span>
+                            <span class="mono-pill ${maEarned > 0 ? 'pill-emerald' : ''}" id="ma-earned-pill-${domScope}-${unit.id}" style="font-size:0.64rem;">
+                                ${maEarned}% / ${maCfg.weight}%
+                            </span>
+                        </div>
+                        <span class="mono-pill" style="font-size:0.68rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">
+                            ${isViewingToday ? `Today is ${dayName}` : `Selected Day: ${dayName}`} • Active: <strong>${escHtml(scheduledLabel)}</strong>
+                        </span>
+                    </div>
+
+                    <div class="sub-grid-2col" style="margin-bottom:14px;">
+                        ${maItems.map(sub => {
+                            const checked = !!report.checks[sub.id];
+                            const isScheduledToday = Array.isArray(sub.scheduleDays) && sub.scheduleDays.includes(dow);
+                            const activeBadgeText = isViewingToday
+                                ? `TODAY • ${dayName.toUpperCase()}`
+                                : `${dayName.toUpperCase()} • SCHEDULED`;
+                            return `
+                            <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="${isScheduledToday ? 'border-color:var(--blue); background:#F8FBFF;' : ''}" onclick="toggleCheckItem('${dateStr}', '${sub.id}', ${isModal})">
+                                <div class="sub-item-name">
+                                    <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}">
+                                        <span class="material-symbols-outlined">check</span>
+                                    </div>
+                                    <div>
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <span style="font-weight:700;">${escHtml(sub.name)}</span>
+                                            ${isScheduledToday ? `<span class="mono-pill pill-emerald" style="font-size:0.6rem; padding:1px 7px;">${escHtml(activeBadgeText)}</span>` : ''}
+                                        </div>
+                                        <div style="font-size:0.72rem; color:${isScheduledToday ? 'var(--blue)' : 'var(--text-muted)'}; font-weight:600; margin-top:2px;">
+                                            Days: ${escHtml(sub.scheduleLabel || '')}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="sub-weight">${sub.weight}%</span>
+                            </div>`;
+                        }).join('')}
+                    </div>
+
+                    <!-- PART B: GENERAL SCIENCE (7%) -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <span style="font-size:0.78rem; font-weight:800; color:var(--text-primary); letter-spacing:0.02em; text-transform:uppercase;">
+                            2. General Science
+                        </span>
+                        <span class="mono-pill ${sciChecked ? 'pill-emerald' : ''}" id="sci-earned-pill-${domScope}-${unit.id}" style="font-size:0.64rem;">
+                            ${sciChecked ? sciCfg.weight : 0}% / ${sciCfg.weight}%
+                        </span>
+                    </div>
+
+                    <div class="sub-grid-2col" style="grid-template-columns:1fr;">
+                        <div class="sub-item-row ${sciChecked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sciCfg.id}" onclick="toggleCheckItem('${dateStr}', '${sciCfg.id}', ${isModal})">
+                            <div class="sub-item-name">
+                                <div class="mandate-checkbox ${sciChecked ? 'checked' : ''}" id="sub-cb-${domScope}-${sciCfg.id}">
+                                    <span class="material-symbols-outlined">check</span>
+                                </div>
+                                <div>
+                                    <div style="font-weight:700;">${escHtml(sciCfg.name)}</div>
+                                    ${sciCfg.time ? `<div style="font-size:0.71rem; color:var(--text-muted); font-weight:600;">Target Time: ${escHtml(sciCfg.time)}</div>` : ''}
+                                </div>
+                            </div>
+                            <span class="sub-weight">${sciCfg.weight}%</span>
+                        </div>
+                    </div>
+
+                    <div class="topic-entry-bar" style="margin-top:10px;">
+                        <span class="sub-branch-arrow" aria-hidden="true">↳</span>
+                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input"
+                            placeholder="${escHtml(unit.topicPlaceholder || 'Enter Mathematics / Reasoning & General Science topic...')}"
+                            value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
+                        <button type="button" class="btn btn-outline btn-sm sub-revise-btn" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // LEGACY DAY-SCHEDULE DUAL MODULE (Backward Compatibility)
         else if (unit.type === 'day_schedule_dual') {
             const dow = new Date(dateStr + 'T00:00:00').getDay(); // 0=Sun,1=Mon..6=Sat
             html += `
@@ -1047,22 +1166,22 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
         const runKmVal = rData.runKm !== '' && rData.runKm !== undefined ? rData.runKm : (rData.totalRunDistanceKm || '');
         if (parseFloat(runKmVal) > 0 || getRunningCapEarnedWeight(report) > 0) {
             const walkBit = parseFloat(rData.walkKm) > 0 ? ` • Walk: ${rData.walkKm} KM (${rData.walkTimeMin || 0}m)` : '';
-            runSubTextEl.textContent = `${runKmVal || '5'} KM (${rData.totalRunTimeMin || 0}m ${rData.totalRunTimeSec || 0}s) • 1.6K: ${rData.run16KmMin || 0}m ${rData.run16KmSec || 0}s • 5K: ${rData.run5KmMin || 0}m ${rData.run5KmSec || 0}s${walkBit}`;
+            runSubTextEl.textContent = `${runKmVal || '3'} KM (${rData.totalRunTimeMin || 0}m ${rData.totalRunTimeSec || 0}s) • 1.6K: ${rData.run16KmMin || 0}m ${rData.run16KmSec || 0}s • 5K: ${rData.run5KmMin || 0}m ${rData.run5KmSec || 0}s${walkBit}`;
         } else {
-            runSubTextEl.textContent = 'Click to enter Running KM & Time (Min 3 KM → Up to 10%)';
+            runSubTextEl.textContent = 'Click to enter Running KM & Time (3 KM = 5% Full • ~25 min)';
         }
     }
 
     const medSubTextEl = document.getElementById(`meditation-summary-subtext-${domScope}`);
     if (medSubTextEl) {
-        const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 5.0 });
-        medSubTextEl.textContent = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 5% Full)';
+        const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 4.0 });
+        medSubTextEl.textContent = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 4% Full)';
     }
 
     const boxSubTextEl = document.getElementById(`boxing-summary-subtext-${domScope}`);
     if (boxSubTextEl) {
         const boxInfo = getBoxingEarnedInfo(report.boxingMinutes);
-        boxSubTextEl.textContent = report.boxingMinutes !== '' ? `${report.boxingMinutes} Min (${boxInfo.weight}%${boxInfo.silverStar ? ' + Silver Star 🥈' : ''})` : 'Click to enter Boxing minutes';
+        boxSubTextEl.textContent = report.boxingMinutes !== '' ? `${report.boxingMinutes} Min (${boxInfo.weight}%${boxInfo.silverStar ? ' + Silver Star 🥈' : ''})` : 'Click to enter Boxing minutes (20 Min = 5% Full)';
     }
 
     getActiveMandateSchema().forEach(unit => {
@@ -1075,12 +1194,15 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
             if (unit.type === 'exercise_complex') {
                 const boxEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_boxing', weight: 5.0 });
                 const boxingDone = boxEarned >= 4.99;
-                const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone;
+                const selfCtrlDone = Boolean(report.bioAudit && report.bioAudit.selfControl === 'YES');
+                const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone && selfCtrlDone;
                 cardEl.classList.toggle('mandatory-pending-card', !exMinMet);
                 const exPill = document.getElementById(`ex-mand-pill-${domScope}`);
                 if (exPill) exPill.className = `mono-pill ${exMinMet ? 'pill-emerald' : 'pill-crimson'}`;
                 const boxPill = document.getElementById(`box-mand-pill-${domScope}`);
                 if (boxPill) boxPill.className = `mono-pill ${boxingDone ? 'pill-emerald' : 'pill-crimson'}`;
+                const scPill = document.getElementById(`sc-mand-pill-${domScope}`);
+                if (scPill) scPill.className = `mono-pill ${selfCtrlDone ? 'pill-emerald' : 'pill-crimson'}`;
             } else if (unit.mandatory) {
                 cardEl.classList.toggle('mandatory-pending-card', !isFull);
             }
@@ -1104,6 +1226,31 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
                     wEl.textContent = `${subEarned}% / ${sub.weight}%${arrow}`;
                 }
             });
+        } else if (unit.type === 'math_science_combo') {
+            const maCfg = unit.mathAptitude || { weight: 8.0, items: [] };
+            const maItems = maCfg.items || [];
+            maItems.forEach(item => {
+                const checked = !!report.checks[item.id];
+                document.getElementById(`sub-row-${domScope}-${item.id}`)?.classList.toggle('checked-row', checked);
+                document.getElementById(`sub-cb-${domScope}-${item.id}`)?.classList.toggle('checked', checked);
+            });
+            const maEarned = (maItems.some(s => report.checks[s.id] === true) || report.checks['unit_math_aptitude'] === true) ? (maCfg.weight || 8.0) : 0;
+            const maPill = document.getElementById(`ma-earned-pill-${domScope}-${unit.id}`);
+            if (maPill) {
+                maPill.textContent = `${maEarned}% / ${maCfg.weight}%`;
+                maPill.className = `mono-pill ${maEarned > 0 ? 'pill-emerald' : ''}`;
+            }
+
+            const sciCfg = unit.scienceItem || { id: 'sci_general', weight: 7.0 };
+            const sciChecked = report.checks[sciCfg.id] === true
+                || (report.checks[sciCfg.id] === undefined && (report.checks['unit_2_science'] === true || isLegacyUnitCompleted(report, 'unit_2_science')));
+            document.getElementById(`sub-row-${domScope}-${sciCfg.id}`)?.classList.toggle('checked-row', sciChecked);
+            document.getElementById(`sub-cb-${domScope}-${sciCfg.id}`)?.classList.toggle('checked', sciChecked);
+            const sciPill = document.getElementById(`sci-earned-pill-${domScope}-${unit.id}`);
+            if (sciPill) {
+                sciPill.textContent = `${sciChecked ? sciCfg.weight : 0}% / ${sciCfg.weight}%`;
+                sciPill.className = `mono-pill ${sciChecked ? 'pill-emerald' : ''}`;
+            }
         } else if (unit.type === 'subitems_checklist' || unit.type === 'day_schedule_dual') {
             (unit.subItems || []).forEach(item => {
                 const checked = !!report.checks[item.id];
@@ -1209,7 +1356,22 @@ function toggleUnitMasterAll(dateStr, unitId, isModal) {
     if (!unit) return;
 
     const turnOn = getUnitEarnedPercentage(rep, unit) < unit.weight - 0.02;
-    if (unit.type === 'objective_split') {
+    if (unit.type === 'math_science_combo') {
+        const dow = new Date(dateStr + 'T00:00:00').getDay();
+        const maItems = (unit.mathAptitude && unit.mathAptitude.items) || [];
+        const sciId = (unit.scienceItem && unit.scienceItem.id) || 'sci_general';
+        if (turnOn) {
+            const todayItem = maItems.find(s => Array.isArray(s.scheduleDays) && s.scheduleDays.includes(dow)) || maItems[0];
+            if (todayItem) rep.checks[todayItem.id] = true;
+            rep.checks[sciId] = true;
+        } else {
+            maItems.forEach(s => { rep.checks[s.id] = false; });
+            rep.checks[sciId] = false;
+            rep.checks['unit_2_science'] = false;
+            rep.checks['unit_math_aptitude'] = false;
+        }
+        rep.checks[unit.id] = turnOn;
+    } else if (unit.type === 'objective_split') {
         [...(unit.primaryItems || []), ...(unit.mainItems || [])].forEach(i => { rep.checks[i.id] = turnOn; });
         rep.checks[unit.id] = turnOn;
     } else if (unit.subItems) {
@@ -1237,6 +1399,7 @@ function toggleGroupMaster(dateStr, groupType, isModal) {
         rep.runningData.runningCapTier = turnOn ? '3KM' : '';
         rep.meditationMinutes = turnOn ? '20' : '';
         rep.boxingMinutes = turnOn ? '20' : '';
+        if (rep.bioAudit) rep.bioAudit.selfControl = turnOn ? 'YES' : '';
         if (turnOn && !rep.wakeupLog) rep.wakeupLog = '05:00 AM';
         playTacticalSound('tick');
         saveDB(false);
@@ -1254,6 +1417,7 @@ function markAllUnits(dateStr, state, isModal) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const dow = new Date(dateStr + 'T00:00:00').getDay();
     getActiveMandateSchema().forEach(unit => {
         if (unit.type === 'exercise_complex') {
             unit.subItems.forEach(s => { rep.checks[s.id] = state; });
@@ -1263,6 +1427,20 @@ function markAllUnits(dateStr, state, isModal) {
             rep.meditationMinutes = state ? '20' : '';
             rep.boxingMinutes = state ? '20' : '';
             if (state && !rep.wakeupLog) rep.wakeupLog = '05:00 AM';
+        } else if (unit.type === 'math_science_combo') {
+            const maItems = (unit.mathAptitude && unit.mathAptitude.items) || [];
+            const sciId = (unit.scienceItem && unit.scienceItem.id) || 'sci_general';
+            if (state) {
+                const todayItem = maItems.find(s => Array.isArray(s.scheduleDays) && s.scheduleDays.includes(dow)) || maItems[0];
+                if (todayItem) rep.checks[todayItem.id] = true;
+                rep.checks[sciId] = true;
+            } else {
+                maItems.forEach(s => { rep.checks[s.id] = false; });
+                rep.checks[sciId] = false;
+                rep.checks['unit_2_science'] = false;
+                rep.checks['unit_math_aptitude'] = false;
+            }
+            rep.checks[unit.id] = state;
         } else if (unit.type === 'objective_split') {
             [...(unit.primaryItems || []), ...(unit.mainItems || [])].forEach(i => { rep.checks[i.id] = state; });
             rep.checks[unit.id] = state;
@@ -1485,6 +1663,9 @@ function selectBioOption(dateStr, fieldKey, val, domScope) {
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.bioAudit[fieldKey] = (rep.bioAudit[fieldKey] === val) ? '' : val;
+    if (fieldKey === 'selfControl') {
+        rep.checks['ex_self_control'] = (rep.bioAudit.selfControl === 'YES');
+    }
     playTacticalSound('tick');
     saveDB(false);
     const newPct = calculateReportPercentage(dateStr);

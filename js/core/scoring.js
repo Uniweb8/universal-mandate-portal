@@ -7,10 +7,10 @@ function getMeditationEarnedWeight(minutesStr) {
     if (minutesStr === '' || minutesStr === null || minutesStr === undefined) return 0;
     const m = parseFloat(minutesStr);
     if (isNaN(m) || m <= 0) return 0;
-    if (m >= 20) return 5.0;
-    if (m >= 15) return 3.75;
-    if (m >= 10) return 2.5;
-    if (m >= 5)  return 1.25;
+    if (m >= 20) return 4.0;
+    if (m >= 15) return 3.0;
+    if (m >= 10) return 2.0;
+    if (m >= 5)  return 1.0;
     return 0;
 }
 
@@ -58,6 +58,9 @@ function getExerciseSubItemEarnedWeight(rep, sub) {
             return getBoxingEarnedInfo(rep.boxingMinutes).weight;
         }
         return rep.checks && rep.checks['ex_boxing'] ? sub.weight : 0;
+    }
+    if (sub.id === 'ex_self_control') {
+        return getSelfControlEarnedWeight(rep);
     }
     return rep.checks && rep.checks[sub.id] ? sub.weight : 0;
 }
@@ -118,6 +121,20 @@ function getUnitEarnedPercentage(report, unit) {
         return anyChecked ? unit.weight : 0;
     }
 
+    if (unit.type === 'math_science_combo') {
+        let sum = 0;
+        const maCfg = unit.mathAptitude || { weight: 8.0, items: [] };
+        const maDone = (maCfg.items || []).some(s => rep.checks[s.id] === true) || rep.checks['unit_math_aptitude'] === true;
+        if (maDone) sum += (maCfg.weight || 8.0);
+
+        const sciCfg = unit.scienceItem || { id: 'sci_general', weight: 7.0 };
+        const sciDone = rep.checks[sciCfg.id] === true
+            || (rep.checks[sciCfg.id] === undefined && (rep.checks['unit_2_science'] === true || isLegacyUnitCompleted(rep, 'unit_2_science')));
+        if (sciDone) sum += (sciCfg.weight || 7.0);
+
+        return Math.min(unit.weight, Math.round(sum * 100) / 100);
+    }
+
     if (unit.type === 'answer_writing') {
         const aw = rep.answerWriting || {};
         if (Array.isArray(unit.subItems) && unit.subItems.length > 0) {
@@ -148,7 +165,7 @@ function calculateMobileScreenPenalty() {
 }
 
 function getSelfControlEarnedWeight(rep) {
-    const scWeight = typeof SELF_CONTROL_WEIGHT === 'number' ? SELF_CONTROL_WEIGHT : 2.0;
+    const scWeight = typeof SELF_CONTROL_WEIGHT === 'number' ? SELF_CONTROL_WEIGHT : 1.0;
     return (rep && rep.bioAudit && rep.bioAudit.selfControl === 'YES') ? scWeight : 0;
 }
 
@@ -161,7 +178,6 @@ function calculateRawReportPercentage(dateStr) {
     getActiveMandateSchema().forEach(unit => {
         total += getUnitEarnedPercentage(rep, unit);
     });
-    total += getSelfControlEarnedWeight(rep);
     return Math.min(100, Math.round(total * 100) / 100);
 }
 
@@ -170,11 +186,10 @@ function calculateReportPercentage(dateStr) {
 }
 
 /* ==========================================================================
-   MANDATORY COMPLIANCE ENGINE (4 Requirements:
-   1. EX. Exercise & Health (Minimum 10% out of 15% — Running/Boxing/Meditation)
-   2. SC. Self Control (Yes Maintained — 2% Mandatory)
-   3. 02. StudyIQ P2I Class (25% Mandatory — Floor Rule)
-   4. Minimum Daily Passing Score: 40% [39% = FAIL, 40%+ = PASS])
+   MANDATORY COMPLIANCE ENGINE (3 Requirements:
+   1. EX. Exercise & Health (Min 10% out of 15% — Incl. Boxing 5% & Self Control 1% Mandatory)
+   2. 02. StudyIQ P2I Class (25% Mandatory — Floor Rule)
+   3. Minimum Daily Passing Score: 40% [39% = FAIL, 40%+ = PASS])
    ========================================================================== */
 function evaluateMandatoryCompliance(dateStr) {
     const scorePct = calculateReportPercentage(dateStr);
@@ -185,42 +200,33 @@ function evaluateMandatoryCompliance(dateStr) {
 
     const unitStatuses = [];
 
-    // 1. Mandatory Exercise & Health (Min 10% out of 15%, including Mandatory Boxing 5% / 20+ min)
+    // 1. Mandatory Exercise & Health (Min 10% out of 15%, including Mandatory Boxing 5% & Self Control 1%)
     const exUnit = schema.find(u => u.type === 'exercise_complex');
     if (exUnit) {
         const exEarned = getUnitEarnedPercentage(rep, exUnit);
         const exReq = typeof exUnit.mandatoryMinWeight === 'number' ? exUnit.mandatoryMinWeight : minExWeight;
         const boxEarned = getExerciseSubItemEarnedWeight(rep, { id: 'ex_boxing', weight: 5.0 });
         const boxingDone = boxEarned >= 4.99;
-        const exDone = (exEarned >= (exReq - 0.01)) && boxingDone;
+        const selfCtrlDone = Boolean(rep.bioAudit && rep.bioAudit.selfControl === 'YES');
+        const exDone = (exEarned >= (exReq - 0.01)) && boxingDone && selfCtrlDone;
+        const pendingParts = [];
+        if (!boxingDone) pendingParts.push('Boxing 5% Pending');
+        if (!selfCtrlDone) pendingParts.push('Self Control 1% Pending');
         unitStatuses.push({
             id: exUnit.id,
             num: 'EX',
-            label: `EX. Exercise (Min ${exReq}% • Boxing 5%)`,
+            label: `EX. Exercise (Min ${exReq}% • Boxing 5% • Self Control 1%)`,
             codeLabel: 'EX',
-            title: !boxingDone
-                ? `Exercise & Health (${exEarned}% / Min ${exReq}% • Boxing 5% Pending)`
-                : `Exercise & Health (${exEarned}% / Min ${exReq}% • Boxing ✓)`,
-            slot: `Min ${exReq}% Incl. Boxing 5%`,
+            title: pendingParts.length > 0
+                ? `Exercise & Health (${exEarned}% / Min ${exReq}% • ${pendingParts.join(', ')})`
+                : `Exercise & Health (${exEarned}% / Min ${exReq}% • Boxing ✓ • Self Control ✓)`,
+            slot: `Min ${exReq}% Incl. Boxing 5% & Self Control 1%`,
             weight: exReq,
             done: exDone
         });
     }
 
-    // 2. Mandatory Self Control (2%)
-    const selfCtrlDone = Boolean(rep.bioAudit && rep.bioAudit.selfControl === 'YES');
-    unitStatuses.push({
-        id: 'unit_self_control',
-        num: 'SC',
-        label: 'SC. Self Control (2%)',
-        codeLabel: 'SC',
-        title: 'Self Control (2%)',
-        slot: '100% Mandatory Discipline',
-        weight: typeof SELF_CONTROL_WEIGHT === 'number' ? SELF_CONTROL_WEIGHT : 2.0,
-        done: selfCtrlDone
-    });
-
-    // 3. Mandatory Study Modules (StudyIQ P2I Class 25%)
+    // 2. Mandatory Study Modules (StudyIQ P2I Class 25%)
     schema.filter(u => u.mandatory && u.type !== 'exercise_complex').forEach(u => {
         const earned = getUnitEarnedPercentage(rep, u);
         const done = earned >= (u.weight - 0.02);

@@ -109,7 +109,7 @@ function autoBalanceDraftSchemaTo100() {
 
 function addNewCustomStudyModule() {
     if (typeof STUDY_MODULES_LOCKED !== 'undefined' && STUDY_MODULES_LOCKED) {
-        showToast('Locked: No additional study modules can be added (2 Supplementary + 6 Study Modules fixed at 100%).');
+        showToast('Locked: No additional study modules can be added (1 Supplementary + 5 Study Modules fixed at 100%).');
         return;
     }
     const nextNum = draftCustomSchema.length + 1;
@@ -180,7 +180,7 @@ function renderModuleCustomizerEditor() {
                 ${isExact ? 'Total Weightage: 100.00% ✓ Ready to Save' : `Total Weightage: ${total}% (Need ${total < 100 ? '+' : ''}${Math.round((100 - total) * 100) / 100}%)`}
             </span>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-sm" disabled title="Locked: 2 Supplementary + 6 Study Modules (100% Fixed)">
+                <button type="button" class="btn btn-outline btn-sm" disabled title="Locked: 1 Supplementary + 5 Study Modules (100% Fixed)">
                     <span class="material-symbols-outlined">lock</span> Add Module (Locked)
                 </button>
                 <button type="button" class="btn btn-danger-outline btn-sm" onclick="resetCustomSchemaToDefault()">
