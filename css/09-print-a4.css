@@ -96,8 +96,13 @@
     .sticky-progress-wrapper {
         position: static !important;
     }
-    .unit-card, .bio-block, .a4-paper, .charter-parchment-card, .weekly-day-row, .stats-kpi-card {
+    .unit-card, .bio-block, .a4-paper, .charter-parchment-card, .weekly-day-row, .stats-kpi-card,
+    .dra-kpi-card, .dra-charts-grid > .surface-card, .dra-flowchart, .dra-flow-node, .dra-table-box-wrap, .dra-table-box tr {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+    }
+    .dra-table-box-wrap {
+        max-height: none !important;
+        overflow: visible !important;
     }
 }

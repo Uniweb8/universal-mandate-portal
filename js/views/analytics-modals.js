@@ -92,9 +92,15 @@ function renderExerciseStatsContent(container) {
         const prevRunKm = parseFloat(prevRep.runningData.runKm || prevRep.runningData.totalRunDistanceKm) || 0;
         const gapKm = (runKm - prevRunKm).toFixed(2);
 
+        const paceMinPerKm = (runKm > 0 && runSec > 0) ? (runSec / 60 / runKm) : 0;
+        const paceStr = paceMinPerKm > 0
+            ? `${Math.floor(paceMinPerKm)}:${String(Math.round((paceMinPerKm % 1) * 60)).padStart(2, '0')}/km`
+            : '-';
+
         return {
             ds, runKm, walkKm, gapKm,
             totRunTimeStr: formatSecToHMS(runSec),
+            paceStr,
             walkTimeStr: formatSecToHMS(walkSec),
             s16kStr: formatSecToHMS(s16kSec),
             s5kStr: formatSecToHMS(s5kSec),
@@ -104,7 +110,7 @@ function renderExerciseStatsContent(container) {
             boxMin,
             boxEarned: boxInfo.weight,
             silverStar: boxInfo.silverStar,
-            wakeup: rep.checks['ex_wakeup'] ? (rep.wakeupLog || 'Done') : '-',
+            selfCtrl: (rep.bioAudit && rep.bioAudit.selfControl) ? rep.bioAudit.selfControl : '-',
             exPct: getUnitEarnedPercentage(rep, getActiveMandateSchema()[0] || MANDATE_SCHEMA[0])
         };
     });
@@ -125,9 +131,11 @@ function renderExerciseStatsContent(container) {
 
     container.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn ${exStatsRange === 'weekly' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="openExerciseStatsModal('weekly')">Last 7 Days</button>
                 <button type="button" class="btn ${exStatsRange === 'monthly' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="openExerciseStatsModal('monthly')">${MONTH_NAMES[calMonth]} ${calYear}</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeOverlay('exercise-stats-overlay'); openScreenTimeStatsModal();">Screen Analytics →</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeOverlay('exercise-stats-overlay'); openAnswerWritingBoardModal();">Answer Board →</button>
             </div>
             <span class="mono-pill">EXERCISE &amp; HEALTH = ${(getActiveMandateSchema().find(u => u.type === 'exercise_complex')?.weight || 15)}%</span>
         </div>
@@ -180,18 +188,18 @@ function renderExerciseStatsContent(container) {
             <table class="stats-box-table">
                 <thead>
                     <tr>
-                        <th>Date</th><th>Wakeup</th><th>Run KM</th><th>Run Time</th>
+                        <th>Date</th><th>Self Ctrl</th><th>Run KM</th><th>Run Time &amp; Pace</th>
                         <th>1.6K Split</th><th>5K Split</th><th>Walk KM</th><th>Walk Time</th>
                         <th>Meditation</th><th>Boxing</th><th>Earned</th>
                     </tr>
                 </thead>
                 <tbody>
                     ${rows.map(r => `
-                        <tr>
+                        <tr style="cursor:pointer;" onclick="closeOverlay('exercise-stats-overlay'); openDailyReportAnalyticsPage('${r.ds}');" title="Click to open Daily Report Analytics for ${r.ds}">
                             <td style="font-weight:800;">${formatShortDate(r.ds)}</td>
-                            <td>${escHtml(r.wakeup)}</td>
+                            <td><span class="mono-pill ${r.selfCtrl === 'YES' ? 'pill-emerald' : (r.selfCtrl === 'NO' ? 'pill-crimson' : '')}" style="font-size:0.65rem;">${escHtml(r.selfCtrl)}</span></td>
                             <td style="font-weight:800; color:var(--emerald);">${r.runKm} KM</td>
-                            <td>${r.totRunTimeStr}</td>
+                            <td>${r.totRunTimeStr}${r.paceStr !== '-' ? ` <small style="color:var(--blue); font-weight:700;">(${r.paceStr})</small>` : ''}</td>
                             <td>${r.s16kStr}</td>
                             <td>${r.s5kStr}</td>
                             <td style="color:var(--blue); font-weight:700;">${r.walkKm > 0 ? r.walkKm + ' KM' : '-'}</td>

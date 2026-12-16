@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sovereign_auth": {
+      ".read": true,
+      "registered": {
+        ".write": "!data.exists() || (auth != null && auth.uid == root.child('sovereign_auth/ownerUid').val())",
+        ".validate": "newData.isBoolean() && (!data.exists() || newData.val() === true)"
+      },
+      "ownerUid": {
+        ".write": "!data.exists()",
+        ".validate": "newData.isString()"
+      },
+      "profile": {
+        ".write": "root.child('sovereign_auth/registered').val() != true || (auth != null && auth.uid == root.child('sovereign_auth/ownerUid').val())"
+      },
+      "security": {
+        ".write": "root.child('sovereign_auth/registered').val() != true || (auth != null && auth.uid == root.child('sovereign_auth/ownerUid').val())"
+      },
+      "sessions": {
+        ".write": true
+      },
+      "recovery": {
+        ".write": true
+      }
+    },
+    "universal_sovereign_mandate_v5": {
+      ".read": true,
+      ".write": true,
+      ".validate": "newData.hasChildren(['reports'])"
+    },
+    "iirs_portal_v1": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

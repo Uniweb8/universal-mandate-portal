@@ -167,23 +167,24 @@ async function renderFinancialRegisterView(container) {
             }).join('')}
         </div>
 
-        <!-- MONTH-END PARLIAMENTARY BILL & 48-HOUR ACADEMIC BANK PIPELINE (ON PROCESS) -->
+        <!-- MONTH-END PARLIAMENTARY BILL & ACADEMIC BANK PIPELINE -->
         <div class="surface-card fin-reg-pipeline-card">
             <div class="frp-pipe-head">
                 <div>
-                    <span class="mono-pill pill-gold">ON PROCESS • PARLIAMENT &amp; SUPREME COURT PIPELINE</span>
+                    <span class="mono-pill pill-emerald">LIVE • PARLIAMENT &amp; ACADEMIC BANK PIPELINE</span>
                     <h3 style="margin-top:4px; color:var(--navy);">Month-End Reward Bill &amp; Academic Bank Credit (${escHtml(lastDateStr)})</h3>
-                    <p class="muted-sub">Eligible Reward This Month: <strong>₹${eligibleRewardTotal.toLocaleString('en-IN')}</strong> / ₹8,000 • Detailed voting &amp; proceedings will be activated in the next phase.</p>
+                    <p class="muted-sub">Eligible Reward This Month: <strong>₹${eligibleRewardTotal.toLocaleString('en-IN')}</strong> / ₹8,000 • Introduces a Treasury Reward Bill and logs credit into Academic Bank.</p>
                 </div>
-                <button type="button" class="btn btn-gold btn-sm" disabled title="On Process — Parliamentary Voting Engine Coming Next">
-                    <span class="material-symbols-outlined">gavel</span> Introduce Bill (On Process)
+                <button type="button" class="btn btn-gold btn-sm" ${eligibleRewardTotal <= 0 ? 'disabled title="Complete 25/30 days in Part A or Part B to unlock"' : ''}
+                    onclick="introduceFinancialRegisterRewardBill(${finRegYear}, ${finRegMonth}, ${eligibleRewardTotal})">
+                    <span class="material-symbols-outlined">gavel</span> Introduce Reward Bill (₹${eligibleRewardTotal.toLocaleString('en-IN')})
                 </button>
             </div>
             <div class="frp-steps-row">
                 <div class="frp-step"><span>1</span><strong>25/30 Attendance</strong><small>Auto-tracked via Daily Report</small></div>
-                <div class="frp-step"><span>2</span><strong>Parliament Bill</strong><small>Auto-queued on ${escHtml(lastDateStr)} (On Process)</small></div>
-                <div class="frp-step"><span>3</span><strong>Supreme Court Order</strong><small>Review &amp; Acceptance (On Process)</small></div>
-                <div class="frp-step"><span>4</span><strong>48h Check → Academic Bank</strong><small>24h + 24h Credit Window (On Process)</small></div>
+                <div class="frp-step"><span>2</span><strong>Parliament Bill</strong><small>Logged in General Assembly</small></div>
+                <div class="frp-step"><span>3</span><strong>Supreme Court Order</strong><small>Review &amp; Clearance</small></div>
+                <div class="frp-step"><span>4</span><strong>Academic Bank Credit</strong><small>Synced to Academic Vault</small></div>
             </div>
         </div>
 
@@ -245,9 +246,9 @@ async function renderAcademicBankView(container) {
                         <img src="assets/state-emblem-india.svg" alt="State Emblem of India">
                     </div>
                     <div>
-                        <span class="bth-pill">SOVEREIGN ACADEMIC TREASURY • ON PROCESS</span>
+                        <span class="bth-pill">SOVEREIGN ACADEMIC TREASURY • LIVE</span>
                         <h1 class="bth-title">Academic Bank</h1>
-                        <p class="bth-tagline">Receives verified Financial Register Study rewards (Part A, B &amp; C) • Official Transfer to SBI via Parliament &amp; Supreme Court</p>
+                        <p class="bth-tagline">Receives verified Financial Register Study rewards (Part A &amp; Part B) • Official Transfer to SBI via Parliament &amp; Supreme Court</p>
                     </div>
                 </div>
                 <div class="bth-balance-panel">
@@ -272,21 +273,22 @@ async function renderAcademicBankView(container) {
                 </div>
                 <div class="bth-stat-chip">
                     <span>SYSTEM STATUS</span>
-                    <strong>On Process</strong>
+                    <strong>Live Synced</strong>
                 </div>
             </div>
         </div>
 
-        <!-- OFFICIAL SBI TRANSFER WORKFLOW (ON PROCESS) -->
+        <!-- OFFICIAL SBI TRANSFER WORKFLOW -->
         <div class="surface-card acad-bank-workflow-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
                 <div>
-                    <span class="mono-pill pill-gold">ON PROCESS • NEXT PHASE ACTIVATION</span>
+                    <span class="mono-pill pill-emerald">LIVE • ACADEMIC BANK → OFFICIAL SBI TRANSFER</span>
                     <h3 style="margin-top:4px; color:var(--navy);">Transfer Funds from Academic Bank → Official SBI Account</h3>
-                    <p class="muted-sub">Withdrawals from Academic Bank to SBI follow General Assembly Bill introduction, Parliamentary Voting &amp; Supreme Court final order.</p>
+                    <p class="muted-sub">Creates an official Parliamentary Transfer Bill and credits your SBI Bank balance &amp; Master Ledger.</p>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" disabled>
-                    <span class="material-symbols-outlined">account_balance</span> Introduce SBI Transfer Bill (On Process)
+                <button type="button" class="btn btn-primary btn-sm" ${ab.balance <= 0 ? 'disabled title="No available Academic Bank balance to transfer"' : ''}
+                    onclick="introduceAcademicBankSbiTransferBill()">
+                    <span class="material-symbols-outlined">account_balance</span> Introduce SBI Transfer Bill
                 </button>
             </div>
 
@@ -326,4 +328,105 @@ async function renderAcademicBankView(container) {
             `}
         </div>
     `;
+}
+
+/* LIVE TREASURY BILL & SBI TRANSFER PIPELINE HANDLERS (#3) */
+function introduceFinancialRegisterRewardBill(year, month, amount) {
+    if (!amount || amount <= 0) {
+        showToast('No eligible reward yet — reach 25/30 days in Part A or Part B first.');
+        return;
+    }
+    const ymKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+    const ab = getAcademicBankDB();
+    if ((ab.ledger || []).some(l => l.ymKey === ymKey && l.type === 'REWARD_CREDIT')) {
+        showToast(`Reward Bill for ${MONTH_NAMES[month]} ${year} has already been credited.`);
+        return;
+    }
+    const ok = window.confirm(`Introduce Month-End Reward Bill for ${MONTH_NAMES[month]} ${year} (₹${amount.toLocaleString('en-IN')}) into Parliament & credit Academic Bank?`);
+    if (!ok) return;
+
+    const nowMs = typeof getServerNowMs === 'function' ? getServerNowMs() : Date.now();
+    if (!Array.isArray(portalDB.parliamentBills)) portalDB.parliamentBills = [];
+    portalDB.parliamentBills.unshift({
+        id: 'bill_finreg_' + nowMs,
+        category: 'Financial Treasury',
+        majorityType: 'SIMPLE',
+        code: `FIN-REG-${ymKey}`,
+        title: `Study Attendance Reward Credit — ${MONTH_NAMES[month]} ${year} (₹${amount.toLocaleString('en-IN')})`,
+        content: `Verified 25/30-day attendance reward credit of ₹${amount.toLocaleString('en-IN')} from Financial Register Study to Academic Bank.`,
+        createdAt: nowMs,
+        createdDateStr: getRealTodayStr(),
+        stage: 'GA_READING_3M',
+        stageStartedAt: nowMs,
+        stageEndsAt: nowMs + 180000,
+        currentQuestionIndex: 0,
+        gaAnswers: [],
+        saAnswers: []
+    });
+
+    ab.balance = Math.round(((Number(ab.balance) || 0) + amount) * 100) / 100;
+    ab.ledger.unshift({
+        id: 'ab_' + nowMs,
+        ymKey,
+        date: getRealTodayStr(),
+        title: `Financial Register Reward (${MONTH_NAMES[month]} ${year})`,
+        type: 'REWARD_CREDIT',
+        amount,
+        status: 'Credited + Bill Queued'
+    });
+    playTacticalSound('fanfare');
+    saveDB(false);
+    renderFinancialRegisterView();
+    showToast(`Reward Bill Introduced & ₹${amount.toLocaleString('en-IN')} Credited to Academic Bank ✓`);
+}
+
+function introduceAcademicBankSbiTransferBill() {
+    const ab = getAcademicBankDB();
+    const avail = Number(ab.balance) || 0;
+    if (avail <= 0) {
+        showToast('Academic Bank balance is ₹0.');
+        return;
+    }
+    const raw = window.prompt(`Enter amount to transfer from Academic Bank to Official SBI Account (Available: ₹${avail.toLocaleString('en-IN')}):`, String(avail));
+    if (raw === null) return;
+    const amt = Math.round((parseFloat(raw) || 0) * 100) / 100;
+    if (amt <= 0 || amt > avail) {
+        showToast('Enter a valid amount within your Academic Bank balance.');
+        return;
+    }
+
+    const nowMs = typeof getServerNowMs === 'function' ? getServerNowMs() : Date.now();
+    ab.balance = Math.round((avail - amt) * 100) / 100;
+    ab.totalTransferredToSBI = Math.round(((Number(ab.totalTransferredToSBI) || 0) + amt) * 100) / 100;
+    ab.ledger.unshift({
+        id: 'ab_sbi_' + nowMs,
+        date: getRealTodayStr(),
+        title: 'Transfer to Official SBI Account',
+        type: 'SBI_TRANSFER',
+        amount: amt,
+        status: 'Transferred to SBI ✓'
+    });
+
+    if (typeof getFinDB === 'function') {
+        const fin = getFinDB();
+        if (fin && fin.banks && fin.banks.SBI) {
+            fin.banks.SBI.balance = Math.round(((Number(fin.banks.SBI.balance) || 0) + amt) * 100) / 100;
+            if (typeof appendFinancialLedger === 'function') {
+                appendFinancialLedger({
+                    scope: 'BANK',
+                    accountId: 'SBI',
+                    accountName: `${fin.banks.SBI.shortName} (${fin.banks.SBI.fullName})`,
+                    type: 'CREDIT',
+                    amount: amt,
+                    balanceAfter: fin.banks.SBI.balance,
+                    category: 'Academic Bank Reward Transfer',
+                    reason: 'Official Study Reward Transfer from Academic Bank'
+                });
+            }
+        }
+    }
+    playTacticalSound('fanfare');
+    saveDB(false);
+    renderAcademicBankView();
+    showToast(`₹${amt.toLocaleString('en-IN')} Transferred from Academic Bank → SBI ✓`);
 }

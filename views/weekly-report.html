@@ -5,6 +5,9 @@
             <span class="material-symbols-outlined">arrow_back</span> Home
         </button>
         <div class="toolbar-actions">
+            <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openDailyReportAnalyticsPage(TODAY_STR); setDailyAnalyticsTab('weekly');">
+                <span class="material-symbols-outlined">analytics</span> Weekly Analytics
+            </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="openAnswerWritingBoardModal()">
                 <span class="material-symbols-outlined">edit_note</span> Answer Writing Board
             </button>
@@ -40,7 +43,7 @@
                     <strong id="weekly-avg-completed">0.0%</strong>
                 </div>
                 <div class="wk-stat-box">
-                    <span>PASSED DAYS (≥33% + MAND.)</span>
+                    <span>PASSED DAYS (≥40% + MAND.)</span>
                     <strong id="weekly-passed-days" style="color:var(--blue);">0 / 7</strong>
                 </div>
             </div>
@@ -49,7 +52,7 @@
 
     <!-- PRIMARY SECTION: MONDAY TO SUNDAY SCHEDULE TABLE -->
     <div class="section-bar">
-        <h3 class="section-heading">Monday – Sunday Daily Schedule <small class="muted-inline">(Minimum Mandatory Passing Score: 33% + Science &amp; Parcham)</small></h3>
+        <h3 class="section-heading">Monday – Sunday Daily Schedule <small class="muted-inline">(Minimum Mandatory Passing Score: 40% + Exercise &amp; P2I)</small></h3>
     </div>
     <div id="weekly-mon-sun-table-mount"></div>
 

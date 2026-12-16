@@ -1,27 +1,23 @@
 # Project Handoff
 
 ## Done
-- **Strict 24-Hour Today-Only Rule + Exception Windows (`?v=7.8`)**:
-  - Daily Report activities & Health/Focus items (1–6) are strictly editable **Today-only** (`dateStr === TODAY_STR`); past & future dates are sealed and the `"Unlock with Reason"` bypass is removed.
-  - **Multi-Device Screen Time (Section 7)**: **5-day edit window** (today + past 4 days; future & day 6+ locked).
-  - **Answer Writing Obtained Marks**: **15-day edit window** (today + past 14 days) strictly for **Obtained Marks ONLY** (clamped `0 <= obtained <= maxMarks`); completion tick, question count, word limit, maxMarks & topic remain strictly 24h Today-only, and setting count to `0` clears completion.
-- **One-Time Self Control + Confirmation Modal**:
-  - Clicking `Yes (+1%)` or `No (0%)` opens a confirmation dialog before permanently locking the choice for the day (`🔒 LOCKED (ONE-TIME)`), protected against `Check All`, `Exercise Master`, and `Reset Day`.
-- **Activity Completion Timestamps & New `Daily Report Analytics` Page**:
-  - Full interactive page (`Particular Date`, `Weekly Report`, `Monthly Report`) with SVG donut/pie charts, clickable bar charts, chronological Activity Execution Flowchart (time gaps + exact timestamps), and hourly productivity distribution.
-- **Full-Website Audit & Legacy Sync (All 19 Loopholes Addressed)**:
-  - **Server-Synced Clock**: Firebase `/.info/serverTimeOffset` via `getServerNowMs()` / `getRealTodayStr()`.
-  - **Firebase & Auth Hardening**: Granular `.update()` sync, `ownerUid` verification in dismiss/forgot-key, Security Key + audit log on JSON backup restore (disabled in Strict Mode).
-  - **Financial Register Study**: Updated to **Part A: StudyIQ P2I Class (₹4,000)** & **Part B: Mathematical Aptitude and General Science (₹4,000)** using live `getUnitEarnedPercentage()` + `itemTimestamps`.
-  - **Monthly Grid, APK Notifications, CSV Export, Exercise Analytics & SW**: Synced all stale `33%`, `18.5%`, `unit_2_science`, `unit_9_parcham`, and dead `ex_wakeup` references; bumped `sw.js` to `v7.8` with navigate-only HTML fallback.
-  - **Anti-Farming & Discipline Hardening**: Wall-clock Study Timer (`>= 10 min` to earn points), Victory Ledger daily cap (max 2/day, deduplicated), Sick Shield limited to today/yesterday with append-only monthly quota, Strict Mode OFF requires Security Key/reason, Customizer delete locked, Financial transfer destination validation + fund min-balance warning + cash sync reason, and accurate streak calculation (no 1% inflation or 365-day cap).
-- Verified live at `http://127.0.0.1:8095/?v=78` with **0 JS console errors** and pushed to GitHub.
+- **Deployed Hardened Firebase RTDB Security Rules (`database.rules.json` + `firebase.json`)** to `universal-mandate-os-2026-default-rtdb`.
+- **Upgraded `Daily Report Analytics` (`v7.9`)**:
+  - Interactive SVG Line/Area Trend Graphs (Daily Momentum Curve, 7-Day Trend, Monthly Trajectory), Enhanced Animated Donut/Pie Charts, Chronological Activity Execution Flowchart (now including Study Timer deep-work sessions), Behavioral Mirror Correlations, Study Timer Deep-Work by Module, and 4 structured Table-Box matrices (Complete Daily Activity Matrix, 7-Day Module Matrix, Monthly Module Mastery, Full Monthly Daily Log).
+- **Implemented All 18 Centralization & Cross-Module Sync Enhancements (`v7.9`)**:
+  - Top Header persistent Cloud Sync / Offline status pill (`#cloud-sync-pill`) + `online`/`offline` auto-sync.
+  - Global keyboard shortcuts (`Esc` close modals, `Alt+1..5` tabs, `Alt+T` timer, `Alt+A` analytics, `←`/`→` date step).
+  - Home Actionable Command Strip (Streak, Mandate Points, Rank, clickable Mandatory quick-jump pills, Expiring 15-Day Marks / 5-Day Screen Time alerts, live Financial Register / Bank / Parliament pulse badges, and Due Spaced Revisions 1/3/7/21d).
+  - Daily Report `Top 3 Morning Priorities` (with carry-forward fix from yesterday), per-module Study Timer pills, and `Night Closure` (`Today's Win` → Victory Ledger, `Tomorrow's Fix` → next day).
+  - Direct `Weekly Analytics` & `Monthly Analytics` buttons + `Study Timer` column in Weekly Mon–Sun table + cleaned all legacy `33%` / `Part A, B & C` labels.
+  - Wired Financial Register Study → Parliament Engine → Academic Bank → Official SBI Transfer live workflow.
+  - Upgraded Exercise Analytics (Self Control + Running Pace + cross-modal tabs + clickable rows), Answer Writing Board (`Pending Marks Only` filter + Accuracy Trend Curve), Parliament Amendment Article Picker, A4 Print pagination rules, and mobile HUD/FAB separation.
+- Verified live at `http://127.0.0.1:8095/?v=79final` with **0 JS console errors** and pushed `v7.9` to GitHub.
 
 ## Changed Files
-- `js/core/utils.js`, `js/core/scoring.js`, `js/core/storage-firebase.js`, `js/core/auth-security.js`, `js/core/apk-tech.js`, `js/core/templates-fallback.js`
-- `js/config/question-banks.js`
-- `js/views/daily-report.js`, `js/views/daily-report-analytics.js`, `js/views/answer-writing-board.js`, `js/views/financial-register.js`, `js/views/financial-discipline.js`, `js/views/monthly-grid.js`, `js/views/analytics-modals.js`, `js/views/customizer-reportcard.js`, `js/views/tools-hub.js`
-- `js/governance/engine.js`, `js/app.js`, `views/admin-unit.html`, `css/05-daily-report.css`, `index.html`, `sw.js`
+- `database.rules.json`, `firebase.json`, `sw.js`, `index.html`, `css/05-daily-report.css`, `css/09-print-a4.css`
+- `views/home.html`, `views/weekly-report.html`, `views/monthly-grid.html`
+- `js/app.js`, `js/views/home.js`, `js/views/daily-report.js`, `js/views/daily-report-analytics.js`, `js/views/weekly-report.js`, `js/views/financial-register.js`, `js/views/analytics-modals.js`, `js/views/answer-writing-board.js`, `js/governance/engine.js`
 
 ## Next Step
-- Optionally configure matching Firebase Realtime Database Security Rules in the Firebase Console (`auth != null && auth.uid == root.child('sovereign_auth/ownerUid').val()`) for server-side database protection.
+- Open the live site and enjoy `v7.9`; optionally enable full Firebase Auth email/password sign-in enforcement on `universal_sovereign_mandate_v5` whenever ready.

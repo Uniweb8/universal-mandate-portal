@@ -101,6 +101,7 @@ async function renderWeeklyReport(container) {
                             <th>Mandatory Status (40% + EX 10% + SC + P2I)</th>
                             <th>Run / Walk</th>
                             <th>Answer Writing</th>
+                            <th>Study Timer</th>
                             <th>Topics / Notes</th>
                         </tr>
                     </thead>
@@ -122,6 +123,9 @@ async function renderWeeklyReport(container) {
                             const exStr = (w.runKm > 0 || w.walkKm > 0)
                                 ? `${w.runKm > 0 ? w.runKm + ' KM Run' : ''}${w.runKm > 0 && w.walkKm > 0 ? ' + ' : ''}${w.walkKm > 0 ? w.walkKm + ' KM Walk' : ''}`
                                 : '—';
+                            const dayTimerSec = typeof getDeepWorkStats === 'function' ? (getDeepWorkStats('today', w.dateStr).totalSec || 0) : 0;
+                            const dayTimerMin = Math.floor(dayTimerSec / 60);
+                            const timerStr = dayTimerMin > 0 ? `${Math.floor(dayTimerMin / 60)}h ${dayTimerMin % 60}m` : '—';
                             return `
                                 <tr style="cursor:pointer; ${w.isToday ? 'background:#F0F9FF;' : ''}" onclick="openDailyReportModal('${w.dateStr}')">
                                     <td style="font-weight:800; color:var(--navy);">
@@ -135,6 +139,7 @@ async function renderWeeklyReport(container) {
                                     <td>${statusPill}</td>
                                     <td>${escHtml(exStr)}</td>
                                     <td>${w.awQs > 0 ? `<span class="mono-pill pill-emerald">${w.awQs} Qs</span>` : '—'}</td>
+                                    <td style="font-weight:700; color:${dayTimerMin > 0 ? 'var(--blue)' : 'var(--text-muted)'};">${timerStr}</td>
                                     <td style="max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escHtml(w.topicsText)}">${escHtml(w.topicsText)}</td>
                                 </tr>
                             `;

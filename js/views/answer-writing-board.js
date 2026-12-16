@@ -5,6 +5,12 @@
 
 let awBoardYear = new Date().getFullYear();
 let awBoardMonth = new Date().getMonth();
+let awBoardPendingOnly = false;
+
+function toggleAwBoardPendingFilter() {
+    awBoardPendingOnly = !awBoardPendingOnly;
+    renderAnswerWritingBoardContent();
+}
 
 function ensureAnswerWritingQuestionsCount(aw, count) {
     const target = Math.max(0, Math.min(15, parseInt(count, 10) || 0));
@@ -211,7 +217,10 @@ function renderAnswerWritingBoardContent() {
                 <strong style="font-size:1.02rem; color:var(--navy); min-width:155px; text-align:center;">${escHtml(monthLabel)}</strong>
                 <button type="button" class="month-arrow-btn" onclick="shiftAnswerWritingBoardMonth(1)">&#8594;</button>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn ${awBoardPendingOnly ? 'btn-gold' : 'btn-outline'} btn-sm" onclick="toggleAwBoardPendingFilter()">
+                    ${awBoardPendingOnly ? 'Showing Pending Marks Only ✓' : 'Filter: Pending Marks Only'}
+                </button>
                 <span class="mono-pill pill-emerald">Obtained Marks Entry: 15-Day Window • Word Limit &amp; Max Marks Locked After 24h</span>
                 <button type="button" class="btn btn-primary btn-sm" onclick="closeOverlay('answer-writing-board-overlay'); openTodayDailyReport();">
                     + Today's Answer Writing
@@ -222,6 +231,35 @@ function renderAnswerWritingBoardContent() {
         <div class="stats-kpi-grid" id="aw-board-kpis-mount">
             ${buildAnswerWritingKpisHtml(stats)}
         </div>
+
+        ${(() => {
+            const accVals = [];
+            const accLabels = [];
+            stats.entries.forEach(ent => {
+                const qs = ent.aw.questions || [];
+                let o = 0, m = 0;
+                qs.forEach(q => {
+                    const ob = parseFloat(q.obtainedMarks);
+                    const mx = parseFloat(q.maxMarks) || 0;
+                    if (!isNaN(ob) && String(q.obtainedMarks).trim() !== '' && mx > 0) { o += ob; m += mx; }
+                });
+                if (m > 0) {
+                    accVals.push(Math.round((o / m) * 100));
+                    accLabels.push(formatShortDate(ent.dateStr));
+                }
+            });
+            if (accVals.length > 0 && typeof buildStockMarketSVG === 'function') {
+                return `
+                <div class="surface-card" style="margin-bottom:14px; padding:12px 14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:0.78rem; font-weight:800; color:var(--navy);">Monthly Answer Writing Accuracy Trend (%)</span>
+                        <span class="mono-pill pill-emerald">${accVals.length} Evaluated Days</span>
+                    </div>
+                    ${buildStockMarketSVG(accVals, accLabels, '#059669', 'rgba(5, 150, 105, 0.12)', '%')}
+                </div>`;
+            }
+            return '';
+        })()}
 
         ${stats.entries.length === 0 ? `
             <div class="surface-card text-center" style="padding:36px 20px;">
@@ -244,7 +282,11 @@ function renderAnswerWritingBoardContent() {
                         </tr>
                     </thead>
                     <tbody>
-                        ${stats.entries.map(ent => {
+                        ${stats.entries.filter(ent => {
+                            if (!awBoardPendingOnly) return true;
+                            const qs = ent.aw.questions || [];
+                            return qs.some(q => String(q.obtainedMarks || '').trim() === '');
+                        }).map(ent => {
                             const qs = ent.aw.questions && ent.aw.questions.length > 0
                                 ? ent.aw.questions
                                 : [{ qNo: 1, wordLimit: '250', maxMarks: '15', obtainedMarks: '' }];

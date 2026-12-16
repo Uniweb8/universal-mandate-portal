@@ -151,7 +151,16 @@ function openAmendmentSelectorModal() {
         showToast('No existing Constitutional Article to amend. Introduce a New Draft first.');
         return;
     }
-    openNewDraftModal(portalDB.laws[0].id);
+    if (portalDB.laws.length === 1) {
+        openNewDraftModal(portalDB.laws[0].id);
+        return;
+    }
+    const listTxt = portalDB.laws.map((l, i) => `${i + 1}. ${l.code || 'Art'} — ${l.title}`).join('\n');
+    const pick = window.prompt(`Select Article number to amend (1–${portalDB.laws.length}):\n\n${listTxt}`, '1');
+    if (pick === null) return;
+    const idx = (parseInt(pick, 10) || 1) - 1;
+    const chosen = portalDB.laws[Math.max(0, Math.min(portalDB.laws.length - 1, idx))];
+    if (chosen) openNewDraftModal(chosen.id);
 }
 
 function submitDraftToGeneralAssembly() {

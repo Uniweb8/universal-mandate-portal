@@ -221,12 +221,40 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 oninput="updateDayInstruction('${dateStr}', this.value)">
         </div>
 
-        <!-- MANDATORY ACTIVITIES VERIFICATION PANEL (Replaces Morning 3 Non-Negotiables) -->
+        <!-- MANDATORY ACTIVITIES VERIFICATION PANEL -->
         <div class="mandatory-status-panel ${comp.isDayPassed ? 'msp-passed' : (comp.missingUnits.length > 0 ? 'msp-alert' : '')}" id="mandatory-panel-${domScope}">
             ${buildMandatoryPanelInnerHtml(comp, domScope)}
         </div>
 
         <div class="${isLocked ? 'locked-report-body' : ''}">
+
+        <!-- TOP 3 MORNING PRIORITIES (Uses Existing Persisted report.morningPlan • #5) -->
+        ${(() => {
+            const mp = Array.isArray(report.morningPlan) && report.morningPlan.length === 3
+                ? report.morningPlan
+                : [{ text: '', done: false }, { text: '', done: false }, { text: '', done: false }];
+            const yStr = getDateOffsetStr(dateStr, -1);
+            const yFix = portalDB.reports && portalDB.reports[yStr] && portalDB.reports[yStr].nightClosure && portalDB.reports[yStr].nightClosure.tomorrowFix
+                ? portalDB.reports[yStr].nightClosure.tomorrowFix.trim() : '';
+            return `
+            <div class="surface-card" style="margin-bottom:14px; padding:11px 14px; border-left:3px solid var(--blue);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                    <span class="field-label" style="margin:0; color:var(--navy);">🌅 Top 3 Morning Priorities</span>
+                    ${yFix ? `<span class="mono-pill pill-gold" style="font-size:0.65rem;">Carry-Forward Fix: ${escHtml(yFix.slice(0, 60))}</span>` : ''}
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
+                    ${mp.map((item, idx) => `
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" ${item.done ? 'checked' : ''} ${isLocked ? 'disabled' : ''}
+                                onchange="updateMorningPlanItem('${dateStr}', ${idx}, 'done', this.checked)" style="width:16px; height:16px; cursor:pointer;">
+                            <input type="text" class="form-input" style="padding:5px 9px; font-size:0.78rem; ${item.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}" ${isLocked ? 'disabled' : ''}
+                                placeholder="Priority ${idx + 1}..." value="${escHtml(item.text || '')}"
+                                oninput="updateMorningPlanItem('${dateStr}', ${idx}, 'text', this.value)">
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        })()}
     `;
 
     const bio = report.bioAudit;
@@ -502,6 +530,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                 <h4>${escHtml(unit.title)}</h4>
                                 ${unit.mandatory ? `<span class="mono-pill ${isFull ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.64rem;">MANDATORY • FLOOR RULE</span>` : ''}
                                 ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                                ${(() => {
+                                    const tm = getModuleTimerMinForDate(dateStr, unit.id);
+                                    return tm > 0 ? `<span class="mono-pill pill-emerald" style="font-size:0.63rem;">⏱ Timer: ${tm}m</span>` : '';
+                                })()}
                             </div>
                             <p>${escHtml(unit.subtitle || '')}</p>
                         </div>
@@ -1119,7 +1151,33 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 <input type="text" class="form-input" placeholder="Device usage purpose note (optional)..." ${!screenWin.editable ? 'disabled' : ''}
                     value="${escHtml(bio.screenRemark || '')}" oninput="updateBioText('${dateStr}', 'screenRemark', this.value)">
             </div>
-        </div>
+        </div><!-- /.bio-audit-card -->
+
+        <!-- NIGHT CLOSURE (Uses Existing Persisted report.nightClosure • #5) -->
+        ${(() => {
+            const nc = report.nightClosure || { todayWin: '', tomorrowFix: '', sealed: false };
+            return `
+            <div class="surface-card" style="margin-top:14px; padding:14px 16px; border-left:3px solid var(--navy);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <span class="field-label" style="margin:0; color:var(--navy);">🌙 Night Closure &amp; Carry-Forward</span>
+                    <button type="button" class="btn btn-soft-emerald btn-sm" ${isLocked ? 'disabled' : ''} onclick="saveNightClosureAndLogWin('${dateStr}', ${isModal})">
+                        <span class="material-symbols-outlined">auto_awesome</span> Save &amp; Log Win to Victory Ledger
+                    </button>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+                    <div>
+                        <label class="field-label">Today's Biggest Win</label>
+                        <input type="text" class="form-input" ${isLocked ? 'disabled' : ''} placeholder="What went great today? (Syncs to Victory Ledger)"
+                            value="${escHtml(nc.todayWin || '')}" oninput="updateNightClosureField('${dateStr}', 'todayWin', this.value)">
+                    </div>
+                    <div>
+                        <label class="field-label">Tomorrow's #1 Fix (Carries to Tomorrow's Top Strip)</label>
+                        <input type="text" class="form-input" ${isLocked ? 'disabled' : ''} placeholder="One thing to improve tomorrow..."
+                            value="${escHtml(nc.tomorrowFix || '')}" oninput="updateNightClosureField('${dateStr}', 'tomorrowFix', this.value)">
+                    </div>
+                </div>
+            </div>`;
+        })()}
 
         </div><!-- /.locked-report-body -->
 
@@ -1951,6 +2009,60 @@ function updateBioText(dateStr, fieldKey, text) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.bioAudit[fieldKey] = text;
+    saveDB(false);
+}
+
+/* STUDY TIMER PER-MODULE SYNC (#1) + MORNING PLAN & NIGHT CLOSURE HANDLERS (#5) */
+function getModuleTimerMinForDate(dateStr, unitId) {
+    const sessions = (portalDB && Array.isArray(portalDB.studySessions)) ? portalDB.studySessions : [];
+    const totalSec = sessions
+        .filter(s => s && s.date === dateStr && s.unitId === unitId)
+        .reduce((acc, s) => acc + (parseInt(s.durationSec, 10) || 0), 0);
+    return Math.floor(totalSec / 60);
+}
+
+function updateMorningPlanItem(dateStr, idx, field, val) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    if (!Array.isArray(rep.morningPlan) || rep.morningPlan.length < 3) {
+        rep.morningPlan = [{ text: '', done: false }, { text: '', done: false }, { text: '', done: false }];
+    }
+    rep.morningPlan[idx][field] = val;
+    saveDB(false);
+}
+
+function updateNightClosureField(dateStr, field, val) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    if (!rep.nightClosure) rep.nightClosure = { todayWin: '', tomorrowFix: '', sealed: false };
+    rep.nightClosure[field] = val;
+    saveDB(false);
+}
+
+function saveNightClosureAndLogWin(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const winTxt = (rep.nightClosure && rep.nightClosure.todayWin || '').trim();
+    if (!winTxt) {
+        showToast('Enter Today\'s Biggest Win first to log it.');
+        return;
+    }
+    if (!Array.isArray(portalDB.victoryLedger)) portalDB.victoryLedger = [];
+    const todayWins = portalDB.victoryLedger.filter(v => v.date === dateStr);
+    if (todayWins.length < 2 && !todayWins.some(v => (v.win || '').trim().toLowerCase() === winTxt.toLowerCase())) {
+        portalDB.victoryLedger.unshift({
+            id: 'win_' + Date.now(),
+            date: dateStr,
+            win: winTxt,
+            score: calculateReportPercentage(dateStr)
+        });
+        showToast('Night Closure Saved & Win Logged to Victory Ledger (+10 Pts) ✓');
+    } else {
+        showToast('Night Closure Saved ✓');
+    }
+    rep.nightClosure.sealed = true;
     saveDB(false);
 }
 

@@ -4,7 +4,7 @@
    seamless offline fallback when internet is unavailable).
    ========================================================================== */
 
-const CACHE_NAME = 'universal-mandate-pwa-v7.8';
+const CACHE_NAME = 'universal-mandate-pwa-v7.9';
 const CORE_ASSETS = [
     './',
     './index.html',

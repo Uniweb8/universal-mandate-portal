@@ -106,6 +106,7 @@ async function renderTab(tab, preserveScroll = false) {
         await renderMonthlyReport(main);
     } else if (tab === 'admin') {
         await mountViewTemplate(main, 'admin-unit.html');
+        if (typeof hydrateAdminUnitPulseBadges === 'function') hydrateAdminUnitPulseBadges();
     } else if (tab === 'other_features') {
         await mountViewTemplate(main, 'other-features.html');
     } else if (tab === 'financial_register') {
@@ -173,4 +174,43 @@ window.addEventListener('DOMContentLoaded', async () => {
     initFirebaseRealtimeListener();
     if (typeof initSovereignAuthSystem === 'function') initSovereignAuthSystem();
     renderExamTargetsList();
+
+    // Online / Offline Cloud Sync Indicator Listeners (#9)
+    window.addEventListener('online', () => {
+        if (typeof setCloudIndicator === 'function') setCloudIndicator('LIVE SYNC', '#10B981');
+        if (typeof saveDB === 'function') saveDB(false);
+    });
+    window.addEventListener('offline', () => {
+        if (typeof setCloudIndicator === 'function') setCloudIndicator('OFFLINE', '#DC2626');
+    });
+
+    // Global Keyboard Shortcuts (#15)
+    document.addEventListener('keydown', (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        const isTyping = (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable));
+
+        if (e.key === 'Escape') {
+            const scModal = document.getElementById('sc-confirm-modal-overlay');
+            if (scModal) { scModal.remove(); return; }
+            const activeOv = document.querySelector('.overlay-screen.active');
+            if (activeOv && typeof closeOverlay === 'function') {
+                closeOverlay(activeOv.id);
+                return;
+            }
+        }
+        if (isTyping) return;
+
+        if (e.altKey) {
+            if (e.key === '1') { e.preventDefault(); renderTab('home'); }
+            else if (e.key === '2') { e.preventDefault(); openTodayDailyReport(); }
+            else if (e.key === '3') { e.preventDefault(); renderTab('weekly'); }
+            else if (e.key === '4') { e.preventDefault(); renderTab('monthly'); }
+            else if (e.key === '5') { e.preventDefault(); renderTab('admin'); }
+            else if (e.key.toLowerCase() === 't' && typeof openTimerModal === 'function') { e.preventDefault(); openTimerModal(); }
+            else if (e.key.toLowerCase() === 'a' && typeof openDailyReportAnalyticsPage === 'function') { e.preventDefault(); openDailyReportAnalyticsPage(currentSelectedDate); }
+        } else if (currentTab === 'daily_analytics' && typeof dailyAnalyticsState !== 'undefined' && dailyAnalyticsState.tab === 'date') {
+            if (e.key === 'ArrowLeft' && typeof shiftDailyAnalyticsDate === 'function') { e.preventDefault(); shiftDailyAnalyticsDate(-1); }
+            else if (e.key === 'ArrowRight' && typeof shiftDailyAnalyticsDate === 'function') { e.preventDefault(); shiftDailyAnalyticsDate(1); }
+        }
+    });
 });

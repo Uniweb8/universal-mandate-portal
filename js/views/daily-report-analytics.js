@@ -1,7 +1,8 @@
 /* ==========================================================================
-   js/views/daily-report-analytics.js — Interactive Daily Report Analytics Page
-   Particular Date • Weekly • Monthly | Pie Charts, Bar/Trend Charts,
-   Chronological Study Tracker Flowchart & Peak Productivity Hour Analysis
+   js/views/daily-report-analytics.js — Enhanced Interactive Daily Report Analytics
+   Particular Date • Weekly • Monthly | Animated Donut/Pie Charts, SVG Line/Area
+   Trend Graphs, Clickable Bar Charts, Chronological Study Flowchart &
+   Structured Table-Box Matrices
    ========================================================================== */
 
 let dailyAnalyticsState = {
@@ -63,9 +64,27 @@ function setDailyAnalyticsMonthYear(monthIdx, yearVal) {
     if (main) renderDailyReportAnalyticsView(main);
 }
 
-/* SVG DONUT / PIE CHART BUILDER */
-function buildSvgDonutChart(segments, centerTop, centerBottom, size = 190) {
-    const r = 68;
+/* HELPER: TOTAL SCREEN TIME MINUTES FOR A REPORT */
+function getReportTotalScreenMins(rep) {
+    if (!rep || !rep.bioAudit) return 0;
+    const b = rep.bioAudit;
+    const toMin = (h, m) => (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0);
+    return toMin(b.mobileHr, b.mobileMin)
+        + toMin(b.tabletHr, b.tabletMin)
+        + toMin(b.laptopHr, b.laptopMin)
+        + toMin(b.earbudsHr, b.earbudsMin);
+}
+
+function formatMinsShort(mins) {
+    if (!mins || mins <= 0) return '—';
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+/* ENHANCED ANIMATED SVG DONUT / PIE CHART BUILDER */
+function buildSvgDonutChart(segments, centerTop, centerBottom, size = 200) {
+    const r = 72;
     const cx = size / 2;
     const cy = size / 2;
     const circ = 2 * Math.PI * r;
@@ -75,11 +94,11 @@ function buildSvgDonutChart(segments, centerTop, centerBottom, size = 190) {
     const circles = segments.filter(s => s.value > 0).map(s => {
         const pct = total > 0 ? (s.value / total) : 0;
         const dash = pct * circ;
-        const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="24"
+        const seg = `<circle class="dra-donut-seg" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="24"
             stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}"
             stroke-dashoffset="${(-offset).toFixed(2)}"
             transform="rotate(-90 ${cx} ${cy})">
-            <title>${escHtml(s.label)}: ${s.value}%</title>
+            <title>${escHtml(s.label)}: ${s.value}</title>
         </circle>`;
         offset += dash;
         return seg;
@@ -89,9 +108,83 @@ function buildSvgDonutChart(segments, centerTop, centerBottom, size = 190) {
         <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="dra-donut-svg" role="img" aria-label="Distribution chart">
             <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="24"></circle>
             ${circles}
+            <circle cx="${cx}" cy="${cy}" r="${r - 17}" fill="#FFFFFF" stroke="#F1F5F9" stroke-width="1.5"></circle>
             <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="22" font-weight="800" fill="#0B2545">${escHtml(centerTop)}</text>
-            <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">${escHtml(centerBottom)}</text>
+            <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">${escHtml(centerBottom)}</text>
         </svg>
+    `;
+}
+
+/* INTERACTIVE SVG LINE / AREA TREND GRAPH BUILDER */
+function buildSvgLineAreaChart(points, opts = {}) {
+    // points: [{ label, value (0-100), tooltip, onClickDate }]
+    const width = opts.width || 560;
+    const height = opts.height || 185;
+    const padL = 34, padR = 16, padT = 18, padB = 28;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+    const gradId = opts.gradId || ('draGrad_' + Math.random().toString(36).slice(2, 7));
+    const strokeColor = opts.strokeColor || '#2563EB';
+    const passVal = typeof MINIMUM_PASSING_SCORE === 'number' ? MINIMUM_PASSING_SCORE : 40;
+
+    if (!points || points.length === 0) {
+        return `<div class="dra-empty-state">No data points available for trend graph yet.</div>`;
+    }
+
+    const n = points.length;
+    const coords = points.map((p, idx) => {
+        const x = n === 1 ? (padL + plotW / 2) : (padL + (idx / (n - 1)) * plotW);
+        const clamped = Math.max(0, Math.min(100, Number(p.value) || 0));
+        const y = padT + plotH - (clamped / 100) * plotH;
+        return { x, y, ...p, value: clamped };
+    });
+
+    const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+    const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+    const passY = padT + plotH - (passVal / 100) * plotH;
+
+    // Show sparse X labels if many points
+    const step = n > 14 ? 3 : (n > 8 ? 2 : 1);
+
+    return `
+        <div class="dra-line-chart-wrap">
+            <svg viewBox="0 0 ${width} ${height}" class="dra-line-svg" role="img" aria-label="Score progression trend graph">
+                <defs>
+                    <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.28"></stop>
+                        <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.02"></stop>
+                    </linearGradient>
+                </defs>
+
+                <!-- Horizontal Grid Lines (0%, 40%, 100%) -->
+                <line x1="${padL}" y1="${padT}" x2="${width - padR}" y2="${padT}" stroke="#E2E8F0" stroke-width="1"></line>
+                <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="#CBD5E1" stroke-width="1"></line>
+                <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="9" font-weight="700" fill="#94A3B8">100%</text>
+                <text x="${padL - 6}" y="${padT + plotH + 3}" text-anchor="end" font-size="9" font-weight="700" fill="#94A3B8">0%</text>
+
+                <!-- 40% Minimum Passing Threshold Line -->
+                <line x1="${padL}" y1="${passY.toFixed(1)}" x2="${width - padR}" y2="${passY.toFixed(1)}" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4 4"></line>
+                <text x="${padL - 6}" y="${(passY + 3).toFixed(1)}" text-anchor="end" font-size="9" font-weight="800" fill="#DC2626">${passVal}%</text>
+
+                <!-- Area Fill & Curve -->
+                ${n > 1 ? `<path d="${areaPath}" fill="url(#${gradId})" class="dra-area-path"></path>` : ''}
+                ${n > 1 ? `<path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="dra-line-path"></path>` : ''}
+
+                <!-- Interactive Data Nodes -->
+                ${coords.map((c, idx) => `
+                    <g class="dra-point-group" ${c.onClickDate ? `style="cursor:pointer;" onclick="setDailyAnalyticsDate('${c.onClickDate}')"` : ''}>
+                        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${n > 20 ? 3.5 : 5}"
+                            fill="${c.value >= passVal ? '#059669' : (c.value > 0 ? '#D97706' : '#94A3B8')}"
+                            stroke="#FFFFFF" stroke-width="1.8">
+                            <title>${escHtml(c.tooltip || `${c.label}: ${c.value}%`)}</title>
+                        </circle>
+                        ${(idx % step === 0 || idx === n - 1) ? `
+                            <text x="${c.x.toFixed(1)}" y="${height - 7}" text-anchor="middle" font-size="9" font-weight="700" fill="#64748B">${escHtml(c.label)}</text>
+                        ` : ''}
+                    </g>
+                `).join('')}
+            </svg>
+        </div>
     `;
 }
 
@@ -102,12 +195,10 @@ function getDateChronologicalEvents(dateStr) {
     const rep = ensureReportStructure(raw);
     const events = [];
 
-    // 1. From rep.itemTimestamps (new detailed tracker)
     Object.values(rep.itemTimestamps || {}).forEach(ev => {
         if (ev && ev.iso) events.push(ev);
     });
 
-    // 2. Fallback from legacy rep.unitTimestamps if not already present
     Object.entries(rep.unitTimestamps || {}).forEach(([uid, ts]) => {
         if (ts && ts.iso && !events.some(e => e.itemKey === uid)) {
             const unit = getActiveMandateSchema().find(u => u.id === uid);
@@ -121,6 +212,25 @@ function getDateChronologicalEvents(dateStr) {
                 time: ts.time || '',
                 iso: ts.iso,
                 hour: isNaN(d.getTime()) ? 0 : d.getHours()
+            });
+        }
+    });
+
+    // 3. Inject completed Study Timer sessions for this date into Execution Flowchart (#1)
+    ((portalDB && portalDB.studySessions) || []).forEach(sess => {
+        if (sess && sess.date === dateStr && (sess.completedAt || sess.timestamp)) {
+            const iso = sess.completedAt || sess.timestamp;
+            const d = new Date(iso);
+            const mins = Math.max(1, Math.round((parseInt(sess.durationSec, 10) || 0) / 60));
+            events.push({
+                itemKey: 'timer_' + (sess.id || iso),
+                unitId: sess.unitId || '',
+                unitTitle: `⏱ Study Timer (${sess.unitTitle || 'Deep Work'})`,
+                itemName: `Deep-Work Session: ${sess.goal || sess.unitTitle || 'Focused Study'} (${mins}m)`,
+                weight: 0,
+                time: isNaN(d.getTime()) ? 'Timer' : d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
+                iso: isNaN(d.getTime()) ? new Date(dateStr + 'T12:00:00').toISOString() : d.toISOString(),
+                hour: isNaN(d.getTime()) ? 12 : d.getHours()
             });
         }
     });
@@ -140,11 +250,11 @@ function formatDurationGap(isoA, isoB) {
 }
 
 function getTimeBucketIndex(hour) {
-    if (hour >= 4 && hour < 8) return 0;   // Early Morning (4-8 AM)
-    if (hour >= 8 && hour < 12) return 1;  // Morning (8-12 PM)
-    if (hour >= 12 && hour < 16) return 2; // Afternoon (12-4 PM)
-    if (hour >= 16 && hour < 20) return 3; // Evening (4-8 PM)
-    return 4;                              // Night (8 PM - 4 AM)
+    if (hour >= 4 && hour < 8) return 0;
+    if (hour >= 8 && hour < 12) return 1;
+    if (hour >= 12 && hour < 16) return 2;
+    if (hour >= 16 && hour < 20) return 3;
+    return 4;
 }
 
 const TIME_BUCKET_LABELS = [
@@ -154,6 +264,125 @@ const TIME_BUCKET_LABELS = [
     'Evening (4–8 PM)',
     'Night (8 PM–4 AM)'
 ];
+
+/* BUILD COMPLETE SUB-ACTIVITY MATRIX ROWS FOR A SINGLE DATE */
+function buildDetailedActivityRowsForDate(dateStr, rep) {
+    const schema = getActiveMandateSchema();
+    const rows = [];
+    const tsMap = rep.itemTimestamps || {};
+    const getTs = (key) => (tsMap[key] && tsMap[key].time) ? tsMap[key].time : '—';
+
+    schema.forEach((u, uIdx) => {
+        const color = DRA_MODULE_COLORS[uIdx % DRA_MODULE_COLORS.length];
+        const unitNote = (rep.unitNotes && rep.unitNotes[u.id]) ? rep.unitNotes[u.id].trim() : '';
+
+        if (u.type === 'exercise_complex') {
+            (u.subItems || []).forEach(sub => {
+                const earned = getExerciseSubItemEarnedWeight(rep, sub);
+                let detail = unitNote || '—';
+                if (sub.id === 'ex_running') {
+                    const km = rep.runningData && (rep.runningData.runKm || rep.runningData.totalRunDistanceKm);
+                    detail = km ? `${km} KM Run${parseFloat(rep.runningData.walkKm) > 0 ? ` • ${rep.runningData.walkKm} KM Walk` : ''}` : 'Not logged';
+                } else if (sub.id === 'ex_boxing') {
+                    detail = rep.boxingMinutes ? `${rep.boxingMinutes} Min${getBoxingEarnedInfo(rep.boxingMinutes).silverStar ? ' (Silver Star 🥈)' : ''}` : 'Not logged';
+                } else if (sub.id === 'ex_meditation') {
+                    detail = rep.meditationMinutes ? `${rep.meditationMinutes} Min` : 'Not logged';
+                } else if (sub.id === 'ex_self_control') {
+                    const sc = rep.bioAudit && rep.bioAudit.selfControl;
+                    detail = sc === 'YES' ? 'Maintained (Locked ✓)' : (sc === 'NO' ? 'Not Maintained (Locked)' : 'Pending One-Time Choice');
+                }
+                rows.push({
+                    code: u.codeLabel,
+                    moduleTitle: u.title,
+                    color,
+                    itemName: sub.name,
+                    done: earned >= sub.weight - 0.01,
+                    partial: earned > 0 && earned < sub.weight - 0.01,
+                    time: getTs(sub.id),
+                    earned,
+                    max: sub.weight,
+                    detail
+                });
+            });
+        } else if (u.type === 'math_science_combo') {
+            const maCfg = u.mathAptitude || { weight: 8, items: [] };
+            const maItems = maCfg.items || [];
+            const mathDone = !!rep.checks['ma_math'];
+            const reasDone = !!rep.checks['ma_reasoning'];
+            const anyMa = mathDone || reasDone || !!rep.checks['unit_math_aptitude'];
+            const maTime = mathDone ? getTs('ma_math') : (reasDone ? getTs('ma_reasoning') : '—');
+            const maDetail = mathDone && reasDone ? 'Mathematics & Reasoning' : (mathDone ? 'Mathematics (Mon/Wed/Fri)' : (reasDone ? 'Reasoning (Tue/Thu/Sat)' : 'Pending'));
+            rows.push({
+                code: u.codeLabel,
+                moduleTitle: u.title,
+                color,
+                itemName: 'Mathematical Aptitude (Math / Reasoning)',
+                done: anyMa,
+                partial: false,
+                time: maTime,
+                earned: anyMa ? maCfg.weight : 0,
+                max: maCfg.weight,
+                detail: unitNote || maDetail
+            });
+            const sciCfg = u.scienceItem || { id: 'sci_general', name: 'General Science (Lecture / Revision)', weight: 7 };
+            const sciDone = rep.checks[sciCfg.id] === true || (rep.checks[sciCfg.id] === undefined && !!rep.checks['unit_2_science']);
+            rows.push({
+                code: u.codeLabel,
+                moduleTitle: u.title,
+                color,
+                itemName: sciCfg.name,
+                done: sciDone,
+                partial: false,
+                time: getTs(sciCfg.id),
+                earned: sciDone ? sciCfg.weight : 0,
+                max: sciCfg.weight,
+                detail: unitNote || '—'
+            });
+        } else if (u.type === 'answer_writing') {
+            const aw = rep.answerWriting || {};
+            const qs = aw.questions || [];
+            const awObt = qs.reduce((s, q) => s + (parseFloat(q.obtainedMarks) || 0), 0);
+            const awMax = qs.reduce((s, q) => s + (parseFloat(q.maxMarks) || 0), 0);
+            (u.subItems || []).forEach(sub => {
+                const done = sub.id === 'aw_writing'
+                    ? Boolean(rep.checks['aw_writing'] === true || aw.completed === true)
+                    : Boolean(rep.checks[sub.id] === true);
+                const detail = sub.id === 'aw_writing'
+                    ? (qs.length > 0 ? `${qs.length} Qs${awMax > 0 ? ` • Marks: ${awObt}/${awMax}` : ''}${aw.topic ? ` • ${aw.topic}` : ''}` : (aw.topic || '—'))
+                    : (unitNote || '—');
+                rows.push({
+                    code: u.codeLabel,
+                    moduleTitle: u.title,
+                    color,
+                    itemName: sub.name,
+                    done,
+                    partial: false,
+                    time: getTs(sub.id),
+                    earned: done ? sub.weight : 0,
+                    max: sub.weight,
+                    detail
+                });
+            });
+        } else if (Array.isArray(u.subItems) && u.subItems.length > 0) {
+            u.subItems.forEach(sub => {
+                const done = !!rep.checks[sub.id];
+                rows.push({
+                    code: u.codeLabel,
+                    moduleTitle: u.title,
+                    color,
+                    itemName: sub.name,
+                    done,
+                    partial: false,
+                    time: getTs(sub.id),
+                    earned: done ? sub.weight : 0,
+                    max: sub.weight,
+                    detail: unitNote || (sub.time ? `Target: ${sub.time}` : '—')
+                });
+            });
+        }
+    });
+    return rows;
+}
 
 async function renderDailyReportAnalyticsView(container) {
     if (!dailyAnalyticsState.date) dailyAnalyticsState.date = currentSelectedDate || TODAY_STR;
@@ -186,13 +415,13 @@ async function renderDailyReportAnalyticsView(container) {
                 </div>
             </div>
 
-            <div class="surface-card" style="margin-bottom:14px; border-left:4px solid var(--navy);">
+            <div class="surface-card dra-hero-card" style="margin-bottom:14px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                     <div>
                         <div class="fp-title">Study Tracker &amp; Execution Telemetry</div>
-                        <h2 style="margin:2px 0 4px; font-size:1.35rem; color:var(--navy);">Daily Report Analytics</h2>
+                        <h2 style="margin:2px 0 4px; font-size:1.38rem; color:var(--navy);">Daily Report Analytics</h2>
                         <div style="font-size:0.78rem; color:var(--text-secondary);">
-                            Chronological completion timeline, module weightage breakdown, weekly consistency &amp; monthly mastery trends.
+                            Animated pie charts, score trend graphs, chronological study flowchart &amp; structured table-box reports.
                         </div>
                     </div>
                     <div class="dra-tabs no-print">
@@ -215,7 +444,7 @@ async function renderDailyReportAnalyticsView(container) {
 }
 
 /* ==========================================================================
-   TAB 1: PARTICULAR DATE ANALYTICS (PIE + BAR + FLOWCHART + HOURLY BUCKETS)
+   TAB 1: PARTICULAR DATE ANALYTICS
    ========================================================================== */
 function buildParticularDateAnalyticsHtml(dateStr) {
     const rep = portalDB.reports[dateStr] ? ensureReportStructure(portalDB.reports[dateStr]) : createBlankReport('');
@@ -224,6 +453,9 @@ function buildParticularDateAnalyticsHtml(dateStr) {
     const remPct = Math.max(0, Math.round((100 - totalPct) * 100) / 100);
     const comp = evaluateMandatoryCompliance(dateStr);
     const events = getDateChronologicalEvents(dateStr);
+    const detailRows = buildDetailedActivityRowsForDate(dateStr, rep);
+    const doneSubCount = detailRows.filter(r => r.done).length;
+    const screenTotalMin = getReportTotalScreenMins(rep);
 
     const moduleBreakdown = schema.map((u, idx) => {
         const earned = getUnitEarnedPercentage(rep, u);
@@ -231,6 +463,7 @@ function buildParticularDateAnalyticsHtml(dateStr) {
         return {
             id: u.id,
             code: u.codeLabel,
+            group: u.group,
             title: u.title,
             earned,
             max: u.weight,
@@ -238,6 +471,9 @@ function buildParticularDateAnalyticsHtml(dateStr) {
             color: DRA_MODULE_COLORS[idx % DRA_MODULE_COLORS.length]
         };
     });
+
+    const suppEarned = moduleBreakdown.filter(m => m.group === 'supplementary').reduce((s, m) => s + m.earned, 0);
+    const studyEarned = Math.round((totalPct - suppEarned) * 100) / 100;
 
     const donutSegments = [
         ...moduleBreakdown.map(m => ({ label: `${m.code}. ${m.title}`, value: m.earned, color: m.color })),
@@ -251,6 +487,23 @@ function buildParticularDateAnalyticsHtml(dateStr) {
         ? (events.length === 1 ? firstEv.time : `${firstEv.time} → ${lastEv.time}`)
         : 'No Timestamps Yet';
 
+    // Cumulative Score Progression Line Graph Points
+    let cumScore = 0;
+    const progressionPts = events.length > 0
+        ? [
+            { label: 'Start', value: 0, tooltip: 'Start of Day: 0%' },
+            ...events.map(ev => {
+                cumScore = Math.min(100, Math.round((cumScore + (ev.weight || 0)) * 100) / 100);
+                const shortT = (ev.time || '').replace(/:\d{2}\s/, ' ');
+                return {
+                    label: shortT || 'Log',
+                    value: cumScore,
+                    tooltip: `${ev.time} — ${ev.itemName} (+${ev.weight || 0}%) → Total ${cumScore}%`
+                };
+            })
+        ]
+        : [];
+
     // Hourly buckets
     const bucketCounts = [0, 0, 0, 0, 0];
     events.forEach(ev => {
@@ -259,12 +512,9 @@ function buildParticularDateAnalyticsHtml(dateStr) {
     });
     const maxBucket = Math.max(1, ...bucketCounts);
 
-    // Running cumulative % for flowchart
-    let runningScore = 0;
-
     return `
         <!-- DATE NAVIGATOR -->
-        <div class="surface-card no-print" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="surface-card dra-anim-card no-print" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="shiftDailyAnalyticsDate(-1)">← Prev Day</button>
                 <input type="date" class="form-input" style="width:auto; padding:5px 10px;" value="${dateStr}"
@@ -272,40 +522,40 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                 <button type="button" class="btn btn-outline btn-sm" onclick="shiftDailyAnalyticsDate(1)">Next Day →</button>
                 ${dateStr !== TODAY_STR ? `<button type="button" class="btn btn-gold btn-sm" onclick="setDailyAnalyticsDate('${TODAY_STR}')">Today</button>` : ''}
             </div>
-            <div style="font-size:0.84rem; font-weight:800; color:var(--navy);">
+            <div style="font-size:0.86rem; font-weight:800; color:var(--navy);">
                 ${formatDisplayDate(dateStr)}${dateStr === TODAY_STR ? ' (Today)' : ''}
             </div>
         </div>
 
         <!-- KPI CARDS -->
         <div class="dra-kpi-grid">
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:1;">
                 <div class="dra-kpi-label">Total Daily Score</div>
                 <div class="dra-kpi-val" style="color:${totalPct >= 40 ? 'var(--emerald)' : 'var(--crimson)'};">${totalPct}%</div>
-                <div class="dra-kpi-sub">${remPct}% remaining • Min Pass 40%</div>
+                <div class="dra-kpi-sub">Supplementary ${suppEarned}%/15% • Study ${studyEarned}%/85%</div>
             </div>
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:2;">
                 <div class="dra-kpi-label">Mandatory Status</div>
                 <div class="dra-kpi-val" style="color:${comp.isDayPassed ? 'var(--emerald)' : 'var(--crimson)'};">
                     ${comp.isDayPassed ? 'PASSED ✓' : 'PENDING'}
                 </div>
                 <div class="dra-kpi-sub">${comp.completedReqCount}/${comp.totalReqCount} requirements met</div>
             </div>
-            <div class="dra-kpi-card">
-                <div class="dra-kpi-label">Modules Completed</div>
-                <div class="dra-kpi-val" style="color:var(--blue);">${completedModulesCount} / ${schema.length}</div>
-                <div class="dra-kpi-sub">${events.length} timestamped completions</div>
+            <div class="dra-kpi-card dra-anim-card" style="--d:3;">
+                <div class="dra-kpi-label">Activities Completed</div>
+                <div class="dra-kpi-val" style="color:var(--blue);">${doneSubCount} / ${detailRows.length}</div>
+                <div class="dra-kpi-sub">${completedModulesCount}/${schema.length} full modules • ${events.length} timestamps</div>
             </div>
-            <div class="dra-kpi-card">
-                <div class="dra-kpi-label">Active Execution Window</div>
-                <div class="dra-kpi-val" style="font-size:1.02rem; color:var(--navy);">${escHtml(activeWindowTxt)}</div>
-                <div class="dra-kpi-sub">First to last ticked activity</div>
+            <div class="dra-kpi-card dra-anim-card" style="--d:4;">
+                <div class="dra-kpi-label">Execution Span &amp; Screen</div>
+                <div class="dra-kpi-val" style="font-size:0.98rem; color:var(--navy);">${escHtml(activeWindowTxt)}</div>
+                <div class="dra-kpi-sub">Total Screen Time: <strong>${formatMinsShort(screenTotalMin)}</strong></div>
             </div>
         </div>
 
         <!-- PIE CHART + MODULE MASTERY BAR CHART -->
         <div class="dra-charts-grid">
-            <div class="surface-card">
+            <div class="surface-card dra-anim-card" style="--d:2;">
                 <div class="dra-card-head">
                     <h4>Score Contribution Pie Chart</h4>
                     <span class="mono-pill">${totalPct}% / 100%</span>
@@ -329,10 +579,10 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                 </div>
             </div>
 
-            <div class="surface-card">
+            <div class="surface-card dra-anim-card" style="--d:3;">
                 <div class="dra-card-head">
                     <h4>Module-Wise Completion Graph</h4>
-                    <span class="mono-pill">6 Locked Modules</span>
+                    <span class="mono-pill">1 Supplementary + 5 Study</span>
                 </div>
                 <div class="dra-bars-stack">
                     ${moduleBreakdown.map(m => `
@@ -350,9 +600,62 @@ function buildParticularDateAnalyticsHtml(dateStr) {
             </div>
         </div>
 
-        <!-- CHRONOLOGICAL STUDY TRACKER FLOWCHART + TIME-OF-DAY DISTRIBUTION -->
+        <!-- CUMULATIVE SCORE PROGRESSION LINE GRAPH -->
+        <div class="surface-card dra-anim-card" style="margin-top:14px; --d:3;">
+            <div class="dra-card-head">
+                <h4>Daily Score Progression Curve (Momentum Graph)</h4>
+                <span class="mono-pill pill-emerald">${events.length} Timestamped Points</span>
+            </div>
+            ${progressionPts.length > 0
+                ? buildSvgLineAreaChart(progressionPts, { strokeColor: '#059669', gradId: 'draDayGrad' })
+                : `<div class="dra-empty-state">Tick activities on Today's Daily Report to plot your real-time score progression curve.</div>`}
+        </div>
+
+        <!-- STRUCTURED TABLE-BOX: COMPLETE MODULE & SUB-ACTIVITY BREAKDOWN -->
+        <div class="surface-card dra-anim-card" style="margin-top:14px; --d:4;">
+            <div class="dra-card-head">
+                <h4>Complete Daily Activity Matrix (Table-Box Report)</h4>
+                <span class="mono-pill">${doneSubCount} Completed • ${detailRows.length - doneSubCount} Pending</span>
+            </div>
+            <div class="dra-table-box-wrap">
+                <table class="dra-table-box">
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Activity / Sub-Category</th>
+                            <th>Status</th>
+                            <th>Completed At</th>
+                            <th>Weightage</th>
+                            <th>Logged Detail / Telemetry</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${detailRows.map(r => `
+                            <tr class="${r.done ? 'dra-row-done' : (r.partial ? 'dra-row-partial' : '')}">
+                                <td>
+                                    <span class="dra-mod-chip" style="border-left:3px solid ${r.color};">${escHtml(r.code)}</span>
+                                </td>
+                                <td style="font-weight:700; color:var(--navy);">${escHtml(r.itemName)}</td>
+                                <td>
+                                    ${r.done
+                                        ? `<span class="mono-pill pill-emerald" style="font-size:0.65rem;">Completed ✓</span>`
+                                        : (r.partial
+                                            ? `<span class="mono-pill pill-gold" style="font-size:0.65rem;">Partial</span>`
+                                            : `<span class="mono-pill" style="font-size:0.65rem; color:#64748B;">Pending</span>`)}
+                                </td>
+                                <td class="dra-mono-cell">${escHtml(r.time)}</td>
+                                <td class="dra-mono-cell" style="font-weight:800; color:${r.done ? 'var(--emerald)' : 'var(--navy)'};">${r.earned}% / ${r.max}%</td>
+                                <td style="color:var(--text-secondary); font-size:0.75rem;">${escHtml(r.detail)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CHRONOLOGICAL STUDY TRACKER FLOWCHART + TIME-OF-DAY & BIO SNAPSHOT -->
         <div class="dra-charts-grid" style="margin-top:14px;">
-            <div class="surface-card">
+            <div class="surface-card dra-anim-card" style="--d:4;">
                 <div class="dra-card-head">
                     <h4>Activity Execution Flowchart (Time-Stamped)</h4>
                     <span class="mono-pill pill-emerald">${events.length} Events</span>
@@ -366,7 +669,6 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                     <div class="dra-flowchart">
                         <div class="dra-flow-start">Start of Day • ${formatDisplayDate(dateStr)}</div>
                         ${events.map((ev, idx) => {
-                            runningScore = Math.min(100, Math.round((runningScore + (ev.weight || 0)) * 100) / 100);
                             const gapHtml = idx > 0
                                 ? `<div class="dra-flow-connector"><span>↓ ${formatDurationGap(events[idx - 1].iso, ev.iso)}</span></div>`
                                 : `<div class="dra-flow-connector"><span>↓</span></div>`;
@@ -388,7 +690,7 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                 `}
             </div>
 
-            <div class="surface-card">
+            <div class="surface-card dra-anim-card" style="--d:5;">
                 <div class="dra-card-head">
                     <h4>Productivity by Time of Day</h4>
                     <span class="mono-pill">Hourly Buckets</span>
@@ -412,13 +714,15 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                 </div>
 
                 <div class="dra-card-head" style="margin-top:12px;">
-                    <h4>Health, Self Control &amp; Focus Snapshot</h4>
+                    <h4>Health, Self Control &amp; Screen Snapshot</h4>
                 </div>
                 <div class="dra-bio-mini-grid">
                     <div class="dra-bio-pill"><span>Self Control</span><strong>${escHtml(rep.bioAudit.selfControl || 'Pending')}</strong></div>
                     <div class="dra-bio-pill"><span>Sleep</span><strong>${escHtml(rep.bioAudit.sleepHours || '—')}</strong></div>
                     <div class="dra-bio-pill"><span>Mood</span><strong>${escHtml(rep.bioAudit.mood || '—')}</strong></div>
                     <div class="dra-bio-pill"><span>Overthinking</span><strong>${escHtml(rep.bioAudit.overthinking || '—')}</strong></div>
+                    <div class="dra-bio-pill"><span>Screen Total</span><strong>${formatMinsShort(screenTotalMin)}</strong></div>
+                    <div class="dra-bio-pill"><span>Running</span><strong>${rep.runningData.runKm ? `${rep.runningData.runKm} KM` : '—'}</strong></div>
                 </div>
             </div>
         </div>
@@ -426,7 +730,7 @@ function buildParticularDateAnalyticsHtml(dateStr) {
 }
 
 /* ==========================================================================
-   TAB 2: WEEKLY REPORT ANALYTICS (7-DAY TREND + PIE + CONSISTENCY)
+   TAB 2: WEEKLY REPORT ANALYTICS (LINE + BAR + PIE + 7-DAY MATRIX TABLE-BOX)
    ========================================================================== */
 function buildWeeklyAnalyticsHtml(endDateStr) {
     const dates = [];
@@ -435,11 +739,22 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
     }
     const schema = getActiveMandateSchema();
     const dayStats = dates.map(ds => {
+        const rep = portalDB.reports[ds] ? ensureReportStructure(portalDB.reports[ds]) : createBlankReport('');
         const pct = calculateReportPercentage(ds);
         const comp = evaluateMandatoryCompliance(ds);
         const d = new Date(ds + 'T00:00:00');
         const shortDay = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
-        return { ds, shortDay, pct, comp };
+        const unitScores = {};
+        schema.forEach(u => { unitScores[u.id] = getUnitEarnedPercentage(rep, u); });
+        return {
+            ds,
+            shortDay,
+            pct,
+            comp,
+            unitScores,
+            sc: rep.bioAudit.selfControl || '—',
+            screenMin: getReportTotalScreenMins(rep)
+        };
     });
 
     const avgPct = Math.round((dayStats.reduce((s, d) => s + d.pct, 0) / 7) * 10) / 10;
@@ -447,7 +762,6 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
     const bestDay = dayStats.reduce((best, d) => (d.pct > best.pct ? d : best), dayStats[0]);
     const totalStars = dayStats.reduce((s, d) => s + getStarsForPercentage(d.pct, d.ds), 0);
 
-    // Module-wise 7-day average
     const moduleStats = schema.map((u, idx) => {
         let earnedSum = 0;
         dates.forEach(ds => {
@@ -467,9 +781,15 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
     });
 
     const pieSegs = moduleStats.map(m => ({ label: `${m.code}. ${m.title}`, value: m.avgEarned, color: m.color }));
+    const linePts = dayStats.map(d => ({
+        label: `${d.shortDay} ${d.ds.slice(8)}`,
+        value: d.pct,
+        tooltip: `${formatDisplayDate(d.ds)}: ${d.pct}% (${d.comp.isDayPassed ? 'Passed' : 'Incomplete'})`,
+        onClickDate: d.ds
+    }));
 
     return `
-        <div class="surface-card no-print" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="surface-card dra-anim-card no-print" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div style="display:flex; align-items:center; gap:8px;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="shiftDailyAnalyticsDate(-7)">← Prev 7 Days</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="shiftDailyAnalyticsDate(7)">Next 7 Days →</button>
@@ -480,33 +800,42 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
         </div>
 
         <div class="dra-kpi-grid">
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:1;">
                 <div class="dra-kpi-label">7-Day Average</div>
                 <div class="dra-kpi-val" style="color:${avgPct >= 40 ? 'var(--emerald)' : 'var(--crimson)'};">${avgPct}%</div>
                 <div class="dra-kpi-sub">Passing benchmark: 40%</div>
             </div>
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:2;">
                 <div class="dra-kpi-label">Passed Days</div>
                 <div class="dra-kpi-val" style="color:var(--blue);">${passCount} / 7</div>
                 <div class="dra-kpi-sub">${Math.round((passCount / 7) * 100)}% weekly compliance</div>
             </div>
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:3;">
                 <div class="dra-kpi-label">Best Day Score</div>
                 <div class="dra-kpi-val" style="color:var(--emerald);">${bestDay.pct}%</div>
                 <div class="dra-kpi-sub">${formatShortDate(bestDay.ds)} (${bestDay.shortDay})</div>
             </div>
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:4;">
                 <div class="dra-kpi-label">Gold Stars Earned</div>
                 <div class="dra-kpi-val" style="color:#D97706;">${totalStars} ★</div>
                 <div class="dra-kpi-sub">90%+ passed days earn stars</div>
             </div>
         </div>
 
+        <!-- 7-DAY LINE/AREA TREND GRAPH -->
+        <div class="surface-card dra-anim-card" style="margin-bottom:14px; --d:2;">
+            <div class="dra-card-head">
+                <h4>7-Day Score Trend Line Graph</h4>
+                <span class="mono-pill">Click any point to inspect day</span>
+            </div>
+            ${buildSvgLineAreaChart(linePts, { strokeColor: '#2563EB', gradId: 'draWeekGrad' })}
+        </div>
+
         <div class="dra-charts-grid">
-            <div class="surface-card">
+            <div class="surface-card dra-anim-card" style="--d:3;">
                 <div class="dra-card-head">
                     <h4>7-Day Daily Score Bar Chart</h4>
-                    <span class="mono-pill">Click any bar to inspect day</span>
+                    <span class="mono-pill">Click bar to inspect</span>
                 </div>
                 <div class="dra-vbar-chart">
                     <div class="dra-pass-line" style="bottom:40%;" title="40% Minimum Passing Line"><span>40% Pass</span></div>
@@ -523,7 +852,7 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
                 </div>
             </div>
 
-            <div class="surface-card">
+            <div class="surface-card dra-anim-card" style="--d:4;">
                 <div class="dra-card-head">
                     <h4>Weekly Module Contribution Pie</h4>
                     <span class="mono-pill">Avg ${avgPct}% / Day</span>
@@ -543,29 +872,51 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
             </div>
         </div>
 
-        <div class="surface-card" style="margin-top:14px;">
+        <!-- 7-DAY STRUCTURED COMPARISON MATRIX TABLE-BOX -->
+        <div class="surface-card dra-anim-card" style="margin-top:14px; --d:4;">
             <div class="dra-card-head">
-                <h4>Module-Wise 7-Day Mastery</h4>
+                <h4>7-Day Module-by-Module Matrix (Table-Box)</h4>
+                <span class="mono-pill">Click any row to open Particular Date</span>
             </div>
-            <div class="dra-bars-stack">
-                ${moduleStats.map(m => `
-                    <div class="dra-bar-item">
-                        <div class="dra-bar-meta">
-                            <span><strong>${escHtml(m.code)}.</strong> ${escHtml(m.title)}</span>
-                            <span>Avg ${m.avgEarned}% / ${m.max}% (${m.pctOfMax}%)</span>
-                        </div>
-                        <div class="dra-bar-track">
-                            <div class="dra-bar-fill" style="width:${m.pctOfMax}%; background:${m.color};"></div>
-                        </div>
-                    </div>
-                `).join('')}
+            <div class="dra-table-box-wrap">
+                <table class="dra-table-box">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            ${schema.map(u => `<th>${escHtml(u.codeLabel)} (${u.weight}%)</th>`).join('')}
+                            <th>Self Ctrl</th>
+                            <th>Screen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${dayStats.map(d => `
+                            <tr style="cursor:pointer;" class="${d.comp.isDayPassed ? 'dra-row-done' : ''}" onclick="setDailyAnalyticsDate('${d.ds}')">
+                                <td style="font-weight:800; color:var(--navy); white-space:nowrap;">${formatShortDate(d.ds)} (${d.shortDay})</td>
+                                <td class="dra-mono-cell" style="font-weight:800; color:${d.pct >= 40 ? 'var(--emerald)' : 'var(--crimson)'};">${d.pct}%</td>
+                                <td>
+                                    <span class="mono-pill ${d.comp.isDayPassed ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.64rem;">
+                                        ${d.comp.isDayPassed ? 'Pass ✓' : 'Pending'}
+                                    </span>
+                                </td>
+                                ${schema.map(u => {
+                                    const val = d.unitScores[u.id] || 0;
+                                    return `<td class="dra-mono-cell" style="color:${val >= u.weight - 0.02 ? 'var(--emerald)' : (val > 0 ? 'var(--navy)' : '#94A3B8')}; font-weight:${val > 0 ? '800' : '600'};">${val}%</td>`;
+                                }).join('')}
+                                <td class="dra-mono-cell">${escHtml(d.sc)}</td>
+                                <td class="dra-mono-cell">${formatMinsShort(d.screenMin)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
             </div>
         </div>
     `;
 }
 
 /* ==========================================================================
-   TAB 3: MONTHLY REPORT ANALYTICS (TREND + PASS/FAIL PIE + PEAK HOURS)
+   TAB 3: MONTHLY REPORT ANALYTICS (LINE + BAR + PIE + TABLE-BOXES)
    ========================================================================== */
 function buildMonthlyAnalyticsHtml(year, month) {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -581,6 +932,7 @@ function buildMonthlyAnalyticsHtml(year, month) {
 
     for (let day = 1; day <= daysInMonth; day++) {
         const ds = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const rep = portalDB.reports[ds] ? ensureReportStructure(portalDB.reports[ds]) : createBlankReport('');
         const pct = calculateReportPercentage(ds);
         const comp = evaluateMandatoryCompliance(ds);
         const touched = hasDayBeenTouched(ds) || pct > 0;
@@ -593,7 +945,22 @@ function buildMonthlyAnalyticsHtml(year, month) {
             untouchedDays++;
         }
         if (pct >= bestDay.pct) bestDay = { day, ds, pct };
-        dayRows.push({ day, ds, pct, comp, touched });
+        const exUnit = schema[0];
+        const exEarned = exUnit ? getUnitEarnedPercentage(rep, exUnit) : 0;
+        const studyEarned = Math.round((pct - exEarned) * 100) / 100;
+        dayRows.push({
+            day,
+            ds,
+            pct,
+            comp,
+            touched,
+            exEarned,
+            studyEarned,
+            runKm: rep.runningData.runKm || '',
+            boxMin: rep.boxingMinutes || '',
+            medMin: rep.meditationMinutes || '',
+            sc: rep.bioAudit.selfControl || '—'
+        });
 
         getDateChronologicalEvents(ds).forEach(ev => {
             const b = getTimeBucketIndex(typeof ev.hour === 'number' ? ev.hour : new Date(ev.iso).getHours());
@@ -612,9 +979,12 @@ function buildMonthlyAnalyticsHtml(year, month) {
 
     const moduleMonthly = schema.map((u, idx) => {
         let sum = 0;
+        let fullDays = 0;
         dayRows.forEach(r => {
             if (r.touched && portalDB.reports[r.ds]) {
-                sum += getUnitEarnedPercentage(portalDB.reports[r.ds], u);
+                const e = getUnitEarnedPercentage(portalDB.reports[r.ds], u);
+                sum += e;
+                if (e >= u.weight - 0.02) fullDays++;
             }
         });
         const avgEarned = activeDaysCount > 0 ? Math.round((sum / activeDaysCount) * 10) / 10 : 0;
@@ -622,6 +992,7 @@ function buildMonthlyAnalyticsHtml(year, month) {
         return {
             code: u.codeLabel,
             title: u.title,
+            fullDays,
             avgEarned,
             max: u.weight,
             pctOfMax,
@@ -629,10 +1000,17 @@ function buildMonthlyAnalyticsHtml(year, month) {
         };
     });
 
+    const monthLinePts = dayRows.map(r => ({
+        label: String(r.day),
+        value: r.pct,
+        tooltip: `${formatDisplayDate(r.ds)}: ${r.pct}% (${r.comp.isDayPassed ? 'Passed' : 'Incomplete'})`,
+        onClickDate: r.ds
+    }));
+
     const yearOptions = [year - 1, year, year + 1];
 
     return `
-        <div class="surface-card no-print" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="surface-card dra-anim-card no-print" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <select class="form-select" style="width:auto; padding:5px 10px;" onchange="setDailyAnalyticsMonthYear(this.value, ${year})">
                     ${MONTH_NAMES.map((mName, idx) => `<option value="${idx}" ${idx === month ? 'selected' : ''}>${mName}</option>`).join('')}
@@ -647,34 +1025,43 @@ function buildMonthlyAnalyticsHtml(year, month) {
         </div>
 
         <div class="dra-kpi-grid">
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:1;">
                 <div class="dra-kpi-label">Monthly Active Avg</div>
                 <div class="dra-kpi-val" style="color:${avgActivePct >= 40 ? 'var(--emerald)' : 'var(--crimson)'};">${avgActivePct}%</div>
                 <div class="dra-kpi-sub">Across ${activeDaysCount} logged days</div>
             </div>
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:2;">
                 <div class="dra-kpi-label">Days Passed</div>
                 <div class="dra-kpi-val" style="color:var(--emerald);">${passedDays} / ${daysInMonth}</div>
                 <div class="dra-kpi-sub">${failedTouchedDays} incomplete • ${untouchedDays} untouched</div>
             </div>
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:3;">
                 <div class="dra-kpi-label">Best Monthly Score</div>
                 <div class="dra-kpi-val" style="color:var(--blue);">${bestDay.pct}%</div>
                 <div class="dra-kpi-sub">${bestDay.ds ? formatShortDate(bestDay.ds) : '—'}</div>
             </div>
-            <div class="dra-kpi-card">
+            <div class="dra-kpi-card dra-anim-card" style="--d:4;">
                 <div class="dra-kpi-label">Peak Study Window</div>
-                <div class="dra-kpi-val" style="font-size:0.96rem; color:var(--navy);">
+                <div class="dra-kpi-val" style="font-size:0.94rem; color:var(--navy);">
                     ${monthBuckets.some(c => c > 0) ? TIME_BUCKET_LABELS[monthBuckets.indexOf(Math.max(...monthBuckets))] : 'No Timestamps Yet'}
                 </div>
                 <div class="dra-kpi-sub">Based on activity timestamps</div>
             </div>
         </div>
 
-        <!-- FULL-MONTH DAILY BAR TREND -->
-        <div class="surface-card" style="margin-bottom:14px;">
+        <!-- MONTHLY LINE/AREA TREND GRAPH -->
+        <div class="surface-card dra-anim-card" style="margin-bottom:14px; --d:2;">
             <div class="dra-card-head">
-                <h4>${MONTH_NAMES[month]} ${year} — Day-by-Day Performance Graph</h4>
+                <h4>${MONTH_NAMES[month]} ${year} — Score Trajectory Line Graph</h4>
+                <span class="mono-pill">Click any dot to inspect day</span>
+            </div>
+            ${buildSvgLineAreaChart(monthLinePts, { strokeColor: '#7C3AED', gradId: 'draMonthGrad' })}
+        </div>
+
+        <!-- FULL-MONTH DAILY BAR TREND -->
+        <div class="surface-card dra-anim-card" style="margin-bottom:14px; --d:3;">
+            <div class="dra-card-head">
+                <h4>${MONTH_NAMES[month]} ${year} — Day-by-Day Bar Chart</h4>
                 <span class="mono-pill">Click any day bar to open its report</span>
             </div>
             <div class="dra-month-bars-wrap">
@@ -691,7 +1078,7 @@ function buildMonthlyAnalyticsHtml(year, month) {
         </div>
 
         <div class="dra-charts-grid">
-            <div class="surface-card">
+            <div class="surface-card dra-anim-card" style="--d:3;">
                 <div class="dra-card-head">
                     <h4>Monthly Outcome Pie Chart</h4>
                     <span class="mono-pill">${daysInMonth} Days</span>
@@ -706,7 +1093,7 @@ function buildMonthlyAnalyticsHtml(year, month) {
                 </div>
             </div>
 
-            <div class="surface-card">
+            <div class="surface-card dra-anim-card" style="--d:4;">
                 <div class="dra-card-head">
                     <h4>Monthly Peak Productivity Hours</h4>
                     <span class="mono-pill">Time-of-Day Distribution</span>
@@ -731,23 +1118,145 @@ function buildMonthlyAnalyticsHtml(year, month) {
             </div>
         </div>
 
-        <div class="surface-card" style="margin-top:14px;">
+        <!-- MODULE-WISE MONTHLY MASTERY TABLE-BOX -->
+        <div class="surface-card dra-anim-card" style="margin-top:14px; --d:4;">
             <div class="dra-card-head">
-                <h4>Monthly Module Mastery Breakdown</h4>
-                <span class="mono-pill">Avg on Active Days</span>
+                <h4>Monthly Module Mastery Table-Box</h4>
+                <span class="mono-pill">Active Days: ${activeDaysCount}</span>
             </div>
-            <div class="dra-bars-stack">
-                ${moduleMonthly.map(m => `
-                    <div class="dra-bar-item">
-                        <div class="dra-bar-meta">
-                            <span><strong>${escHtml(m.code)}.</strong> ${escHtml(m.title)}</span>
-                            <span>Avg ${m.avgEarned}% / ${m.max}% (${m.pctOfMax}%)</span>
-                        </div>
-                        <div class="dra-bar-track">
-                            <div class="dra-bar-fill" style="width:${m.pctOfMax}%; background:${m.color};"></div>
-                        </div>
+            <div class="dra-table-box-wrap">
+                <table class="dra-table-box">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Module Name</th>
+                            <th>100% Completed Days</th>
+                            <th>Avg Earned / Max</th>
+                            <th>Mastery %</th>
+                            <th>Standing</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${moduleMonthly.map(m => `
+                            <tr>
+                                <td><span class="dra-mod-chip" style="border-left:3px solid ${m.color};">${escHtml(m.code)}</span></td>
+                                <td style="font-weight:700; color:var(--navy);">${escHtml(m.title)}</td>
+                                <td class="dra-mono-cell">${m.fullDays} / ${daysInMonth}</td>
+                                <td class="dra-mono-cell">${m.avgEarned}% / ${m.max}%</td>
+                                <td class="dra-mono-cell" style="font-weight:800; color:${m.pctOfMax >= 70 ? 'var(--emerald)' : (m.pctOfMax >= 40 ? '#D97706' : 'var(--crimson)')};">${m.pctOfMax}%</td>
+                                <td>
+                                    <span class="mono-pill ${m.pctOfMax >= 70 ? 'pill-emerald' : (m.pctOfMax >= 40 ? 'pill-gold' : 'pill-crimson')}" style="font-size:0.64rem;">
+                                        ${m.pctOfMax >= 70 ? 'Strong' : (m.pctOfMax >= 40 ? 'Moderate' : 'Needs Focus')}
+                                    </span>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FULL-MONTH DAILY LOG TABLE-BOX -->
+        <div class="surface-card dra-anim-card" style="margin-top:14px; --d:5;">
+            <div class="dra-card-head">
+                <h4>${MONTH_NAMES[month]} ${year} — Full Daily Log Table-Box</h4>
+                <span class="mono-pill">Click any row to inspect day</span>
+            </div>
+            <div class="dra-table-box-wrap" style="max-height:360px; overflow-y:auto;">
+                <table class="dra-table-box">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Total %</th>
+                            <th>Status</th>
+                            <th>Exercise (15%)</th>
+                            <th>Study (85%)</th>
+                            <th>Run KM</th>
+                            <th>Boxing</th>
+                            <th>Meditation</th>
+                            <th>Self Ctrl</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${dayRows.map(r => `
+                            <tr style="cursor:pointer;" class="${r.comp.isDayPassed ? 'dra-row-done' : ''}" onclick="setDailyAnalyticsDate('${r.ds}')">
+                                <td style="font-weight:800; color:var(--navy); white-space:nowrap;">${formatShortDate(r.ds)}</td>
+                                <td class="dra-mono-cell" style="font-weight:800; color:${r.pct >= 40 ? 'var(--emerald)' : (r.pct > 0 ? 'var(--crimson)' : '#94A3B8')};">${r.pct}%</td>
+                                <td>
+                                    ${r.touched
+                                        ? `<span class="mono-pill ${r.comp.isDayPassed ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.63rem;">${r.comp.isDayPassed ? 'Pass ✓' : 'Incomplete'}</span>`
+                                        : `<span style="font-size:0.72rem; color:#94A3B8;">—</span>`}
+                                </td>
+                                <td class="dra-mono-cell">${r.exEarned}%</td>
+                                <td class="dra-mono-cell">${r.studyEarned}%</td>
+                                <td class="dra-mono-cell">${r.runKm ? `${r.runKm}k` : '—'}</td>
+                                <td class="dra-mono-cell">${r.boxMin ? `${r.boxMin}m` : '—'}</td>
+                                <td class="dra-mono-cell">${r.medMin ? `${r.medMin}m` : '—'}</td>
+                                <td class="dra-mono-cell">${escHtml(r.sc)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- BEHAVIORAL MIRROR CORRELATIONS (#10) + STUDY TIMER DEEP-WORK BREAKDOWN (#14) -->
+        ${buildBehavioralAndDeepWorkAnalyticsSectionHtml('monthly')}
+    `;
+}
+
+function buildBehavioralAndDeepWorkAnalyticsSectionHtml(scope) {
+    const insights = typeof computeBehavioralInsights === 'function' ? computeBehavioralInsights() : [];
+    const dw = typeof getDeepWorkStats === 'function' ? getDeepWorkStats(scope === 'weekly' ? 'weekly' : 'monthly') : { totalSec: 0, breakdown: [] };
+    const totalMin = Math.floor((dw.totalSec || 0) / 60);
+    const maxSec = Math.max(1, ...(dw.breakdown || []).map(b => b.sec || 0));
+
+    return `
+        <div class="dra-charts-grid" style="margin-top:14px;">
+            <div class="surface-card dra-anim-card" style="--d:5;">
+                <div class="dra-card-head">
+                    <h4>Behavioral Mirror Correlations</h4>
+                    <span class="mono-pill">Bio-Rhythm vs Study Score</span>
+                </div>
+                ${insights.length === 0 ? `
+                    <div class="dra-empty-state">Log Sleep, Running, Mood &amp; Screen Time across multiple days to unlock behavioral correlations.</div>
+                ` : `
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        ${insights.map(ins => `
+                            <div style="padding:9px 12px; border-radius:9px; background:var(--bg-subtle); border:1px solid var(--border-light); font-size:0.78rem; color:var(--navy);">
+                                <strong>${escHtml(ins.title || 'Insight')}:</strong> ${escHtml(ins.text || ins.detail || '')}
+                            </div>
+                        `).join('')}
                     </div>
-                `).join('')}
+                `}
+            </div>
+
+            <div class="surface-card dra-anim-card" style="--d:6;">
+                <div class="dra-card-head">
+                    <h4>Study Timer Deep-Work by Module</h4>
+                    <span class="mono-pill pill-emerald">Total: ${Math.floor(totalMin / 60)}h ${totalMin % 60}m</span>
+                </div>
+                ${(!dw.breakdown || dw.breakdown.length === 0) ? `
+                    <div class="dra-empty-state">Complete Study Timer sessions linked to modules to see your module-wise focus breakdown here.</div>
+                ` : `
+                    <div class="dra-bars-stack">
+                        ${dw.breakdown.map(b => {
+                            const mins = Math.round((b.sec || 0) / 60);
+                            const w = Math.round(((b.sec || 0) / maxSec) * 100);
+                            return `
+                                <div class="dra-bar-item">
+                                    <div class="dra-bar-meta">
+                                        <span><strong>${escHtml(b.title || b.unitId)}</strong></span>
+                                        <span>${Math.floor(mins / 60)}h ${mins % 60}m</span>
+                                    </div>
+                                    <div class="dra-bar-track">
+                                        <div class="dra-bar-fill" style="width:${Math.max(8, w)}%; background:#0891B2;"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
             </div>
         </div>
     `;
