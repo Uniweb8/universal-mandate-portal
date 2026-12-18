@@ -189,9 +189,28 @@ function getUnitEarnedPercentage(report, unit) {
     return rep.checks[unit.id] ? unit.weight : 0;
 }
 
-/* Screen Time Penalty System Abolished — Always 0% Deduction */
-function calculateMobileScreenPenalty() {
-    return 0;
+/* Mobile Screen Time Penalty (Effective from 2026-12-18):
+   If Net Waste Mobile Time (Total Mobile - Genuine/Positive Use) > 60 min => -5% Penalty */
+function getMobileScreenPenaltyDetails(dateStr) {
+    const effDate = typeof MOBILE_PENALTY_EFFECTIVE_DATE === 'string' ? MOBILE_PENALTY_EFFECTIVE_DATE : '2026-12-18';
+    const threshold = typeof MOBILE_PENALTY_THRESHOLD_MIN === 'number' ? MOBILE_PENALTY_THRESHOLD_MIN : 60;
+    const penAmount = typeof MOBILE_PENALTY_AMOUNT === 'number' ? MOBILE_PENALTY_AMOUNT : 5.0;
+    const active = Boolean(dateStr && dateStr >= effDate);
+    const report = portalDB && portalDB.reports ? portalDB.reports[dateStr] : null;
+    if (!report) {
+        return { active, totalMin: 0, genuineMin: 0, wasteMin: 0, penalty: 0, threshold };
+    }
+    const bio = ensureReportStructure(report).bioAudit || {};
+    const totalMin = Math.max(0, ((parseInt(bio.mobileHr, 10) || 0) * 60) + (parseInt(bio.mobileMin, 10) || 0));
+    const rawGenuine = Math.max(0, parseInt(bio.mobileGenuineMin, 10) || 0);
+    const genuineMin = Math.min(totalMin, rawGenuine);
+    const wasteMin = Math.max(0, totalMin - genuineMin);
+    const penalty = (active && wasteMin > threshold) ? penAmount : 0;
+    return { active, totalMin, genuineMin, wasteMin, penalty, threshold };
+}
+
+function calculateMobileScreenPenalty(dateStr) {
+    return getMobileScreenPenaltyDetails(dateStr).penalty;
 }
 
 function getSelfControlEarnedWeight(rep) {
@@ -212,7 +231,9 @@ function calculateRawReportPercentage(dateStr) {
 }
 
 function calculateReportPercentage(dateStr) {
-    return calculateRawReportPercentage(dateStr);
+    const raw = calculateRawReportPercentage(dateStr);
+    const pen = calculateMobileScreenPenalty(dateStr);
+    return Math.max(0, Math.round((raw - pen) * 100) / 100);
 }
 
 /* ==========================================================================

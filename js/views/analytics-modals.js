@@ -235,6 +235,10 @@ function renderScreenTimeStatsContent(container) {
         const earM = ((parseInt(bio.earbudsHr) || 0) * 60) + (parseInt(bio.earbudsMin) || 0);
         const netE = calculateReportPercentage(ds);
 
+        const mobPen = (typeof getMobileScreenPenaltyDetails === 'function')
+            ? getMobileScreenPenaltyDetails(ds)
+            : { active: false, totalMin: mobM, genuineMin: 0, wasteMin: mobM, penalty: 0 };
+
         totalMobMin += mobM;
         totalTabMin += tabM;
         totalLapMin += lapM;
@@ -243,6 +247,9 @@ function renderScreenTimeStatsContent(container) {
         const fmt = m => m > 0 ? `${Math.floor(m / 60)}h ${m % 60}m` : '0h 0m';
         return {
             ds, mobM, tabM, lapM, earM, netE,
+            mobGenM: mobPen.genuineMin,
+            mobWasteM: mobPen.wasteMin,
+            mobPenVal: mobPen.penalty,
             totalScreenHrDec: Math.round(((mobM + tabM + lapM) / 60) * 100) / 100,
             mobHrDec: Math.round((mobM / 60) * 100) / 100,
             mobStr: fmt(mobM),
@@ -276,7 +283,7 @@ function renderScreenTimeStatsContent(container) {
                 <button type="button" class="btn ${screenStatsRange === 'weekly' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="openScreenTimeStatsModal('weekly')">Last 7 Days</button>
                 <button type="button" class="btn ${screenStatsRange === 'monthly' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="openScreenTimeStatsModal('monthly')">${MONTH_NAMES[calMonth]} ${calYear}</button>
             </div>
-            <span class="mono-pill pill-emerald">ZERO PENALTY MODE • 4-DEVICE ANALYTICS</span>
+            <span class="mono-pill pill-gold">MOBILE WASTE &gt; 60m = -5% PENALTY (FROM 18 DEC 2026) • OTHER DEVICES 0%</span>
         </div>
 
         <div class="stats-kpi-grid">
@@ -325,18 +332,19 @@ function renderScreenTimeStatsContent(container) {
             <table class="stats-box-table">
                 <thead>
                     <tr>
-                        <th>Date</th><th>Mobile</th><th>Tablet</th><th>Laptop</th><th>Earbuds</th>
-                        <th>Daily Score</th><th>Self Ctrl</th><th>Sleep</th><th>Purpose / Note</th>
+                        <th>Date</th><th>Mobile (Waste / Gen.)</th><th>Tablet</th><th>Laptop</th><th>Earbuds</th>
+                        <th>Penalty</th><th>Daily Score</th><th>Self Ctrl</th><th>Sleep</th><th>Purpose / Note</th>
                     </tr>
                 </thead>
                 <tbody>
                     ${rows.map(r => `
                         <tr>
                             <td style="font-weight:800;">${formatShortDate(r.ds)}</td>
-                            <td style="color:var(--blue); font-weight:700;">${r.mobStr}</td>
+                            <td style="color:var(--blue); font-weight:700;">${r.mobStr}${r.mobM > 0 ? ` <small style="color:var(--text-muted); font-weight:600;">(W:${r.mobWasteM}m${r.mobGenM > 0 ? `/G:${r.mobGenM}m` : ''})</small>` : ''}</td>
                             <td style="color:var(--emerald); font-weight:700;">${r.tabStr}</td>
                             <td style="color:var(--navy); font-weight:700;">${r.lapStr}</td>
                             <td style="color:var(--gold); font-weight:700;">${r.earStr}</td>
+                            <td style="font-weight:800; color:${r.mobPenVal > 0 ? 'var(--crimson)' : 'var(--emerald)'};">${r.mobPenVal > 0 ? `-${r.mobPenVal}%` : '0%'}</td>
                             <td style="font-weight:800; color:var(--emerald);">${r.netE}%</td>
                             <td>${escHtml(r.selfCtrl)}</td>
                             <td>${escHtml(r.sleep)}</td>

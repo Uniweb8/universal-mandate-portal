@@ -10,6 +10,22 @@ const SELF_CONTROL_WEIGHT = 1.0;
 const MANDATORY_EXERCISE_MIN_WEIGHT = 10.0;
 const MANDATORY_BOXING_MIN = 20;
 const STUDY_MODULES_LOCKED = true;
+const MOBILE_PENALTY_EFFECTIVE_DATE = '2026-12-18';
+const MOBILE_PENALTY_THRESHOLD_MIN = 60;
+const MOBILE_PENALTY_AMOUNT = 5.0;
+
+const UPSC_ANSWER_PAPERS = [
+    { value: 'Essay Paper', label: '1. Essay Paper (Paper I)' },
+    { value: 'GS Paper I', label: '2. GS Paper I (History, Culture & Geography)' },
+    { value: 'GS Paper II', label: '3. GS Paper II (Polity, Governance & IR)' },
+    { value: 'GS Paper III', label: '4. GS Paper III (Economy, Sci-Tech & Environment)' },
+    { value: 'GS Paper IV', label: '5. GS Paper IV (Ethics, Integrity & Aptitude)' },
+    { value: 'Optional Paper I', label: '6. Optional Subject — Paper I' },
+    { value: 'Optional Paper II', label: '7. Optional Subject — Paper II' },
+    { value: 'Compulsory Indian Language', label: '8. Compulsory Indian Language (Qualifying)' },
+    { value: 'Compulsory English', label: '9. Compulsory English (Qualifying)' },
+    { value: 'Custom Paper', label: '10. Custom Paper (Add Custom Topic)' }
+];
 
 const MONTH_NAMES = [
     'January', 'February', 'March', 'April', 'May', 'June',

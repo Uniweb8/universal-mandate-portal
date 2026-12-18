@@ -12,12 +12,37 @@ function toggleAwBoardPendingFilter() {
     renderAnswerWritingBoardContent();
 }
 
+function getQuestionPaperDisplay(q) {
+    if (!q || !q.paper) return '';
+    if (q.paper === 'Custom Paper') {
+        const cp = (q.customPaper || '').trim();
+        return cp ? `Custom: ${cp}` : 'Custom Paper';
+    }
+    return q.paper;
+}
+
+function isQuestionPaperValid(q) {
+    if (!q || !q.paper) return false;
+    if (q.paper === 'Custom Paper') {
+        return Boolean(q.customPaper && q.customPaper.trim().length > 0);
+    }
+    return true;
+}
+
+function areAllAnswerPapersSelected(aw) {
+    if (!aw || !Array.isArray(aw.questions) || aw.questions.length === 0) return true;
+    return aw.questions.every(isQuestionPaperValid);
+}
+
 function ensureAnswerWritingQuestionsCount(aw, count) {
     const target = Math.max(0, Math.min(15, parseInt(count, 10) || 0));
     if (!Array.isArray(aw.questions)) aw.questions = [];
     while (aw.questions.length < target) {
         aw.questions.push({
             qNo: aw.questions.length + 1,
+            paper: '',
+            customPaper: '',
+            questionText: '',
             wordLimit: '250',
             maxMarks: '15',
             obtainedMarks: '',
@@ -27,9 +52,35 @@ function ensureAnswerWritingQuestionsCount(aw, count) {
     if (aw.questions.length > target) {
         aw.questions = aw.questions.slice(0, target);
     }
-    aw.questions.forEach((q, idx) => { q.qNo = idx + 1; });
+    aw.questions.forEach((q, idx) => {
+        q.qNo = idx + 1;
+        if (q.paper === undefined) q.paper = '';
+        if (q.customPaper === undefined) q.customPaper = '';
+        if (q.questionText === undefined) q.questionText = '';
+    });
     aw.questionCount = target;
     return aw;
+}
+
+function syncAnswerWritingCompletionFromPapers(rep, dateStr) {
+    if (!rep || !rep.answerWriting) return;
+    const qs = rep.answerWriting.questions || [];
+    const allPapersOk = qs.length > 0 && areAllAnswerPapersSelected(rep.answerWriting);
+    rep.answerWriting.completed = allPapersOk;
+    rep.checks['aw_writing'] = allPapersOk;
+    rep.checks['unit_11_answer'] = allPapersOk && Boolean(rep.checks['aw_interview']);
+    if (typeof recordActivityTimestamp === 'function') {
+        const paperSummary = qs.map(q => getQuestionPaperDisplay(q)).filter(Boolean).join(', ');
+        recordActivityTimestamp(
+            rep,
+            'aw_writing',
+            'unit_11_answer',
+            'Answer Writing + Interview',
+            `Answer Writing (${qs.length} Qs${paperSummary ? ' • ' + paperSummary : ''})`,
+            allPapersOk ? 10 : 0,
+            allPapersOk
+        );
+    }
 }
 
 function setAnswerWritingQuestionCount(dateStr, countVal, isModal) {
@@ -40,11 +91,9 @@ function setAnswerWritingQuestionCount(dateStr, countVal, isModal) {
     const count = Math.max(0, Math.min(15, parseInt(countVal, 10) || 0));
     ensureAnswerWritingQuestionsCount(rep.answerWriting, count);
     if (count > 0) {
-        rep.answerWriting.completed = true;
-        rep.checks['aw_writing'] = true;
-        rep.checks['unit_11_answer'] = true;
-        if (typeof recordActivityTimestamp === 'function') {
-            recordActivityTimestamp(rep, 'aw_writing', 'unit_11_answer', 'Answer Writing + Interview', `Answer Writing (${count} Qs)`, 10, true);
+        syncAnswerWritingCompletionFromPapers(rep, dateStr);
+        if (!areAllAnswerPapersSelected(rep.answerWriting)) {
+            showToast('Select mandatory UPSC Paper (or Custom Paper) for each question to credit +10%!');
         }
     } else {
         rep.answerWriting.completed = false;
@@ -60,17 +109,18 @@ function setAnswerWritingQuestionCount(dateStr, countVal, isModal) {
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
 }
 
-function updateAnswerWritingQuestionField(dateStr, qIdx, field, val) {
+function updateAnswerWritingQuestionField(dateStr, qIdx, field, val, isModal = false, rerenderReport = false) {
     if (field === 'obtainedMarks') {
         if (typeof isAnswerMarksEditable === 'function' && !isAnswerMarksEditable(dateStr)) {
             showToast('15-Day Marks Entry Window Closed: Obtained Marks can only be entered within 15 days of submission.');
             return;
         }
     } else {
-        // Word Limit & Max Marks are strictly Today-only (24h lock)
+        // Paper, Custom Paper, Question Text, Word Limit & Max Marks are strictly Today-only (24h lock)
         if (typeof guardTodayOnlyEdit === 'function' && !guardTodayOnlyEdit(dateStr)) return;
     }
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     if (!rep.answerWriting.questions[qIdx]) return;
 
@@ -87,8 +137,22 @@ function updateAnswerWritingQuestionField(dateStr, qIdx, field, val) {
         rep.answerWriting.questions[qIdx].evaluatedAt = getRealTodayStr();
     }
     rep.answerWriting.questions[qIdx][field] = cleanVal;
+
+    if (field === 'paper' || field === 'customPaper') {
+        syncAnswerWritingCompletionFromPapers(rep, dateStr);
+    }
+    rep.updatedAt = new Date().toISOString();
     saveDB(false);
     updateAnswerWritingSummaryPillDOM(dateStr);
+
+    if (rerenderReport && typeof renderDailyReportPage === 'function') {
+        const container = getActiveReportContainer(isModal);
+        if (container) {
+            renderDailyReportPage(container, dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
+        }
+    } else if ((field === 'paper' || field === 'customPaper') && typeof refreshReportDOMSurgically === 'function') {
+        refreshReportDOMSurgically(dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
+    }
 }
 
 function saveAnswerWritingTopic(dateStr, text) {
@@ -275,6 +339,8 @@ function renderAnswerWritingBoardContent() {
                             <th>Date</th>
                             <th>Subject / Topic</th>
                             <th>Q#</th>
+                            <th>UPSC Paper *</th>
+                            <th>Question (Optional)</th>
                             <th>Word Limit</th>
                             <th>Max Marks</th>
                             <th>Obtained Marks (Live Entry)</th>
@@ -289,31 +355,51 @@ function renderAnswerWritingBoardContent() {
                         }).map(ent => {
                             const qs = ent.aw.questions && ent.aw.questions.length > 0
                                 ? ent.aw.questions
-                                : [{ qNo: 1, wordLimit: '250', maxMarks: '15', obtainedMarks: '' }];
+                                : [{ qNo: 1, paper: '', customPaper: '', questionText: '', wordLimit: '250', maxMarks: '15', obtainedMarks: '' }];
                             const isTodayRow = (typeof isDateEditableTodayOnly === 'function') ? isDateEditableTodayOnly(ent.dateStr) : (ent.dateStr === TODAY_STR);
                             const marksWin = (typeof getAnswerMarksWindowInfo === 'function') ? getAnswerMarksWindowInfo(ent.dateStr) : { editable: true, daysLeft: 15 };
+                            const papersList = (typeof UPSC_ANSWER_PAPERS !== 'undefined') ? UPSC_ANSWER_PAPERS : [];
                             return qs.map((q, qIdx) => {
                                 const hasMarks = String(q.obtainedMarks).trim() !== '' && !isNaN(parseFloat(q.obtainedMarks));
                                 const pct = (hasMarks && parseFloat(q.maxMarks) > 0)
                                     ? Math.round((parseFloat(q.obtainedMarks) / parseFloat(q.maxMarks)) * 100)
                                     : null;
+                                const paperValid = isQuestionPaperValid(q);
                                 return `
                                     <tr>
                                         ${qIdx === 0 ? `<td rowspan="${qs.length}" style="font-weight:800; color:var(--navy); white-space:nowrap;">${formatDisplayDate(ent.dateStr)}</td>` : ''}
-                                        ${qIdx === 0 ? `<td rowspan="${qs.length}" style="max-width:240px;">${escHtml(ent.aw.topic || 'General Answer Practice')}</td>` : ''}
+                                        ${qIdx === 0 ? `<td rowspan="${qs.length}" style="max-width:190px;">${escHtml(ent.aw.topic || 'General Answer Practice')}</td>` : ''}
                                         <td><span class="mono-pill">Q${q.qNo || (qIdx + 1)}</span></td>
+                                        <td style="min-width:190px;">
+                                            <select class="form-select" style="padding:5px 8px; border-color:${paperValid ? 'var(--border-strong)' : 'var(--crimson)'};" ${!isTodayRow ? 'disabled title="Locked after 24h"' : ''}
+                                                onchange="updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'paper', this.value); if(this.value==='Custom Paper' || '${escHtml(q.paper || '')}'==='Custom Paper') renderAnswerWritingBoardContent();">
+                                                <option value="">Select Paper *</option>
+                                                ${papersList.map(p => `<option value="${escHtml(p.value)}" ${q.paper === p.value ? 'selected' : ''}>${escHtml(p.label)}</option>`).join('')}
+                                            </select>
+                                            ${q.paper === 'Custom Paper' ? `
+                                                <input type="text" class="form-input" style="margin-top:5px; padding:4px 8px; font-size:0.75rem; border-color:${(q.customPaper || '').trim() ? 'var(--border-strong)' : 'var(--crimson)'};"
+                                                    ${!isTodayRow ? 'disabled' : ''} placeholder="Custom Paper / Topic *"
+                                                    value="${escHtml(q.customPaper || '')}"
+                                                    oninput="updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'customPaper', this.value)">` : ''}
+                                        </td>
+                                        <td style="min-width:180px;">
+                                            <input type="text" class="form-input" style="padding:5px 8px; font-size:0.76rem;" ${!isTodayRow ? 'disabled title="Locked after 24h"' : ''}
+                                                placeholder="Question text (optional)..."
+                                                value="${escHtml(q.questionText || '')}"
+                                                oninput="updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'questionText', this.value)">
+                                        </td>
                                         <td>
-                                            <input type="number" min="20" step="10" class="form-input" style="width:88px; padding:5px 8px;" ${!isTodayRow ? 'disabled title="Locked after 24h"' : ''}
+                                            <input type="number" min="20" step="10" class="form-input" style="width:84px; padding:5px 8px;" ${!isTodayRow ? 'disabled title="Locked after 24h"' : ''}
                                                 value="${escHtml(q.wordLimit || '250')}"
                                                 oninput="updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'wordLimit', this.value)">
                                         </td>
                                         <td>
-                                            <input type="number" min="1" step="0.5" class="form-input" style="width:82px; padding:5px 8px;" ${!isTodayRow ? 'disabled title="Locked after 24h"' : ''}
+                                            <input type="number" min="1" step="0.5" class="form-input" style="width:78px; padding:5px 8px;" ${!isTodayRow ? 'disabled title="Locked after 24h"' : ''}
                                                 value="${escHtml(q.maxMarks || '15')}"
                                                 oninput="updateBoardQuestionMarks('${ent.dateStr}', ${qIdx}, 'maxMarks', this.value)">
                                         </td>
                                         <td>
-                                            <input type="number" min="0" max="${escHtml(q.maxMarks || '15')}" step="0.25" class="form-input" style="width:105px; padding:5px 8px; border-color:${hasMarks ? 'var(--emerald)' : 'var(--gold-bright)'};"
+                                            <input type="number" min="0" max="${escHtml(q.maxMarks || '15')}" step="0.25" class="form-input" style="width:100px; padding:5px 8px; border-color:${hasMarks ? 'var(--emerald)' : 'var(--gold-bright)'};"
                                                 ${!marksWin.editable ? 'disabled title="15-Day Marks Window Closed"' : ''}
                                                 placeholder="${marksWin.editable ? 'Enter Marks' : 'Locked'}"
                                                 value="${escHtml(q.obtainedMarks !== undefined ? q.obtainedMarks : '')}"

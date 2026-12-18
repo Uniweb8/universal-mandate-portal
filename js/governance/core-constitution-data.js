@@ -210,7 +210,7 @@ const CORE_CONSTITUTION_ARTICLES = [
                             <tr><td><strong>Mandatory Study / Supplementary</strong></td><td>1 Study (P2I 25%) / 1 Supp (EX Min 10% incl. Boxing &amp; SC)</td><td><span class="a4-badge badge-gold">Max 5 Study / Max 3 Supp</span></td></tr>
                             <tr><td><strong>Minimum Completion Threshold</strong></td><td>40% Minimum</td><td><span class="a4-badge badge-ban">Never &gt; 49%</span></td></tr>
                             <tr><td><strong>Combined Mandatory Weightage</strong></td><td>Study (25%) + Supplementary (10%) = 35%</td><td><span class="a4-badge badge-ban">Never &gt; 60%</span></td></tr>
-                            <tr><td><strong>Negative Weightage (Penalty)</strong></td><td>0% Active (Screen Penalty Abolished)</td><td><span class="a4-badge badge-ban">Max 10% Total / 2% Single</span></td></tr>
+                            <tr><td><strong>Negative Weightage (Penalty)</strong></td><td>-5% if Net Mobile Waste &gt; 60m (after Genuine Use Enclosure; from 18 Dec 2026)</td><td><span class="a4-badge badge-ban">Max 10% Total / 5% Mobile</span></td></tr>
                         </tbody>
                     </table>
                 </div>

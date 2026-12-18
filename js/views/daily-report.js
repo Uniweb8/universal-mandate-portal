@@ -8,6 +8,7 @@ let runningDrawerOpenState = {};
 let walkingSectionOpenState = {};
 let meditationDrawerOpenState = {};
 let boxingDrawerOpenState = {};
+let enclosureDrawerOpenState = {};
 let hudDeltaTimer = null;
 
 async function renderDailyReportView(container, dateStr) {
@@ -73,6 +74,11 @@ function buildFloatingHudInnerHtml(dateStr, comp, domScope, deltaVal = 0) {
         </span>
     `);
 
+    const mobPen = (typeof getMobileScreenPenaltyDetails === 'function')
+        ? getMobileScreenPenaltyDetails(dateStr)
+        : { active: false, totalMin: 0, genuineMin: 0, wasteMin: 0, penalty: 0, threshold: 60 };
+    const mobPenHudTxt = mobPen.penalty > 0 ? `<span class="hud-mand-chip hmc-miss" title="Net Mobile Waste: ${mobPen.wasteMin}m (>60m)">-${mobPen.penalty}% Mob</span>` : '';
+
     return `
         <div class="fhud-date">
             <span class="material-symbols-outlined">event</span>
@@ -84,6 +90,7 @@ function buildFloatingHudInnerHtml(dateStr, comp, domScope, deltaVal = 0) {
         </div>
         <div class="fhud-mand-row">
             ${pendingChips.join('')}
+            ${mobPenHudTxt}
         </div>
     `;
 }
@@ -234,13 +241,17 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 ? report.morningPlan
                 : [{ text: '', done: false }, { text: '', done: false }, { text: '', done: false }];
             const yStr = getDateOffsetStr(dateStr, -1);
-            const yFix = portalDB.reports && portalDB.reports[yStr] && portalDB.reports[yStr].nightClosure && portalDB.reports[yStr].nightClosure.tomorrowFix
-                ? portalDB.reports[yStr].nightClosure.tomorrowFix.trim() : '';
+            const yNc = (portalDB.reports && portalDB.reports[yStr] && portalDB.reports[yStr].nightClosure) || {};
+            const yWin = (yNc.todayWin || '').trim();
+            const yFix = (yNc.tomorrowFix || '').trim();
             return `
             <div class="surface-card" style="margin-bottom:14px; padding:11px 14px; border-left:3px solid var(--blue);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
                     <span class="field-label" style="margin:0; color:var(--navy);">🌅 Top 3 Morning Priorities</span>
-                    ${yFix ? `<span class="mono-pill pill-gold" style="font-size:0.65rem;">Carry-Forward Fix: ${escHtml(yFix.slice(0, 60))}</span>` : ''}
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        ${yWin ? `<span class="mono-pill pill-emerald" style="font-size:0.65rem;" title="${escHtml(yWin)}">✅ Winning Habit: ${escHtml(yWin.slice(0, 50))}</span>` : ''}
+                        ${yFix ? `<span class="mono-pill pill-crimson" style="font-size:0.65rem;" title="${escHtml(yFix)}">🚫 Quit Mistake: ${escHtml(yFix.slice(0, 50))}</span>` : ''}
+                    </div>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
                     ${mp.map((item, idx) => `
@@ -940,45 +951,74 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         </button>
                     </div>
 
-                    ${qs.length > 0 ? `
+                    ${qs.length > 0 ? (() => {
+                        const papersList = (typeof UPSC_ANSWER_PAPERS !== 'undefined') ? UPSC_ANSWER_PAPERS : [];
+                        const missingPapersCount = qs.filter(q => typeof isQuestionPaperValid === 'function' ? !isQuestionPaperValid(q) : !q.paper).length;
+                        return `
+                        ${missingPapersCount > 0 ? `
+                        <div style="margin-bottom:8px; padding:7px 11px; border-radius:8px; background:var(--crimson-soft); border:1px solid var(--crimson-border); font-size:0.75rem; font-weight:700; color:var(--crimson); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                            <span>⚠ Paper Selection Mandatory: Choose UPSC Paper (or Custom Paper) for ${missingPapersCount} question(s) to credit Answer Writing (+10%).</span>
+                        </div>` : ''}
                         <div class="data-table-wrap" style="margin-bottom:10px;">
                             <table class="clean-data-table">
                                 <thead>
                                     <tr>
                                         <th>Question</th>
+                                        <th>UPSC Paper (Mandatory *)</th>
+                                        <th>Question Text (Optional)</th>
                                         <th>Word Limit</th>
                                         <th>Total Marks</th>
                                         <th>Obtained Marks (${awMarksWin.editable ? `15-Day Window: ${awMarksWin.daysLeft}d Left` : (awMarksWin.isFuture ? 'Future Locked' : '15-Day Window Closed')})</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    ${qs.map((q, qIdx) => `
+                                    ${qs.map((q, qIdx) => {
+                                        const paperValid = typeof isQuestionPaperValid === 'function' ? isQuestionPaperValid(q) : Boolean(q.paper);
+                                        return `
                                         <tr>
                                             <td><strong>Question ${qIdx + 1}</strong></td>
+                                            <td style="min-width:200px;">
+                                                <select class="form-select" style="padding:5px 8px; border-color:${paperValid ? 'var(--border-strong)' : 'var(--crimson)'};" ${isLocked ? 'disabled' : ''}
+                                                    onchange="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'paper', this.value, ${isModal}, true)">
+                                                    <option value="">Select Paper *</option>
+                                                    ${papersList.map(p => `<option value="${escHtml(p.value)}" ${q.paper === p.value ? 'selected' : ''}>${escHtml(p.label)}</option>`).join('')}
+                                                </select>
+                                                ${q.paper === 'Custom Paper' ? `
+                                                    <input type="text" class="form-input" style="margin-top:5px; padding:4px 8px; font-size:0.75rem; border-color:${(q.customPaper || '').trim() ? 'var(--border-strong)' : 'var(--crimson)'};"
+                                                        ${isLocked ? 'disabled' : ''} placeholder="Enter Custom Paper / Topic *"
+                                                        value="${escHtml(q.customPaper || '')}"
+                                                        oninput="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'customPaper', this.value, ${isModal}, false)">` : ''}
+                                            </td>
+                                            <td style="min-width:190px;">
+                                                <input type="text" class="form-input" style="padding:5px 8px; font-size:0.76rem;" ${isLocked ? 'disabled' : ''}
+                                                    placeholder="Write question (optional)..."
+                                                    value="${escHtml(q.questionText || '')}"
+                                                    oninput="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'questionText', this.value, ${isModal}, false)">
+                                            </td>
                                             <td>
-                                                <select class="form-select" style="max-width:140px; padding:5px 8px;" ${isLocked ? 'disabled' : ''}
-                                                    onchange="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'wordLimit', this.value)">
+                                                <select class="form-select" style="max-width:120px; padding:5px 8px;" ${isLocked ? 'disabled' : ''}
+                                                    onchange="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'wordLimit', this.value, ${isModal}, false)">
                                                     ${['100', '150', '200', '250', '300', '500'].map(w => `<option value="${w}" ${String(q.wordLimit) === w ? 'selected' : ''}>${w} Words</option>`).join('')}
                                                 </select>
                                             </td>
                                             <td>
-                                                <select class="form-select" style="max-width:130px; padding:5px 8px;" ${isLocked ? 'disabled' : ''}
-                                                    onchange="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'maxMarks', this.value)">
+                                                <select class="form-select" style="max-width:115px; padding:5px 8px;" ${isLocked ? 'disabled' : ''}
+                                                    onchange="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'maxMarks', this.value, ${isModal}, false)">
                                                     ${['10', '12.5', '15', '20', '25', '50'].map(m => `<option value="${m}" ${String(q.maxMarks) === m ? 'selected' : ''}>${m} Marks</option>`).join('')}
                                                 </select>
                                             </td>
                                             <td class="${awMarksWin.editable ? 'aw-marks-unlocked' : ''}">
-                                                <input type="number" min="0" max="${escHtml(q.maxMarks || '50')}" step="0.25" class="form-input" style="max-width:150px; padding:5px 9px;" ${!awMarksWin.editable ? 'disabled' : ''}
+                                                <input type="number" min="0" max="${escHtml(q.maxMarks || '50')}" step="0.25" class="form-input" style="max-width:135px; padding:5px 9px;" ${!awMarksWin.editable ? 'disabled' : ''}
                                                     placeholder="${awMarksWin.editable ? 'Obtained Marks' : '15d Window Closed'}"
                                                     value="${escHtml(q.obtainedMarks !== undefined ? q.obtainedMarks : '')}"
-                                                    oninput="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'obtainedMarks', this.value)">
+                                                    oninput="updateAnswerWritingQuestionField('${dateStr}', ${qIdx}, 'obtainedMarks', this.value, ${isModal}, false)">
                                             </td>
-                                        </tr>
-                                    `).join('')}
+                                        </tr>`;
+                                    }).join('')}
                                 </tbody>
                             </table>
-                        </div>
-                    ` : ''}
+                        </div>`;
+                    })() : ''}
 
                     <div style="font-size:0.74rem; color:var(--blue); font-weight:700; margin-bottom:8px;" data-aw-summary="${dateStr}"></div>
 
@@ -1114,8 +1154,21 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     oninput="updateBioText('${dateStr}', 'generalRemark', this.value)">${escHtml(bio.generalRemark || '')}</textarea>
             </div>
 
-            <!-- 7. 4-DEVICE SCREEN TIME TELEMETRY (5-DAY EDIT WINDOW • ZERO PENALTY — FOR SCREEN ANALYTICS) -->
-            <div class="bio-block ${screenWin.editable ? 'screen-unlocked-zone' : ''}" style="margin-bottom:0; background:#F8FAFC; border-color:${screenWin.editable ? 'var(--blue)' : 'var(--border-strong)'};">
+            <!-- 7. 4-DEVICE SCREEN TIME TELEMETRY (5-DAY EDIT WINDOW • MOBILE > 60m WASTE = -5% PENALTY FROM 18 DEC 2026) -->
+            ${(() => {
+                const mobPen = (typeof getMobileScreenPenaltyDetails === 'function')
+                    ? getMobileScreenPenaltyDetails(dateStr)
+                    : { active: false, totalMin: 0, genuineMin: 0, wasteMin: 0, penalty: 0, threshold: 60 };
+                const isEncOpen = Boolean(enclosureDrawerOpenState[dateStr] || (parseInt(bio.mobileGenuineMin, 10) || 0) > 0);
+                const penPillText = !mobPen.active
+                    ? '0% Penalty (Legacy Date)'
+                    : (mobPen.penalty > 0
+                        ? `⚠ -5% Mobile Penalty (Waste: ${mobPen.wasteMin}m > 60m)`
+                        : (mobPen.totalMin > 0
+                            ? `0% Penalty (Waste: ${mobPen.wasteMin}m ≤ 60m)`
+                            : 'Mobile Waste > 60m = -5% Penalty'));
+                return `
+            <div class="bio-block ${screenWin.editable ? 'screen-unlocked-zone' : ''}" style="margin-bottom:0; background:#F8FAFC; border-color:${mobPen.penalty > 0 ? 'var(--crimson)' : (screenWin.editable ? 'var(--blue)' : 'var(--border-strong)')};">
                 <div class="bio-label">
                     <span>7. Multi-Device Screen Time Log (Mobile • Tablet • Laptop • Earbuds)</span>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -1124,28 +1177,33 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                 ? `5-Day Edit Window Open (${screenWin.daysLeft} ${screenWin.daysLeft === 1 ? 'Day' : 'Days'} Left)`
                                 : (screenWin.isFuture ? 'Future Date Locked' : '5-Day Window Closed (Sealed)')}
                         </span>
-                        <span class="mono-pill pill-emerald">0% Penalty</span>
+                        <span id="mob-penalty-pill-${domScope}" class="mono-pill ${mobPen.penalty > 0 ? 'pill-crimson' : 'pill-emerald'}">${penPillText}</span>
                     </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:10px; margin-bottom:10px;">
                     <div class="device-input-card">
-                        <label class="field-label">Mobile Screen Time</label>
+                        <label class="field-label">Mobile Screen Time ${mobPen.active ? '(>60m Waste = -5%)' : ''}</label>
                         <div class="time-pair-box">
                             <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.mobileHr || '')}"
-                                oninput="updateBioText('${dateStr}', 'mobileHr', this.value)">
+                                oninput="updateBioText('${dateStr}', 'mobileHr', this.value, '${domScope}')">
                             <input type="number" min="0" max="59" class="form-input" placeholder="Min" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.mobileMin || '')}"
-                                oninput="updateBioText('${dateStr}', 'mobileMin', this.value)">
+                                oninput="updateBioText('${dateStr}', 'mobileMin', this.value, '${domScope}')">
                         </div>
+                        <button type="button" class="btn ${isEncOpen ? 'btn-soft-indigo' : 'btn-outline'} btn-sm" style="width:100%; margin-top:7px; justify-content:space-between; font-size:0.72rem; padding:4px 8px;"
+                            onclick="toggleEnclosureBox('${dateStr}', '${domScope}')">
+                            <span>📦 Enclosure Name (Genuine Use)</span>
+                            <span id="enclosure-btn-badge-${domScope}">${mobPen.genuineMin > 0 ? `-${mobPen.genuineMin}m` : '▾'}</span>
+                        </button>
                     </div>
 
                     <div class="device-input-card">
                         <label class="field-label">Tablet Screen Time</label>
                         <div class="time-pair-box">
                             <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.tabletHr || '')}"
-                                oninput="updateBioText('${dateStr}', 'tabletHr', this.value)">
+                                oninput="updateBioText('${dateStr}', 'tabletHr', this.value, '${domScope}')">
                             <input type="number" min="0" max="59" class="form-input" placeholder="Min" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.tabletMin || '')}"
-                                oninput="updateBioText('${dateStr}', 'tabletMin', this.value)">
+                                oninput="updateBioText('${dateStr}', 'tabletMin', this.value, '${domScope}')">
                         </div>
                     </div>
 
@@ -1153,9 +1211,9 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <label class="field-label">Laptop Screen Time</label>
                         <div class="time-pair-box">
                             <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.laptopHr || '')}"
-                                oninput="updateBioText('${dateStr}', 'laptopHr', this.value)">
+                                oninput="updateBioText('${dateStr}', 'laptopHr', this.value, '${domScope}')">
                             <input type="number" min="0" max="59" class="form-input" placeholder="Min" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.laptopMin || '')}"
-                                oninput="updateBioText('${dateStr}', 'laptopMin', this.value)">
+                                oninput="updateBioText('${dateStr}', 'laptopMin', this.value, '${domScope}')">
                         </div>
                     </div>
 
@@ -1163,16 +1221,41 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <label class="field-label">Earbuds Usage Time</label>
                         <div class="time-pair-box">
                             <input type="number" min="0" max="24" class="form-input" placeholder="Hrs" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.earbudsHr || '')}"
-                                oninput="updateBioText('${dateStr}', 'earbudsHr', this.value)">
+                                oninput="updateBioText('${dateStr}', 'earbudsHr', this.value, '${domScope}')">
                             <input type="number" min="0" max="59" class="form-input" placeholder="Min" ${!screenWin.editable ? 'disabled' : ''} value="${escHtml(bio.earbudsMin || '')}"
-                                oninput="updateBioText('${dateStr}', 'earbudsMin', this.value)">
+                                oninput="updateBioText('${dateStr}', 'earbudsMin', this.value, '${domScope}')">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENCLOSURE NAME BOX (DEDUCT POSITIVE / GENUINE MOBILE USE MINUTES) -->
+                <div id="enclosure-drawer-${domScope}" class="exercise-sub-drawer ${isEncOpen ? 'open' : ''}" style="margin-bottom:10px; background:#FFFFFF; border:1px solid var(--blue); border-radius:9px; padding:${isEncOpen ? '10px 12px' : '0 12px'};">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <span style="font-size:0.75rem; font-weight:800; color:var(--navy);">Enclosure Name — Positive / Genuine Mobile Use Deduction</span>
+                        <span id="enclosure-calc-line-${domScope}" class="mono-pill ${mobPen.penalty > 0 ? 'pill-crimson' : 'pill-emerald'}" style="font-size:0.68rem;">
+                            Total ${mobPen.totalMin}m − Genuine ${mobPen.genuineMin}m = Waste ${mobPen.wasteMin}m (${mobPen.penalty > 0 ? '-5% Penalty' : '0% Penalty ✓'})
+                        </span>
+                    </div>
+                    <div style="display:grid; grid-template-columns:minmax(150px, 210px) 1fr; gap:8px;">
+                        <div>
+                            <label class="field-label">Genuine / Positive Use (Minutes)</label>
+                            <input type="number" min="0" max="1440" class="form-input" placeholder="e.g., 40 Min" ${!screenWin.editable ? 'disabled' : ''}
+                                value="${escHtml(bio.mobileGenuineMin || '')}"
+                                oninput="updateBioText('${dateStr}', 'mobileGenuineMin', this.value, '${domScope}')">
+                        </div>
+                        <div>
+                            <label class="field-label">Genuine Use Reason / Purpose (Optional)</label>
+                            <input type="text" class="form-input" placeholder="e.g., StudyIQ class, PDF notes, urgent family call..." ${!screenWin.editable ? 'disabled' : ''}
+                                value="${escHtml(bio.mobileGenuineNote || '')}"
+                                oninput="updateBioText('${dateStr}', 'mobileGenuineNote', this.value, '${domScope}')">
                         </div>
                     </div>
                 </div>
 
                 <input type="text" class="form-input" placeholder="Device usage purpose note (optional)..." ${!screenWin.editable ? 'disabled' : ''}
-                    value="${escHtml(bio.screenRemark || '')}" oninput="updateBioText('${dateStr}', 'screenRemark', this.value)">
-            </div>
+                    value="${escHtml(bio.screenRemark || '')}" oninput="updateBioText('${dateStr}', 'screenRemark', this.value, '${domScope}')">
+            </div>`;
+            })()}
         </div><!-- /.bio-audit-card -->
 
         <!-- NIGHT CLOSURE (Uses Existing Persisted report.nightClosure • #5) -->
@@ -1183,18 +1266,20 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                     <span class="field-label" style="margin:0; color:var(--navy);">🌙 Night Closure &amp; Carry-Forward</span>
                     <button type="button" class="btn btn-soft-emerald btn-sm" ${isLocked ? 'disabled' : ''} onclick="saveNightClosureAndLogWin('${dateStr}', ${isModal})">
-                        <span class="material-symbols-outlined">auto_awesome</span> Save &amp; Log Win to Victory Ledger
+                        <span class="material-symbols-outlined">auto_awesome</span> Save &amp; Log Winning Habit
                     </button>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
                     <div>
-                        <label class="field-label">Today's Biggest Win</label>
-                        <input type="text" class="form-input" ${isLocked ? 'disabled' : ''} placeholder="What went great today? (Syncs to Victory Ledger)"
+                        <label class="field-label" style="margin-bottom:2px; color:var(--emerald);">Winning Habit</label>
+                        <div style="font-size:0.72rem; color:var(--text-secondary); margin-bottom:6px;">What benefited me today that I should adopt permanently?</div>
+                        <input type="text" class="form-input" ${isLocked ? 'disabled' : ''} placeholder="Write the beneficial habit to keep permanently..."
                             value="${escHtml(nc.todayWin || '')}" oninput="updateNightClosureField('${dateStr}', 'todayWin', this.value)">
                     </div>
                     <div>
-                        <label class="field-label">Tomorrow's #1 Fix (Carries to Tomorrow's Top Strip)</label>
-                        <input type="text" class="form-input" ${isLocked ? 'disabled' : ''} placeholder="One thing to improve tomorrow..."
+                        <label class="field-label" style="margin-bottom:2px; color:var(--crimson);">Harmful Mistake</label>
+                        <div style="font-size:0.72rem; color:var(--text-secondary); margin-bottom:6px;">What mistake caused me harm today that I must quit completely?</div>
+                        <input type="text" class="form-input" ${isLocked ? 'disabled' : ''} placeholder="Write the harmful mistake to quit completely..."
                             value="${escHtml(nc.tomorrowFix || '')}" oninput="updateNightClosureField('${dateStr}', 'tomorrowFix', this.value)">
                     </div>
                 </div>
@@ -1395,13 +1480,36 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
         }
     });
 
+    // Mobile Screen Penalty & Genuine Use Enclosure live DOM sync
+    const mobPen = (typeof getMobileScreenPenaltyDetails === 'function')
+        ? getMobileScreenPenaltyDetails(dateStr)
+        : { active: false, totalMin: 0, genuineMin: 0, wasteMin: 0, penalty: 0, threshold: 60 };
+    const mobPill = document.getElementById(`mob-penalty-pill-${domScope}`);
+    if (mobPill) {
+        mobPill.className = `mono-pill ${mobPen.penalty > 0 ? 'pill-crimson' : 'pill-emerald'}`;
+        mobPill.textContent = !mobPen.active
+            ? '0% Penalty (Legacy Date)'
+            : (mobPen.penalty > 0
+                ? `⚠ -5% Mobile Penalty (Waste: ${mobPen.wasteMin}m > 60m)`
+                : (mobPen.totalMin > 0
+                    ? `0% Penalty (Waste: ${mobPen.wasteMin}m ≤ 60m)`
+                    : 'Mobile Waste > 60m = -5% Penalty'));
+    }
+    const encLine = document.getElementById(`enclosure-calc-line-${domScope}`);
+    if (encLine) {
+        encLine.className = `mono-pill ${mobPen.penalty > 0 ? 'pill-crimson' : 'pill-emerald'}`;
+        encLine.textContent = `Total ${mobPen.totalMin}m − Genuine ${mobPen.genuineMin}m = Waste ${mobPen.wasteMin}m (${mobPen.penalty > 0 ? '-5% Penalty' : '0% Penalty ✓'})`;
+    }
+    const encBadge = document.getElementById(`enclosure-btn-badge-${domScope}`);
+    if (encBadge) encBadge.textContent = mobPen.genuineMin > 0 ? `-${mobPen.genuineMin}m` : '▾';
+
     if (typeof updateHeaderBadge === 'function') updateHeaderBadge();
 }
 
 /* MODULE INTERACTION HANDLERS */
 const SCREEN_TIME_FIELD_KEYS = [
-    'mobileHr', 'mobileMin', 'tabletHr', 'tabletMin',
-    'laptopHr', 'laptopMin', 'earbudsHr', 'earbudsMin', 'screenRemark'
+    'mobileHr', 'mobileMin', 'mobileGenuineMin', 'mobileGenuineNote',
+    'tabletHr', 'tabletMin', 'laptopHr', 'laptopMin', 'earbudsHr', 'earbudsMin', 'screenRemark'
 ];
 
 function guardTodayOnlyEdit(dateStr) {
@@ -1574,22 +1682,26 @@ function toggleAnswerWritingUnit(dateStr, unitId, isModal) {
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     const unit = getActiveMandateSchema().find(u => u.id === unitId);
     const turnOn = unit ? (getUnitEarnedPercentage(rep, unit) < unit.weight - 0.02) : !(rep.checks[unitId] === true || rep.answerWriting.completed === true);
-    rep.checks[unitId] = turnOn;
-    rep.checks['aw_writing'] = turnOn;
-    rep.checks['aw_interview'] = turnOn;
-    rep.answerWriting.completed = turnOn;
-    if (typeof recordActivityTimestamp === 'function') {
-        recordActivityTimestamp(rep, 'aw_writing', unitId, unit ? unit.title : 'Answer Writing', 'Answer Writing (Own English Words)', 10, turnOn);
-        recordActivityTimestamp(rep, 'aw_interview', unitId, unit ? unit.title : 'Answer Writing', 'Interview Spoken / Opinion Diary', 5, turnOn);
-    }
     if (turnOn && rep.answerWriting.questionCount === 0) {
         ensureAnswerWritingQuestionsCount(rep.answerWriting, 1);
-        saveDB(false);
+    }
+    const papersOk = typeof areAllAnswerPapersSelected === 'function' ? areAllAnswerPapersSelected(rep.answerWriting) : true;
+    const writingOn = turnOn && papersOk;
+    rep.checks['aw_writing'] = writingOn;
+    rep.checks['aw_interview'] = turnOn;
+    rep.checks[unitId] = writingOn && turnOn;
+    rep.answerWriting.completed = writingOn;
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(rep, 'aw_writing', unitId, unit ? unit.title : 'Answer Writing', 'Answer Writing (Own English Words)', writingOn ? 10 : 0, writingOn);
+        recordActivityTimestamp(rep, 'aw_interview', unitId, unit ? unit.title : 'Answer Writing', 'Interview Spoken / Opinion Diary', turnOn ? 5 : 0, turnOn);
+    }
+    saveDB(false);
+    if (turnOn && !papersOk) {
+        showToast('Select mandatory UPSC Paper (or Custom Paper) for each question to credit Answer Writing (+10%)!');
         renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
         return;
     }
     playTacticalSound('tick');
-    saveDB(false);
     refreshReportDOMSurgically(dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
 }
 
@@ -1632,6 +1744,24 @@ function toggleCheckItem(dateStr, checkId, isModal) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    if (checkId === 'aw_writing') {
+        const nextAw = !rep.checks[checkId];
+        if (nextAw) {
+            if (!rep.answerWriting.questions || rep.answerWriting.questions.length === 0) {
+                ensureAnswerWritingQuestionsCount(rep.answerWriting, 1);
+                rep.checks['aw_writing'] = false;
+                rep.answerWriting.completed = false;
+                saveDB(false);
+                showToast('Select mandatory UPSC Paper for Q1 to complete Answer Writing (+10%)!');
+                renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
+                return;
+            }
+            if (typeof areAllAnswerPapersSelected === 'function' && !areAllAnswerPapersSelected(rep.answerWriting)) {
+                showToast('Paper Selection Mandatory: Please choose UPSC Paper (or Custom Paper) for every question first!');
+                return;
+            }
+        }
+    }
     rep.checks[checkId] = !rep.checks[checkId];
     if (checkId === 'aw_writing') {
         rep.answerWriting.completed = !!rep.checks[checkId];
@@ -2087,7 +2217,17 @@ function selectBioOption(dateStr, fieldKey, val, domScope) {
     renderDailyReportPage(getActiveReportContainer(domScope === 'modal'), dateStr, domScope === 'modal', newPct - prevPct);
 }
 
-function updateBioText(dateStr, fieldKey, text) {
+function toggleEnclosureBox(dateStr, domScope) {
+    enclosureDrawerOpenState[dateStr] = !enclosureDrawerOpenState[dateStr];
+    const drawer = document.getElementById(`enclosure-drawer-${domScope}`);
+    if (drawer) {
+        const isOpen = !!enclosureDrawerOpenState[dateStr];
+        drawer.classList.toggle('open', isOpen);
+        drawer.style.padding = isOpen ? '10px 12px' : '0 12px';
+    }
+}
+
+function updateBioText(dateStr, fieldKey, text, domScope = 'page') {
     if (SCREEN_TIME_FIELD_KEYS.includes(fieldKey)) {
         if (typeof isScreenTimeEditable === 'function' && !isScreenTimeEditable(dateStr)) {
             showToast('Multi-Device Screen Time can only be edited within its 5-day window (not future dates).');
@@ -2097,9 +2237,15 @@ function updateBioText(dateStr, fieldKey, text) {
         if (!guardTodayOnlyEdit(dateStr)) return;
     }
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.bioAudit[fieldKey] = text;
     saveDB(false);
+
+    if (fieldKey === 'mobileHr' || fieldKey === 'mobileMin' || fieldKey === 'mobileGenuineMin') {
+        const newPct = calculateReportPercentage(dateStr);
+        refreshReportDOMSurgically(dateStr, domScope === 'modal', newPct - prevPct);
+    }
 }
 
 /* STUDY TIMER PER-MODULE SYNC (#1) + MORNING PLAN & NIGHT CLOSURE HANDLERS (#5) */
@@ -2136,7 +2282,7 @@ function saveNightClosureAndLogWin(dateStr, isModal) {
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     const winTxt = (rep.nightClosure && rep.nightClosure.todayWin || '').trim();
     if (!winTxt) {
-        showToast('Enter Today\'s Biggest Win first to log it.');
+        showToast('Enter your Winning Habit first to log it.');
         return;
     }
     if (!Array.isArray(portalDB.victoryLedger)) portalDB.victoryLedger = [];
@@ -2148,7 +2294,7 @@ function saveNightClosureAndLogWin(dateStr, isModal) {
             win: winTxt,
             score: calculateReportPercentage(dateStr)
         });
-        showToast('Night Closure Saved & Win Logged to Victory Ledger (+10 Pts) ✓');
+        showToast('Winning Habit Saved & Logged to Victory Ledger (+10 Pts) ✓');
     } else {
         showToast('Night Closure Saved ✓');
     }

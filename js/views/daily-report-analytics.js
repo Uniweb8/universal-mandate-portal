@@ -388,9 +388,23 @@ function buildDetailedActivityRowsForDate(dateStr, rep) {
                 const done = sub.id === 'aw_writing'
                     ? Boolean(rep.checks['aw_writing'] === true || aw.completed === true)
                     : Boolean(rep.checks[sub.id] === true);
-                const detail = sub.id === 'aw_writing'
-                    ? (qs.length > 0 ? `${qs.length} Qs${awMax > 0 ? ` • Marks: ${awObt}/${awMax}` : ''}${aw.topic ? ` • ${aw.topic}` : ''}` : (aw.topic || '—'))
-                    : (unitNote || '—');
+                let awDetail = '';
+                if (sub.id === 'aw_writing') {
+                    const qParts = qs.map(q => {
+                        const pLbl = (typeof getQuestionPaperDisplay === 'function') ? getQuestionPaperDisplay(q) : (q.paper || '');
+                        const qTxt = (q.questionText || '').trim();
+                        return `Q${q.qNo}${pLbl ? ` [${pLbl}]` : ''}${qTxt ? `: ${qTxt}` : ''}`;
+                    });
+                    const pieces = [];
+                    if (qs.length > 0) pieces.push(`${qs.length} Qs`);
+                    if (awMax > 0) pieces.push(`Marks: ${awObt}/${awMax}`);
+                    if (qParts.length > 0) pieces.push(qParts.join(' | '));
+                    if (aw.topic) pieces.push(aw.topic);
+                    awDetail = pieces.join(' • ') || '—';
+                } else {
+                    awDetail = unitNote || '—';
+                }
+                const detail = awDetail;
                 rows.push({
                     code: u.codeLabel,
                     moduleTitle: u.title,
@@ -497,6 +511,10 @@ function buildParticularDateAnalyticsHtml(dateStr) {
     const detailRows = buildDetailedActivityRowsForDate(dateStr, rep);
     const doneSubCount = detailRows.filter(r => r.done).length;
     const screenTotalMin = getReportTotalScreenMins(rep);
+    const mobPen = (typeof getMobileScreenPenaltyDetails === 'function')
+        ? getMobileScreenPenaltyDetails(dateStr)
+        : { active: false, totalMin: 0, genuineMin: 0, wasteMin: 0, penalty: 0 };
+    const nc = rep.nightClosure || { todayWin: '', tomorrowFix: '' };
 
     const moduleBreakdown = schema.map((u, idx) => {
         const earned = getUnitEarnedPercentage(rep, u);
@@ -573,7 +591,7 @@ function buildParticularDateAnalyticsHtml(dateStr) {
             <div class="dra-kpi-card dra-anim-card" style="--d:1;">
                 <div class="dra-kpi-label">Total Daily Score</div>
                 <div class="dra-kpi-val" style="color:${totalPct >= 40 ? 'var(--emerald)' : 'var(--crimson)'};">${totalPct}%</div>
-                <div class="dra-kpi-sub">Supplementary ${suppEarned}%/15% • Study ${studyEarned}%/85%</div>
+                <div class="dra-kpi-sub">Supp ${suppEarned}%/15% • Study ${studyEarned}%/85%${mobPen.penalty > 0 ? ` • <strong style="color:var(--crimson);">-${mobPen.penalty}% Mob Penalty</strong>` : ''}</div>
             </div>
             <div class="dra-kpi-card dra-anim-card" style="--d:2;">
                 <div class="dra-kpi-label">Mandatory Status</div>
@@ -766,14 +784,16 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                     <div class="dra-bio-pill"><span>Overthinking</span><strong>${escHtml(rep.bioAudit.overthinking || '—')}</strong></div>
                     <div class="dra-bio-pill"><span>Screen Total</span><strong>${formatMinsShort(screenTotalMin)}</strong></div>
                     <div class="dra-bio-pill"><span>Running</span><strong>${rep.runningData.runKm ? `${rep.runningData.runKm} KM` : '—'}</strong></div>
+                    <div class="dra-bio-pill"><span>Mobile Waste</span><strong>${mobPen.totalMin > 0 ? `${mobPen.wasteMin}m (Gen: ${mobPen.genuineMin}m)` : '—'}</strong></div>
+                    <div class="dra-bio-pill"><span>Mobile Penalty</span><strong style="color:${mobPen.penalty > 0 ? 'var(--crimson)' : 'var(--emerald)'};">${mobPen.penalty > 0 ? `-${mobPen.penalty}%` : '0%'}</strong></div>
                 </div>
             </div>
         </div>
 
-        <!-- LOGGED MODULE TOPICS & STUDY NOTES (TABLE-BOX) -->
+        <!-- LOGGED MODULE TOPICS, WINNING HABIT & HARMFUL MISTAKE (TABLE-BOX) -->
         <div class="surface-card dra-anim-card" style="margin-top:14px; --d:5;">
             <div class="dra-card-head">
-                <h4>Logged Module Topics &amp; Notes</h4>
+                <h4>Logged Module Topics, Winning Habit &amp; Harmful Mistake</h4>
                 <span class="mono-pill">${formatDisplayDate(dateStr)}</span>
             </div>
             <div class="dra-table-box-wrap">
@@ -781,8 +801,8 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                     <thead>
                         <tr>
                             <th style="width:80px;">Code</th>
-                            <th style="width:240px;">Module</th>
-                            <th>Logged Topic / Note</th>
+                            <th style="width:240px;">Module / Reflection</th>
+                            <th>Logged Detail</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -803,6 +823,16 @@ function buildParticularDateAnalyticsHtml(dateStr) {
                                 </tr>
                             `;
                         }).join('')}
+                        <tr class="${(nc.todayWin || '').trim() ? 'dra-row-done' : ''}">
+                            <td><span class="dra-mod-chip" style="border-left:3px solid var(--emerald);">WIN</span></td>
+                            <td style="font-weight:700; color:var(--emerald);">Winning Habit (Adopt Permanently)</td>
+                            <td style="color:var(--navy); font-weight:600;">${(nc.todayWin || '').trim() ? escHtml(nc.todayWin.trim()) : ''}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="dra-mod-chip" style="border-left:3px solid var(--crimson);">QUIT</span></td>
+                            <td style="font-weight:700; color:var(--crimson);">Harmful Mistake (Quit Completely)</td>
+                            <td style="color:var(--navy); font-weight:600;">${(nc.tomorrowFix || '').trim() ? escHtml(nc.tomorrowFix.trim()) : ''}</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
