@@ -1042,6 +1042,46 @@
     color: var(--navy);
 }
 
+/* Mathematical Aptitude Track Card + Nested Homework Sub-Column */
+.ma-track-card {
+    border: 1.5px solid var(--border-strong);
+    border-radius: 11px;
+    overflow: hidden;
+    background: #FFFFFF;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.ma-track-card.ma-track-today {
+    border-color: var(--blue);
+    background: #F8FBFF;
+}
+.ma-track-card.ma-track-complete {
+    border-color: var(--emerald);
+}
+.ma-track-card .ma-main-row {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+.ma-track-card .ma-main-row.checked-row {
+    background: #ECFDF5 !important;
+}
+.ma-track-card .ma-hw-subrow {
+    border: none !important;
+    border-top: 1px dashed var(--border-strong) !important;
+    border-radius: 0 !important;
+    padding: 7px 12px 8px 20px !important;
+    background: #FAFBFD !important;
+}
+.ma-track-card .ma-hw-subrow.checked-row {
+    background: #F0FDF4 !important;
+}
+.ma-hw-branch {
+    color: var(--text-muted);
+    font-weight: 800;
+    font-size: 0.86rem;
+    margin-right: 2px;
+}
+
 /* Bio-Rhythm & 4-Device Screen Log */
 .bio-audit-card {
     background: #FFFFFF;

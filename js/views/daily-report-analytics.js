@@ -335,23 +335,35 @@ function buildDetailedActivityRowsForDate(dateStr, rep) {
             });
         } else if (u.type === 'math_science_combo') {
             const maCfg = u.mathAptitude || { weight: 8, items: [] };
-            const maItems = maCfg.items || [];
             const mathDone = !!rep.checks['ma_math'];
+            const reasHwDone = rep.checks['ma_reasoning_hw'] === true || (mathDone && rep.checks['ma_reasoning_hw'] === undefined);
             const reasDone = !!rep.checks['ma_reasoning'];
-            const anyMa = mathDone || reasDone || !!rep.checks['unit_math_aptitude'];
-            const maTime = mathDone ? getTs('ma_math') : (reasDone ? getTs('ma_reasoning') : '—');
-            const maDetail = mathDone && reasDone ? 'Mathematics & Reasoning' : (mathDone ? 'Mathematics (Mon/Wed/Fri)' : (reasDone ? 'Reasoning (Tue/Thu/Sat)' : 'Pending'));
+            const mathHwDone = rep.checks['ma_math_hw'] === true || (reasDone && rep.checks['ma_math_hw'] === undefined);
+            const maEarned = (typeof getMathAptitudeEarnedPercentage === 'function')
+                ? getMathAptitudeEarnedPercentage(rep, maCfg)
+                : ((mathDone || reasDone || !!rep.checks['unit_math_aptitude']) ? maCfg.weight : 0);
+            const maTime = mathDone ? getTs('ma_math') : (reasDone ? getTs('ma_reasoning') : (reasHwDone ? getTs('ma_reasoning_hw') : (mathHwDone ? getTs('ma_math_hw') : '—')));
+
+            let maDetail = unitNote;
+            if (!maDetail) {
+                const bits = [];
+                if (mathDone) bits.push('Mathematics (7%)');
+                if (reasHwDone) bits.push('Reasoning HW (1%)');
+                if (reasDone) bits.push('Reasoning (7%)');
+                if (mathHwDone) bits.push('Mathematics HW (1%)');
+                maDetail = bits.length > 0 ? bits.join(' + ') : 'Pending';
+            }
             rows.push({
                 code: u.codeLabel,
                 moduleTitle: u.title,
                 color,
-                itemName: 'Mathematical Aptitude (Math / Reasoning)',
-                done: anyMa,
-                partial: false,
+                itemName: 'Mathematical Aptitude (7% Main + 1% Alt. Homework)',
+                done: maEarned >= maCfg.weight - 0.01,
+                partial: maEarned > 0 && maEarned < maCfg.weight - 0.01,
                 time: maTime,
-                earned: anyMa ? maCfg.weight : 0,
+                earned: maEarned,
                 max: maCfg.weight,
-                detail: unitNote || maDetail
+                detail: maDetail
             });
             const sciCfg = u.scienceItem || { id: 'sci_general', name: 'General Science (Lecture / Revision)', weight: 7 };
             const sciDone = rep.checks[sciCfg.id] === true || (rep.checks[sciCfg.id] === undefined && !!rep.checks['unit_2_science']);

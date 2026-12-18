@@ -175,7 +175,7 @@ const CORE_CONSTITUTION_ARTICLES = [
         enactedDate: '2026-12-14',
         majorityType: 'Foundational Core Charter (Super-Protected)',
         status: 'SUPREME LAW • ENACTED & ENFORCED',
-        plainTextSummary: 'Article 2 — Limitations on Different Perspectives: Website cannot be skipped (2-3 day gap triggers parliamentary action); irrevocable physical-world adoption; Constitutional Supremacy; max 120 Articles, 10 Clauses/Article, 5 Sections/Clause; anti-nullification; Daily Report caps (12 Study, 5 Supp, 5 Mand Study, 3 Mand Supp, max 49% pass, max 60% combined mandatory, max 10% total / 2% single negative weightage); Edit Windows (5d Study, 3d Supp, 2d Self-Control, 15d past-only Health & Discipline).',
+        plainTextSummary: 'Article 2 — Limitations on Different Perspectives: Website cannot be skipped (2-3 day gap triggers parliamentary action); irrevocable physical-world adoption; Constitutional Supremacy; max 120 Articles, 10 Clauses/Article, 5 Sections/Clause; anti-nullification; Daily Report caps (5 Study active / Max 12, 1 Supp active / Max 5, 40% Min Pass / Never >49%, max 60% combined mandatory, max 10% total / 2% single negative weightage); Edit Windows (Strict 24h Today-Only Daily Report, One-Time Self-Control Lock, 5-Day Screen Time, 15-Day Answer Writing Obtained Marks).',
         renderRichHtml: () => `
             <div class="a4-clause-block">
                 <div class="a4-clause-heading">Clause 1 &amp; 2 — Irrevocable Adoption &amp; Constitutional Supremacy</div>
@@ -205,27 +205,27 @@ const CORE_CONSTITUTION_ARTICLES = [
                     <table class="a4-law-table">
                         <thead><tr><th>Parameter</th><th>Current Baseline</th><th>Constitutional Hard Cap</th></tr></thead>
                         <tbody>
-                            <tr><td><strong>Study Modules</strong></td><td>10 Modules</td><td><span class="a4-badge badge-navy">Max 12</span></td></tr>
-                            <tr><td><strong>Supplementary Modules</strong> (Exercise, Self-Control)</td><td>2 Modules</td><td><span class="a4-badge badge-navy">Max 5</span></td></tr>
-                            <tr><td><strong>Mandatory Study / Supplementary</strong></td><td>~2 Study / ~1.5 Supp (incl. Boxing)</td><td><span class="a4-badge badge-gold">Max 5 Study / Max 3 Supp</span></td></tr>
-                            <tr><td><strong>Minimum Completion Threshold</strong></td><td>33% Minimum</td><td><span class="a4-badge badge-ban">Never &gt; 49%</span></td></tr>
-                            <tr><td><strong>Combined Mandatory Weightage</strong></td><td>Study + Supplementary</td><td><span class="a4-badge badge-ban">Never &gt; 60%</span></td></tr>
-                            <tr><td><strong>Negative Weightage (Penalty)</strong></td><td>Missed activity deduction</td><td><span class="a4-badge badge-ban">Max 10% Total / 2% Single</span></td></tr>
+                            <tr><td><strong>Study Modules</strong></td><td>5 Locked Modules (85%)</td><td><span class="a4-badge badge-navy">Max 12</span></td></tr>
+                            <tr><td><strong>Supplementary Modules</strong> (Exercise &amp; Health incl. Self-Control)</td><td>1 Module (15%)</td><td><span class="a4-badge badge-navy">Max 5</span></td></tr>
+                            <tr><td><strong>Mandatory Study / Supplementary</strong></td><td>1 Study (P2I 25%) / 1 Supp (EX Min 10% incl. Boxing &amp; SC)</td><td><span class="a4-badge badge-gold">Max 5 Study / Max 3 Supp</span></td></tr>
+                            <tr><td><strong>Minimum Completion Threshold</strong></td><td>40% Minimum</td><td><span class="a4-badge badge-ban">Never &gt; 49%</span></td></tr>
+                            <tr><td><strong>Combined Mandatory Weightage</strong></td><td>Study (25%) + Supplementary (10%) = 35%</td><td><span class="a4-badge badge-ban">Never &gt; 60%</span></td></tr>
+                            <tr><td><strong>Negative Weightage (Penalty)</strong></td><td>0% Active (Screen Penalty Abolished)</td><td><span class="a4-badge badge-ban">Max 10% Total / 2% Single</span></td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
 
             <div class="a4-clause-block">
-                <div class="a4-clause-heading">Clause 5 — Daily Report Edit Window Matrix (Example: 7 Dec)</div>
+                <div class="a4-clause-heading">Clause 5 — Daily Report Edit Window Matrix (Live Enforced Rules)</div>
                 <div class="a4-table-wrap">
                     <table class="a4-law-table">
-                        <thead><tr><th>Module Type</th><th>Window</th><th>Rule</th><th>Example (Target: 7 Dec)</th></tr></thead>
+                        <thead><tr><th>Module / Field Type</th><th>Window</th><th>Rule</th><th>Example (If Today is 18 Dec)</th></tr></thead>
                         <tbody>
-                            <tr><td><strong>Study Modules</strong></td><td><span class="a4-badge badge-allow">5 Days</span></td><td>2 Past + Today + 2 Future</td><td>Editable <strong>5 Dec → 9 Dec</strong></td></tr>
-                            <tr><td><strong>Supplementary Modules</strong></td><td><span class="a4-badge badge-navy">3 Days</span></td><td>1 Past + Today + 1 Future</td><td>Editable <strong>6, 7, 8 Dec</strong></td></tr>
-                            <tr><td><strong>Self-Control (Exception)</strong></td><td><span class="a4-badge badge-gold">2 Days</span></td><td>Today + Next Day Only</td><td>Editable <strong>7 &amp; 8 Dec</strong> (Locked 9 Dec)</td></tr>
-                            <tr><td><strong>Health &amp; Focused Discipline</strong></td><td><span class="a4-badge badge-cond">15d Past</span></td><td>15 Days Past • Zero Future</td><td>Back 15 days; <strong>8 Dec locked</strong></td></tr>
+                            <tr><td><strong>Daily Report Activities &amp; Bio (1–6)</strong></td><td><span class="a4-badge badge-ban">24 Hours</span></td><td>Strictly Today-Only (Zero Past / Zero Future)</td><td>Only <strong>18 Dec</strong> editable (17 &amp; 19 Dec locked)</td></tr>
+                            <tr><td><strong>Self-Control (1% Mandatory)</strong></td><td><span class="a4-badge badge-gold">One-Time</span></td><td>Yes/No Confirmation Modal • Locked Permanently</td><td>Confirmed once on <strong>18 Dec</strong> → Locked</td></tr>
+                            <tr><td><strong>Multi-Device Screen Time (Sec 7)</strong></td><td><span class="a4-badge badge-navy">5 Days</span></td><td>Today + Past 4 Days (Zero Future)</td><td>Editable <strong>14 Dec → 18 Dec</strong></td></tr>
+                            <tr><td><strong>Answer Writing Obtained Marks</strong></td><td><span class="a4-badge badge-allow">15 Days</span></td><td>Obtained Marks Only • 15 Days Past (Zero Future)</td><td>Marks editable <strong>4 Dec → 18 Dec</strong></td></tr>
                         </tbody>
                     </table>
                 </div>

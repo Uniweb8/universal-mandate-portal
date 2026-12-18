@@ -10,7 +10,7 @@ const GA_25_QUESTIONS = [
     "4. Loophole & Misuse Audit: Can this rule be exploited as an excuse to skip any of the 10 Daily Mandate Modules?",
     "5. 05:00 AM Dawn Compatibility: Does this draft respect and protect the 05:00 AM Dawn wakeup standard?",
     "6. Conditioning Impact: How does this law affect Exercise & Health (15% weightage) and physical stamina?",
-    "7. Academic Core Impact: How does this law strengthen Science, Mathematics, P2I, Parcham, or Deep Learning targets?",
+    "7. Academic Core Impact: How does this law strengthen English, StudyIQ P2I, Answer Writing, Deep Self-Study, or Math & General Science targets?",
     "8. Daily Feasibility: Can this rule be realistically executed 365 days a year even during high-pressure exam seasons?",
     "9. Mental Clarity Impact: Will enforcing this law reduce overthinking and mental stress, or increase it?",
     "10. Self-Control Alignment: How does this draft reinforce daily Self-Control and discipline?",
@@ -46,7 +46,7 @@ const SA_10_QUESTIONS = [
 
 const JUD_9_QUESTIONS = [
     "1. Basic Structure Doctrine: Does this bill preserve the unalterable Basic Structure of the Sovereign Universal Constitution?",
-    "2. Fundamental Mandate Compliance: Is the bill 100% consistent with Article 1 (05:00 AM Dawn & 10-Module Standard)?",
+    "2. Fundamental Mandate Compliance: Is the bill 100% consistent with Article 1 (40% Min Pass & Locked 1+5 Mandate Standard)?",
     "3. Natural Justice & Proportionality: Are obligations and penalties fair, proportionate, and biologically sustainable?",
     "4. Procedural Validity: Was this bill properly deliberated and passed by both the General Assembly and Special Assembly?",
     "5. Non-Arbitrariness Test: Is the rule grounded in rational discipline rather than a temporary emotional impulse?",

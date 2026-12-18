@@ -528,7 +528,7 @@ function completeAllRemainingQuestionsBatch(billId, chamber) {
             bill.gaAnswers.push({
                 qNum: i + 1,
                 question: GA_25_QUESTIONS[i],
-                answer: 'Affirmed: Essential for Sovereign Discipline, sustainable daily execution, and aligned with the 10-Module Standard.',
+                answer: 'Affirmed: Essential for Sovereign Discipline, sustainable daily execution, and aligned with the Universal Mandate Standard.',
                 time: new Date().toLocaleTimeString()
             });
         }

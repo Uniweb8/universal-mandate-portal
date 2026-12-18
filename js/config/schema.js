@@ -147,7 +147,8 @@ const MANDATE_SCHEMA = [
 
     /* ======================================================================
        STUDY MODULE 5: MATHEMATICAL APTITUDE AND GENERAL SCIENCE (15%)
-       - Mathematical Aptitude (8% — Mon/Wed/Fri Mathematics, Tue/Thu/Sat Reasoning)
+       - Mathematical Aptitude (8% — Sun/Mon/Wed/Fri Mathematics 7% + Reasoning HW 1%,
+                                     Tue/Thu/Sat Reasoning 7% + Mathematics HW 1%)
        - General Science (7% — Lecture / Revision)
        ====================================================================== */
     {
@@ -159,7 +160,7 @@ const MANDATE_SCHEMA = [
         weight: 15.0,
         type: 'math_science_combo',
         timeTarget: '~1 hr 30 min – 2 hrs',
-        subtitle: 'Mathematical Aptitude (8% • Mon/Wed/Fri Mathematics & Tue/Thu/Sat Reasoning) • General Science (7%)',
+        subtitle: 'Mathematical Aptitude (8%: Sun/Mon/Wed/Fri Mathematics 7% + Reasoning HW 1% • Tue/Thu/Sat Reasoning 7% + Math HW 1%) • General Science (7%)',
         topicPlaceholder: 'Enter Mathematics / Reasoning & General Science Topic...',
         mathAptitude: {
             weight: 8.0,
@@ -168,16 +169,26 @@ const MANDATE_SCHEMA = [
                 {
                     id: 'ma_math',
                     name: 'Mathematics',
-                    scheduleDays: [1, 3, 5],
-                    scheduleLabel: 'Monday, Wednesday, Friday (3 Days)',
-                    weight: 8.0
+                    scheduleDays: [0, 1, 3, 5],
+                    scheduleLabel: 'Sunday, Monday, Wednesday, Friday (4 Days)',
+                    weight: 7.0,
+                    homeworkItem: {
+                        id: 'ma_reasoning_hw',
+                        name: 'Reasoning Homework',
+                        weight: 1.0
+                    }
                 },
                 {
                     id: 'ma_reasoning',
                     name: 'Reasoning',
                     scheduleDays: [2, 4, 6],
                     scheduleLabel: 'Tuesday, Thursday, Saturday (3 Days)',
-                    weight: 8.0
+                    weight: 7.0,
+                    homeworkItem: {
+                        id: 'ma_math_hw',
+                        name: 'Mathematics Homework',
+                        weight: 1.0
+                    }
                 }
             ]
         },

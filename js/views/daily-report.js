@@ -575,21 +575,22 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             </div>`;
         }
 
-        // MODULE 05: MATHEMATICAL APTITUDE (8%) AND GENERAL SCIENCE (7%) = 15%
+        // MODULE 05: MATHEMATICAL APTITUDE (8% = 7% Main + 1% Alt. Homework) AND GENERAL SCIENCE (7%) = 15%
         else if (unit.type === 'math_science_combo') {
             const FULL_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             const dow = new Date(dateStr + 'T00:00:00').getDay(); // 0=Sun, 1=Mon..6=Sat
             const dayName = FULL_DAY_NAMES[dow] || '';
             const isViewingToday = (dateStr === TODAY_STR);
-            const isMathDay = [1, 3, 5].includes(dow);
-            const isReasoningDay = [2, 4, 6].includes(dow);
+            const isMathDay = [0, 1, 3, 5].includes(dow);
             const scheduledLabel = isMathDay
-                ? 'Mathematics'
-                : (isReasoningDay ? 'Reasoning' : 'Flexible Revision (Sunday)');
+                ? 'Mathematics (7%) + Reasoning Homework (1%)'
+                : 'Reasoning (7%) + Mathematics Homework (1%)';
 
             const maCfg = unit.mathAptitude || { weight: 8.0, time: '~45–60 min', items: [] };
             const maItems = maCfg.items || [];
-            const maEarned = (maItems.some(s => report.checks[s.id] === true) || report.checks['unit_math_aptitude'] === true) ? (maCfg.weight || 8.0) : 0;
+            const maEarned = (typeof getMathAptitudeEarnedPercentage === 'function')
+                ? getMathAptitudeEarnedPercentage(report, maCfg)
+                : 0;
 
             const sciCfg = unit.scienceItem || { id: 'sci_general', name: 'General Science (Lecture / Revision)', time: '~45–60 min', weight: 7.0 };
             const sciChecked = report.checks[sciCfg.id] === true
@@ -616,7 +617,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     </div>
                 </div>
                 <div class="unit-sub-body">
-                    <!-- PART A: MATHEMATICAL APTITUDE (8% — ALTERNATING SCHEDULE) -->
+                    <!-- PART A: MATHEMATICAL APTITUDE (8%: 7% MAIN + 1% ALTERNATING HOMEWORK SUB-COLUMN) -->
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                             <span style="font-size:0.78rem; font-weight:800; color:var(--text-primary); letter-spacing:0.02em; text-transform:uppercase;">
@@ -634,27 +635,48 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     <div class="sub-grid-2col" style="margin-bottom:14px;">
                         ${maItems.map(sub => {
                             const checked = !!report.checks[sub.id];
+                            const hw = sub.homeworkItem;
+                            const hwChecked = hw ? (report.checks[hw.id] === true || (checked && report.checks[hw.id] === undefined)) : false;
+                            const trackEarned = (checked ? sub.weight : 0) + (hw && hwChecked ? hw.weight : 0);
                             const isScheduledToday = Array.isArray(sub.scheduleDays) && sub.scheduleDays.includes(dow);
                             const activeBadgeText = isViewingToday
                                 ? `TODAY • ${dayName.toUpperCase()}`
                                 : `${dayName.toUpperCase()} • SCHEDULED`;
                             return `
-                            <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="${isScheduledToday ? 'border-color:var(--blue); background:#F8FBFF;' : ''}" onclick="toggleCheckItem('${dateStr}', '${sub.id}', ${isModal})">
-                                <div class="sub-item-name">
-                                    <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}">
-                                        <span class="material-symbols-outlined">check</span>
-                                    </div>
-                                    <div>
-                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                            <span style="font-weight:700;">${escHtml(sub.name)}</span>
-                                            ${isScheduledToday ? `<span class="mono-pill pill-emerald" style="font-size:0.6rem; padding:1px 7px;">${escHtml(activeBadgeText)}</span>` : ''}
+                            <div class="ma-track-card ${isScheduledToday ? 'ma-track-today' : ''} ${(checked && hwChecked) ? 'ma-track-complete' : ''}" id="ma-track-${domScope}-${sub.id}">
+                                <div class="sub-item-row ma-main-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}"
+                                     onclick="toggleMathAptitudeTrack('${dateStr}', '${sub.id}', ${isModal})">
+                                    <div class="sub-item-name">
+                                        <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}">
+                                            <span class="material-symbols-outlined">check</span>
                                         </div>
-                                        <div style="font-size:0.72rem; color:${isScheduledToday ? 'var(--blue)' : 'var(--text-muted)'}; font-weight:600; margin-top:2px;">
-                                            Days: ${escHtml(sub.scheduleLabel || '')}
+                                        <div>
+                                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                                <span style="font-weight:700;">${escHtml(sub.name)}</span>
+                                                ${isScheduledToday ? `<span class="mono-pill pill-emerald" style="font-size:0.6rem; padding:1px 7px;">${escHtml(activeBadgeText)}</span>` : ''}
+                                            </div>
+                                            <div style="font-size:0.71rem; color:${isScheduledToday ? 'var(--blue)' : 'var(--text-muted)'}; font-weight:600; margin-top:2px;">
+                                                Days: ${escHtml(sub.scheduleLabel || '')}
+                                            </div>
                                         </div>
                                     </div>
+                                    <span class="sub-weight" id="sub-w-${domScope}-${sub.id}">${trackEarned}% / ${sub.weight + (hw ? hw.weight : 0)}%</span>
                                 </div>
-                                <span class="sub-weight">${sub.weight}%</span>
+                                ${hw ? `
+                                <div class="sub-item-row ma-hw-subrow ${hwChecked ? 'checked-row' : ''}" id="sub-row-${domScope}-${hw.id}"
+                                     onclick="event.stopPropagation(); toggleCheckItem('${dateStr}', '${hw.id}', ${isModal})">
+                                    <div class="sub-item-name">
+                                        <span class="ma-hw-branch" aria-hidden="true">↳</span>
+                                        <div class="mandate-checkbox ${hwChecked ? 'checked' : ''}" id="sub-cb-${domScope}-${hw.id}">
+                                            <span class="material-symbols-outlined">check</span>
+                                        </div>
+                                        <div>
+                                            <span style="font-size:0.78rem; font-weight:700;">${escHtml(hw.name)}</span>
+                                            <span style="font-size:0.68rem; color:var(--text-muted); margin-left:4px;">(Sub-Column • Auto-ticks with ${escHtml(sub.name)})</span>
+                                        </div>
+                                    </div>
+                                    <span class="sub-weight" style="font-size:0.74rem;">${hw.weight}%</span>
+                                </div>` : ''}
                             </div>`;
                         }).join('')}
                     </div>
@@ -1316,8 +1338,23 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
                 const checked = !!report.checks[item.id];
                 document.getElementById(`sub-row-${domScope}-${item.id}`)?.classList.toggle('checked-row', checked);
                 document.getElementById(`sub-cb-${domScope}-${item.id}`)?.classList.toggle('checked', checked);
+
+                const hw = item.homeworkItem;
+                const hwChecked = hw ? (report.checks[hw.id] === true || (checked && report.checks[hw.id] === undefined)) : false;
+                if (hw) {
+                    document.getElementById(`sub-row-${domScope}-${hw.id}`)?.classList.toggle('checked-row', hwChecked);
+                    document.getElementById(`sub-cb-${domScope}-${hw.id}`)?.classList.toggle('checked', hwChecked);
+                }
+                const trackBox = document.getElementById(`ma-track-${domScope}-${item.id}`);
+                if (trackBox) trackBox.classList.toggle('ma-track-complete', checked && hwChecked);
+
+                const trackEarned = (checked ? item.weight : 0) + (hw && hwChecked ? hw.weight : 0);
+                const wEl = document.getElementById(`sub-w-${domScope}-${item.id}`);
+                if (wEl) wEl.textContent = `${trackEarned}% / ${item.weight + (hw ? hw.weight : 0)}%`;
             });
-            const maEarned = (maItems.some(s => report.checks[s.id] === true) || report.checks['unit_math_aptitude'] === true) ? (maCfg.weight || 8.0) : 0;
+            const maEarned = (typeof getMathAptitudeEarnedPercentage === 'function')
+                ? getMathAptitudeEarnedPercentage(report, maCfg)
+                : 0;
             const maPill = document.getElementById(`ma-earned-pill-${domScope}-${unit.id}`);
             if (maPill) {
                 maPill.textContent = `${maEarned}% / ${maCfg.weight}%`;
@@ -1393,6 +1430,12 @@ function findItemMetaInSchema(checkId) {
             const maItems = (u.mathAptitude && u.mathAptitude.items) || [];
             const ms = maItems.find(x => x.id === checkId);
             if (ms) return { unitId: u.id, unitTitle: u.title, itemName: `Mathematical Aptitude — ${ms.name}`, weight: ms.weight };
+            for (let j = 0; j < maItems.length; j++) {
+                const hw = maItems[j].homeworkItem;
+                if (hw && hw.id === checkId) {
+                    return { unitId: u.id, unitTitle: u.title, itemName: `${maItems[j].name} — ${hw.name}`, weight: hw.weight };
+                }
+            }
             if (u.scienceItem && u.scienceItem.id === checkId) {
                 return { unitId: u.id, unitTitle: u.title, itemName: u.scienceItem.name, weight: u.scienceItem.weight };
             }
@@ -1550,6 +1593,36 @@ function toggleAnswerWritingUnit(dateStr, unitId, isModal) {
     refreshReportDOMSurgically(dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
 }
 
+function toggleMathAptitudeTrack(dateStr, trackId, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const prevPct = calculateReportPercentage(dateStr);
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const unit = getActiveMandateSchema().find(u => u.type === 'math_science_combo');
+    const maItems = (unit && unit.mathAptitude && unit.mathAptitude.items) || [];
+    const track = maItems.find(x => x.id === trackId);
+    if (!track) return;
+
+    const turnOn = !rep.checks[trackId];
+    rep.checks[trackId] = turnOn;
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(rep, trackId, unit.id, unit.title, `Mathematical Aptitude — ${track.name}`, track.weight, turnOn);
+    }
+    if (track.homeworkItem) {
+        rep.checks[track.homeworkItem.id] = turnOn;
+        if (typeof recordActivityTimestamp === 'function') {
+            recordActivityTimestamp(rep, track.homeworkItem.id, unit.id, unit.title, `${track.name} — ${track.homeworkItem.name}`, track.homeworkItem.weight, turnOn);
+        }
+    }
+
+    rep.updatedAt = new Date().toISOString();
+    playTacticalSound('tick');
+    saveDB(false);
+    const newPct = calculateReportPercentage(dateStr);
+    if (newPct >= 100) playTacticalSound('fanfare');
+    refreshReportDOMSurgically(dateStr, isModal, newPct - prevPct);
+}
+
 function toggleCheckItem(dateStr, checkId, isModal) {
     if (!guardTodayOnlyEdit(dateStr)) return;
     if (checkId === 'ex_self_control') {
@@ -1595,6 +1668,12 @@ function toggleUnitMasterAll(dateStr, unitId, isModal) {
                 if (typeof recordActivityTimestamp === 'function') {
                     recordActivityTimestamp(rep, todayItem.id, unit.id, unit.title, `Mathematical Aptitude — ${todayItem.name}`, todayItem.weight, true);
                 }
+                if (todayItem.homeworkItem) {
+                    rep.checks[todayItem.homeworkItem.id] = true;
+                    if (typeof recordActivityTimestamp === 'function') {
+                        recordActivityTimestamp(rep, todayItem.homeworkItem.id, unit.id, unit.title, `${todayItem.name} — ${todayItem.homeworkItem.name}`, todayItem.homeworkItem.weight, true);
+                    }
+                }
             }
             rep.checks[sciId] = true;
             if (typeof recordActivityTimestamp === 'function') {
@@ -1605,6 +1684,10 @@ function toggleUnitMasterAll(dateStr, unitId, isModal) {
                 if (rep.checks[s.id]) {
                     rep.checks[s.id] = false;
                     if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, unit.id, unit.title, `Mathematical Aptitude — ${s.name}`, s.weight, false);
+                }
+                if (s.homeworkItem && rep.checks[s.homeworkItem.id]) {
+                    rep.checks[s.homeworkItem.id] = false;
+                    if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.homeworkItem.id, unit.id, unit.title, `${s.name} — ${s.homeworkItem.name}`, s.homeworkItem.weight, false);
                 }
             });
             rep.checks[sciId] = false;
@@ -1710,11 +1793,18 @@ function markAllUnits(dateStr, state, isModal) {
                 if (todayItem) {
                     rep.checks[todayItem.id] = true;
                     if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, todayItem.id, unit.id, unit.title, `Mathematical Aptitude — ${todayItem.name}`, todayItem.weight, true);
+                    if (todayItem.homeworkItem) {
+                        rep.checks[todayItem.homeworkItem.id] = true;
+                        if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, todayItem.homeworkItem.id, unit.id, unit.title, `${todayItem.name} — ${todayItem.homeworkItem.name}`, todayItem.homeworkItem.weight, true);
+                    }
                 }
                 rep.checks[sciId] = true;
                 if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, sciId, unit.id, unit.title, 'General Science', 7, true);
             } else {
-                maItems.forEach(s => { rep.checks[s.id] = false; });
+                maItems.forEach(s => {
+                    rep.checks[s.id] = false;
+                    if (s.homeworkItem) rep.checks[s.homeworkItem.id] = false;
+                });
                 rep.checks[sciId] = false;
                 rep.checks['unit_2_science'] = false;
                 rep.checks['unit_math_aptitude'] = false;

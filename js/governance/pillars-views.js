@@ -173,7 +173,7 @@ async function renderGeneralAssemblyView(container) {
                     <textarea id="q-ans-input-${bill.id}" class="form-textarea" rows="4" placeholder="State your floor justification before the 250 Members..."></textarea>
                     ${isStrictDisciplineModeActive() ? '' : `
                     <div class="chip-row" style="margin:8px 0 12px 0;">
-                        <button type="button" class="chip-btn" onclick="fillQuickTemplateAnswer('${bill.id}', 'Strictly necessary for daily discipline, zero negative side-effects, and aligned with the 10-Module Standard.')">+ Standard Affirmation</button>
+                        <button type="button" class="chip-btn" onclick="fillQuickTemplateAnswer('${bill.id}', 'Strictly necessary for daily discipline, zero negative side-effects, and aligned with the Universal Mandate Standard.')">+ Standard Affirmation</button>
                     </div>`}
                     <button type="button" class="btn btn-emerald btn-block" onclick="submitChamberQuestionAnswer('${bill.id}', 'GA')">
                         Submit Floor Response (${qIndex + 1}/25) →

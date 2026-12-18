@@ -1,6 +1,6 @@
 /* ==========================================================================
    js/core/scoring.js — Exact 100.00% Weightage Engine, Zero-Penalty Screen
-   Telemetry, Mandatory Compliance System (Science + Parcham + 33% Min) & Stars
+   Telemetry, Mandatory Compliance System (EX Min 10% + SC 1% + P2I 25% + 40% Min)
    ========================================================================== */
 
 function getMeditationEarnedWeight(minutesStr) {
@@ -78,6 +78,39 @@ function isLegacyUnitCompleted(rep, unitId) {
     return false;
 }
 
+function getMathAptitudeEarnedPercentage(rep, maCfg) {
+    if (!rep || !rep.checks) return 0;
+    const cfg = maCfg || { weight: 8.0, items: [] };
+    const maxW = cfg.weight || 8.0;
+    const items = cfg.items || [];
+    let bestGroup = 0;
+
+    items.forEach(item => {
+        const mainChecked = rep.checks[item.id] === true;
+        const hw = item.homeworkItem;
+        const hwVal = hw ? rep.checks[hw.id] : undefined;
+        let groupSum = 0;
+        if (mainChecked) {
+            if (hw && hwVal === undefined) {
+                // Backward compatibility for pre-v7.9.2 reports without explicit HW key
+                groupSum = (item.weight || 7.0) + (hw.weight || 1.0);
+            } else {
+                groupSum = (item.weight || 7.0) + (hwVal === true ? (hw.weight || 1.0) : 0);
+            }
+        } else if (hw && hwVal === true) {
+            groupSum = hw.weight || 1.0;
+        }
+        if (groupSum > bestGroup) bestGroup = groupSum;
+    });
+
+    if (bestGroup === 0 && rep.checks['unit_math_aptitude'] === true) {
+        const anySub = items.some(s => rep.checks[s.id] !== undefined || (s.homeworkItem && rep.checks[s.homeworkItem.id] !== undefined));
+        if (!anySub) bestGroup = maxW;
+    }
+
+    return Math.min(maxW, Math.round(bestGroup * 100) / 100);
+}
+
 function getUnitEarnedPercentage(report, unit) {
     if (!report || !unit) return 0;
     const rep = ensureReportStructure(report);
@@ -122,10 +155,7 @@ function getUnitEarnedPercentage(report, unit) {
     }
 
     if (unit.type === 'math_science_combo') {
-        let sum = 0;
-        const maCfg = unit.mathAptitude || { weight: 8.0, items: [] };
-        const maDone = (maCfg.items || []).some(s => rep.checks[s.id] === true) || rep.checks['unit_math_aptitude'] === true;
-        if (maDone) sum += (maCfg.weight || 8.0);
+        let sum = getMathAptitudeEarnedPercentage(rep, unit.mathAptitude);
 
         const sciCfg = unit.scienceItem || { id: 'sci_general', weight: 7.0 };
         const sciDone = rep.checks[sciCfg.id] === true

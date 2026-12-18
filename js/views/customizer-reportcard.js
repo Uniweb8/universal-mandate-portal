@@ -252,7 +252,7 @@ function resetCustomSchemaToDefault() {
     saveDB(false);
     renderModuleCustomizerEditor();
     if (typeof populateStudyTimerModuleSelect === 'function') populateStudyTimerModuleSelect();
-    showToast('Restored Default 10-Module Standard');
+    showToast('Restored Default 1 Supplementary + 5 Study Standard');
 }
 
 /* ==========================================================================

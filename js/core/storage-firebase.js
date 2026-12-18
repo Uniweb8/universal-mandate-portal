@@ -258,12 +258,12 @@ function buildCleanDefaultDatabase() {
                 wing: 'Constitution',
                 category: 'New Constitutional Article',
                 code: 'Article 1 • Part I (Supreme Sovereign Charter)',
-                title: 'The Universal Mandate Act: Mandatory Passing Standard (33%), Exercise & 10-Module Protocol',
+                title: 'The Universal Mandate Act: Mandatory Passing Standard (40%), Exercise & 5-Module Protocol',
                 status: 'SUPREME LAW • ENACTED & ENFORCED',
                 date: getRealTodayStr(),
                 enactedAt: Date.now() - 86400000 * 5,
                 enforcedAt: Date.now() - 86400000 * 4,
-                content: 'CLAUSE 1 — DAILY STRUCTURE (100.00% TOTAL WEIGHTAGE):\nEvery daily cycle is evaluated across Exercise & Health (18.5%) and 10 Core Study Modules totaling 81.5%: (1) Science [10.0%], (2) Mathematics [12.0%], (3) Reasoning [5.5%], (4) NCERT Foundation [6.0%], (5) English [5.0%], (6) CAP Current Affairs [4.0%], (7) P2I [12.0%], (8) Parcham Classes [10.0%], (9) Objective Resolution — Primary & Main Sections [9.0%], and (10) Answer Writing & Marks Evaluation [8.0%].\n\nCLAUSE 2 — THREE MANDATORY PASSING REQUIREMENTS:\nA day shall be certified as PASSED only upon fulfilling all three mandatory conditions:\n  (a) Study Module 1 — Science (Fixed Window: 08:00 AM to 09:00 AM) must be 100% completed;\n  (b) Study Module 8 — Parcham Classes (Fixed Window: 06:00 PM to 09:00 PM) must be 100% completed;\n  (c) Minimum Daily Aggregate Score must reach at least 33.00%.\nFailure to complete either Mandatory Activity renders the day Incomplete even if total score exceeds 33%.\n\nCLAUSE 3 — EXERCISE & RUNNING TELEMETRY:\nRunning holds a 10.0% core allocation with a minimum qualifying distance of 3.0 KM (3 KM = 7.0%, 4 KM = 8.5%, 5+ KM = 10.0%) alongside 1.6 KM and 5 KM split-time logging and optional Walking telemetry.\n\nCLAUSE 4 — MULTI-DEVICE SCREEN TELEMETRY (ZERO PENALTY):\nMobile, Tablet, Laptop, and Earbuds usage durations shall be logged transparently for analytical tracking without score deduction.'
+                content: 'CLAUSE 1 — DAILY STRUCTURE (100.00% TOTAL WEIGHTAGE):\nEvery daily cycle is evaluated across 1 Supplementary Module (15.0%) and 5 Locked Study Modules totaling 85.0%:\n  • Supplementary — EX. Exercise & Health [15.0%]: Running 3 KM (5.0%), Boxing 20m Mandatory (5.0%), Meditation 20m (4.0%), Self Control Mandatory One-Time Lock (1.0%).\n  • Module 01 — English & Newspaper [15.0%]: Lecture/Notes/Practice (7.0%), Indian Express + 3–5 Hard Words (3.0%), Without Seeing Summary (5.0%).\n  • Module 02 — StudyIQ P2I Class [25.0% • MANDATORY]: Class Lecture (10.0%), English Notes (5.0%), Revision (5.0%), CAP (5.0%).\n  • Module 03 — Answer Writing + Interview [15.0%]: Answer Writing (10.0% • 15-Day Obtained Marks Window) + Interview Spoken / Opinion Diary (5.0%).\n  • Module 04 — Deep Self-Study [15.0%]: 1 NCERT / Standard Book (10.0%) + PT & Mains PYQs (5.0%).\n  • Module 05 — Mathematical Aptitude & General Science [15.0%]: Mathematical Aptitude [8.0% — Sun/Mon/Wed/Fri Mathematics 7% + Reasoning HW 1%; Tue/Thu/Sat Reasoning 7% + Mathematics HW 1%] + General Science [7.0%].\n\nCLAUSE 2 — MANDATORY PASSING REQUIREMENTS:\nA day shall be certified as PASSED only upon fulfilling all mandatory conditions:\n  (a) EX. Exercise & Health: Minimum 10.0% earned (including Boxing 5.0% Mandatory & Self Control 1.0% Mandatory);\n  (b) Study Module 02 — StudyIQ P2I Class (25.0% Floor Rule) must be 100% completed;\n  (c) Minimum Daily Aggregate Score must reach at least 40.00% (39% = FAIL, 40%+ = PASS).\n\nCLAUSE 3 — STRICT 24-HOUR LOCK & EXCEPTION WINDOWS:\nDaily Report activities & Bio logs follow a strict 24-hour Today-only rule (past & future dates locked). Exceptions: Multi-Device Screen Time (5-Day Window, Zero Penalty) and Answer Writing Obtained Marks (15-Day Window).'
             }
         ],
         parliamentBills: [],
@@ -310,9 +310,9 @@ function normalizeDatabase(db) {
     if (!Array.isArray(db.laws) || db.laws.length === 0) {
         db.laws = buildCleanDefaultDatabase().laws;
     } else {
-        // Auto-upgrade unmodified legacy Article 1 to the new Mandatory 33% & 10-Module Charter
+        // Auto-upgrade unmodified legacy Article 1 to the current Mandatory 40% & 5-Module + Supplementary Charter
         const art1 = db.laws.find(l => l.id === 'law_supreme_charter_1');
-        if (art1 && art1.content && art1.content.includes('-80.0%')) {
+        if (art1 && art1.content && (art1.content.includes('-80.0%') || art1.content.includes('18.5%') || art1.content.includes('33.00%') || art1.content.includes('Parcham Classes'))) {
             const freshArt1 = buildCleanDefaultDatabase().laws[0];
             art1.title = freshArt1.title;
             art1.content = freshArt1.content;
