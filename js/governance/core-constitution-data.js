@@ -175,7 +175,7 @@ const CORE_CONSTITUTION_ARTICLES = [
         enactedDate: '2026-12-14',
         majorityType: 'Foundational Core Charter (Super-Protected)',
         status: 'SUPREME LAW • ENACTED & ENFORCED',
-        plainTextSummary: 'Article 2 — Limitations on Different Perspectives: Website cannot be skipped (2-3 day gap triggers parliamentary action); irrevocable physical-world adoption; Constitutional Supremacy; max 120 Articles, 10 Clauses/Article, 5 Sections/Clause; anti-nullification; Daily Report caps (5 Study active / Max 12, 1 Supp active / Max 5, 40% Min Pass / Never >49%, max 60% combined mandatory, max 10% total / 2% single negative weightage); Edit Windows (Strict 24h Today-Only Daily Report, One-Time Self-Control Lock, 5-Day Screen Time, 15-Day Answer Writing Obtained Marks).',
+        plainTextSummary: 'Article 2 — Limitations on Different Perspectives: Website cannot be skipped (2-3 day gap triggers parliamentary action); irrevocable physical-world adoption; Constitutional Supremacy; max 120 Articles, 10 Clauses/Article, 5 Sections/Clause; anti-nullification; Daily Report caps (5 Study active / Max 12, 1 Supp active / Max 5, 40% Min Pass / Never >49%, max 60% combined mandatory, max 10% total / 2% single negative weightage); Edit Windows (Strict 24h Today-Only Daily Report, Meditation Before 12:00 PM Noon Only, Self-Control 6:00 PM–12:00 AM One-Time Lock, 5-Day Screen Time, 15-Day Answer Writing Obtained Marks).',
         renderRichHtml: () => `
             <div class="a4-clause-block">
                 <div class="a4-clause-heading">Clause 1 &amp; 2 — Irrevocable Adoption &amp; Constitutional Supremacy</div>
@@ -223,7 +223,8 @@ const CORE_CONSTITUTION_ARTICLES = [
                         <thead><tr><th>Module / Field Type</th><th>Window</th><th>Rule</th><th>Example (If Today is 18 Dec)</th></tr></thead>
                         <tbody>
                             <tr><td><strong>Daily Report Activities &amp; Bio (1–6)</strong></td><td><span class="a4-badge badge-ban">24 Hours</span></td><td>Strictly Today-Only (Zero Past / Zero Future)</td><td>Only <strong>18 Dec</strong> editable (17 &amp; 19 Dec locked)</td></tr>
-                            <tr><td><strong>Self-Control (1% Mandatory)</strong></td><td><span class="a4-badge badge-gold">One-Time</span></td><td>Yes/No Confirmation Modal • Locked Permanently</td><td>Confirmed once on <strong>18 Dec</strong> → Locked</td></tr>
+                            <tr><td><strong>Meditation (4% • EX. Exercise)</strong></td><td><span class="a4-badge badge-gold">Before 12:00 PM</span></td><td>Editable Only Before Noon (Locked at 12:00 PM+)</td><td>Tick on <strong>18 Dec</strong> before 12:00 PM only</td></tr>
+                            <tr><td><strong>Self-Control (1% Mandatory)</strong></td><td><span class="a4-badge badge-gold">6 PM–12 AM • One-Time</span></td><td>Opens 6:00 PM – 12:00 AM • Yes/No Modal • Locked Permanently</td><td>Confirmed once on <strong>18 Dec</strong> (6 PM+) → Locked</td></tr>
                             <tr><td><strong>Multi-Device Screen Time (Sec 7)</strong></td><td><span class="a4-badge badge-navy">5 Days</span></td><td>Today + Past 4 Days (Zero Future)</td><td>Editable <strong>14 Dec → 18 Dec</strong></td></tr>
                             <tr><td><strong>Answer Writing Obtained Marks</strong></td><td><span class="a4-badge badge-allow">15 Days</span></td><td>Obtained Marks Only • 15 Days Past (Zero Future)</td><td>Marks editable <strong>4 Dec → 18 Dec</strong></td></tr>
                         </tbody>

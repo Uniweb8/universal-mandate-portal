@@ -30,13 +30,30 @@ if ('serviceWorker' in navigator) {
     }
 }
 
+let lastLiveClockHour = null;
 function updateLiveClock() {
-    const now = new Date();
+    const now = (typeof getServerNowDate === 'function') ? getServerNowDate() : new Date();
     const latestToday = getRealTodayStr();
-    if (latestToday !== TODAY_STR) {
+    const dateChanged = latestToday !== TODAY_STR;
+    if (dateChanged) {
         TODAY_STR = latestToday;
         triggerAutoWakeupSensingForToday();
         updateHeaderBadge();
+    }
+
+    const currentHour = now.getHours();
+    const crossedTimeLockBoundary = lastLiveClockHour !== null && currentHour !== lastLiveClockHour && (currentHour === 12 || currentHour === 18 || dateChanged);
+    lastLiveClockHour = currentHour;
+    if (crossedTimeLockBoundary) {
+        if (typeof currentTab !== 'undefined' && currentTab === 'daily' && typeof renderDailyReportPage === 'function') {
+            renderDailyReportPage(document.getElementById('daily-report-mount') || document.getElementById('main-view'), TODAY_STR, false);
+        }
+        const openModalEl = document.getElementById('date-editor-overlay');
+        const overlayCont = document.getElementById('overlay-report-container');
+        if (openModalEl && openModalEl.classList.contains('active') && overlayCont && typeof renderDailyReportPage === 'function') {
+            const modalDateStr = (typeof selectedCalendarDateStr !== 'undefined' && selectedCalendarDateStr) ? selectedCalendarDateStr : TODAY_STR;
+            renderDailyReportPage(overlayCont, modalDateStr, true);
+        }
     }
 
     const dateDisplayStr = formatDisplayDate(TODAY_STR);

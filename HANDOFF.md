@@ -1,24 +1,16 @@
-# Project Handoff
+# Project Handoff — Universal Mandate Portal
 
-## Done
-- **Night Closure & Carry-Forward Updated (`v7.9.3`)**:
-  - Replaced `"Today's Biggest Win"` / `"Tomorrow's #1 Fix"` with concise 2-word headings and 1-line English prompts:
-    - **`Winning Habit`**: *"What benefited me today that I should adopt permanently?"*
-    - **`Harmful Mistake`**: *"What mistake caused me harm today that I must quit completely?"*
-  - Synced both into the next day's `Top 3 Morning Priorities` strip (`✅ Winning Habit` / `🚫 Quit Mistake`) and into **Daily Report Analytics** (`WIN` & `QUIT` rows in Particular Date's Table-Box).
-- **Mobile Screen Time Penalty (`-5%` Effective from `2026-12-18`) + `Enclosure Name` Deduction**:
-  - Added `getMobileScreenPenaltyDetails(dateStr)` & `calculateMobileScreenPenalty(dateStr)` in `js/core/scoring.js`: applies **`-5%`** when `dateStr >= '2026-12-18'` and **Net Mobile Waste (`Total Mobile − Genuine Use`) > 60 min**.
-  - Added clickable **`Enclosure Name (Genuine Use)`** box below Mobile Screen Time in `js/views/daily-report.js` opening `Genuine / Positive Use (Minutes)` + optional reason input, with live formula badge and surgical score/HUD update.
-  - Updated Screen Analytics modal (`js/views/analytics-modals.js`), Daily Report Analytics (`Mobile Waste` & `Mobile Penalty`), Article 1 (`js/core/storage-firebase.js`), and Core Article 2 (`js/governance/core-constitution-data.js`).
-- **Answer Writing Refined — Mandatory 9 UPSC Papers + Custom Paper + Optional Question Box**:
-  - Added `UPSC_ANSWER_PAPERS` in `js/config/schema.js` (Essay Paper, GS Paper I–IV, Optional Paper I–II, Compulsory Indian Language, Compulsory English, and `Custom Paper` at the end with inline custom topic input).
-  - Updated `js/views/daily-report.js`, `js/views/answer-writing-board.js`, and `js/views/daily-report-analytics.js` so Paper selection is mandatory (`+10%` Answer Writing credits only when all questions have a valid Paper/Custom Paper) and Question Text is optional.
-- Verified syntax across all 9 modified JS files (`node --check`) and ran end-to-end VM logic + HTML rendering verification (`verify_v793.js`). Pushed `v7.9.3` to GitHub.
-
-## Changed Files
-- `js/config/schema.js`, `js/core/scoring.js`, `js/core/storage-firebase.js`
-- `js/views/daily-report.js`, `js/views/daily-report-analytics.js`, `js/views/answer-writing-board.js`, `js/views/analytics-modals.js`
-- `js/governance/core-constitution-data.js`, `index.html`, `sw.js`
-
-## Next Step
-- Refresh your already-authenticated browser tab (`http://127.0.0.1:8095/` or live GitHub Pages URL) to use `v7.9.3`.
+- **Done:** Implemented v7.9.4 strict time-window rules inside Daily Report (`EX. Exercise & Health`) alongside the existing Today-only 24-hour rule:
+  - **Meditation (4% • Before 12:00 PM Only):** Added `getMeditationWindowInfo` / `isMeditationWindowOpen` in `js/core/scoring.js` and `guardMeditationWindow` in `js/views/daily-report.js`. Meditation can only be ticked/edited before 12:00 PM Noon (`hour < 12`); after 12:00 PM, the drawer/input/chips lock automatically (`LOCKED (12:00 PM CUTOFF)`), `toggleGroupMaster` and `markAllUnits` skip modifying Meditation while preserving pre-noon Meditation entries (including across `deleteDayReport`).
+  - **Self Control (1% Mandatory • 6:00 PM – 12:00 AM Only):** Added `getSelfControlWindowInfo` / `isSelfControlWindowOpen` in `js/core/scoring.js` and `guardSelfControlWindow` in `js/views/daily-report.js`. Before 6:00 PM (`hour < 18`), Self Control buttons are disabled (`🔒 OPENS AT 6:00 PM`), and both `requestSelfControlConfirmation` and `confirmAndLockSelfControl` block edits and show countdown toasts; between 6:00 PM and 12:00 AM, it unlocks for its existing one-time confirmation modal and permanent lock.
+  - **Live Clock & Synced Constitution/Rules:** Updated `updateLiveClock()` in `js/app.js` to use server-synced time (`getServerNowDate`) and automatically refresh Daily Report UI when crossing `12:00 PM` or `6:00 PM`. Updated `law_supreme_charter_1` (+ auto-upgrade condition) in `js/core/storage-firebase.js`, Core Constitution Article 2 Clause 5 in `js/governance/core-constitution-data.js`, and service worker/script cache tags (`v7.9.4`). Verified via `node --check` and Node VM boundary/handler suite (`ALL_V794_ASSERTIONS_PASSED`).
+- **Changed Files:**
+  - `js/core/scoring.js`
+  - `js/app.js`
+  - `js/views/daily-report.js`
+  - `js/core/storage-firebase.js`
+  - `js/governance/core-constitution-data.js`
+  - `index.html`
+  - `sw.js`
+  - `HANDOFF.md`
+- **Next Step:** Continue normal daily tracking or add any next requested feature on top of `v7.9.4` (pushed to `origin/main`).

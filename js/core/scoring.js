@@ -412,6 +412,41 @@ function isPastDateLocked(dateStr) {
     return !isDateEditableTodayOnly(dateStr);
 }
 
+/* TIME-GATED SUB-ACTIVITY WINDOWS (Enforced in parallel with Today-Only 24h lock):
+   1. Meditation: Allowed ONLY BEFORE 12:00 PM (hour < 12) on Today. Locked at & after 12:00 PM.
+   2. Self Control: Allowed ONLY FROM 6:00 PM to 12:00 AM (hour >= 18) on Today. Locked before 6:00 PM. */
+function getMeditationWindowInfo(dateStr) {
+    const isToday = isDateEditableTodayOnly(dateStr);
+    const now = (typeof getServerNowDate === 'function') ? getServerNowDate() : new Date();
+    const hour = now.getHours();
+    if (!isToday) {
+        return { editable: false, isToday: false, beforeNoon: false, expired: true, hour, minutesLeft: 0 };
+    }
+    const beforeNoon = hour < 12;
+    const minutesLeft = beforeNoon ? Math.max(1, ((11 - hour) * 60) + (60 - now.getMinutes())) : 0;
+    return { editable: beforeNoon, isToday: true, beforeNoon, expired: !beforeNoon, hour, minutesLeft };
+}
+
+function isMeditationWindowOpen(dateStr) {
+    return getMeditationWindowInfo(dateStr).editable;
+}
+
+function getSelfControlWindowInfo(dateStr) {
+    const isToday = isDateEditableTodayOnly(dateStr);
+    const now = (typeof getServerNowDate === 'function') ? getServerNowDate() : new Date();
+    const hour = now.getHours();
+    if (!isToday) {
+        return { editable: false, isToday: false, beforeSixPm: false, inEveningWindow: false, hour, minutesUntilOpen: 0 };
+    }
+    const inEveningWindow = hour >= 18;
+    const minutesUntilOpen = inEveningWindow ? 0 : Math.max(1, ((17 - hour) * 60) + (60 - now.getMinutes()));
+    return { editable: inEveningWindow, isToday: true, beforeSixPm: !inEveningWindow, inEveningWindow, hour, minutesUntilOpen };
+}
+
+function isSelfControlWindowOpen(dateStr) {
+    return getSelfControlWindowInfo(dateStr).editable;
+}
+
 /* 5-DAY MULTI-DEVICE SCREEN TIME WINDOW (Today + past 4 days = 5 days total; future locked) */
 function getScreenTimeWindowInfo(dateStr) {
     if (!dateStr) return { editable: false, daysAgo: 999, daysLeft: 0, isFuture: false };
