@@ -84,7 +84,7 @@ function openTodayDailyReport() {
 async function renderTab(tab, preserveScroll = false) {
     currentTab = tab;
     const adminChildTabs = ['admin', 'constitution', 'governance', 'financial', 'iirs', 'features', 'other_features', 'financial_register', 'academic_bank'];
-    const highlightTab = adminChildTabs.includes(tab) ? 'admin' : (tab === 'daily_analytics' ? 'daily' : tab);
+    const highlightTab = adminChildTabs.includes(tab) ? 'admin' : (tab === 'daily_analytics' ? 'daily' : (tab === 'rules_terms' ? 'monthly' : tab));
     document.querySelectorAll('.nav-item').forEach(el => {
         el.classList.toggle('active', el.dataset.tab === highlightTab);
     });
@@ -104,6 +104,8 @@ async function renderTab(tab, preserveScroll = false) {
         await renderWeeklyReport(main);
     } else if (tab === 'monthly') {
         await renderMonthlyReport(main);
+    } else if (tab === 'rules_terms') {
+        await renderRulesTermsView(main);
     } else if (tab === 'admin') {
         await mountViewTemplate(main, 'admin-unit.html');
         if (typeof hydrateAdminUnitPulseBadges === 'function') hydrateAdminUnitPulseBadges();

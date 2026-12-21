@@ -69,6 +69,9 @@ function getRunningCapEarnedWeight(rep) {
 
 function getExerciseSubItemEarnedWeight(rep, sub) {
     if (!rep) return 0;
+    if (rep.rewardBypasses && rep.rewardBypasses.exerciseSubId === sub.id) {
+        return sub.weight;
+    }
     if (sub.id === 'ex_running') return getRunningCapEarnedWeight(rep);
     if (sub.id === 'ex_meditation') {
         if (rep.meditationMinutes !== undefined && rep.meditationMinutes !== '') {
@@ -137,6 +140,10 @@ function getMathAptitudeEarnedPercentage(rep, maCfg) {
 function getUnitEarnedPercentage(report, unit) {
     if (!report || !unit) return 0;
     const rep = ensureReportStructure(report);
+
+    if (unit.group === 'study' && rep.rewardBypasses && rep.rewardBypasses.studyUnitId === unit.id) {
+        return unit.weight;
+    }
 
     if (unit.type === 'exercise_complex') {
         let sum = 0;
@@ -280,8 +287,10 @@ function evaluateMandatoryCompliance(dateStr) {
         const exEarned = getUnitEarnedPercentage(rep, exUnit);
         const exReq = typeof exUnit.mandatoryMinWeight === 'number' ? exUnit.mandatoryMinWeight : minExWeight;
         const boxEarned = getExerciseSubItemEarnedWeight(rep, { id: 'ex_boxing', weight: 5.0 });
-        const boxingDone = boxEarned >= 4.99;
-        const selfCtrlDone = Boolean(rep.bioAudit && rep.bioAudit.selfControl === 'YES');
+        const boxBypassed = Boolean(rep.rewardBypasses && rep.rewardBypasses.exerciseSubId === 'ex_boxing');
+        const boxingDone = boxEarned >= 4.99 || boxBypassed;
+        const scBypassed = Boolean(rep.rewardBypasses && rep.rewardBypasses.exerciseSubId === 'ex_self_control');
+        const selfCtrlDone = Boolean(rep.bioAudit && rep.bioAudit.selfControl === 'YES') || scBypassed;
         const exDone = (exEarned >= (exReq - 0.01)) && boxingDone && selfCtrlDone;
         const pendingParts = [];
         if (!boxingDone) pendingParts.push('Boxing 5% Pending');
@@ -379,7 +388,8 @@ function hasDayBeenTouched(dateStr) {
     const hasBox = rep.boxingMinutes && rep.boxingMinutes !== '' && rep.boxingMinutes !== '0';
     const hasAW = rep.answerWriting && (rep.answerWriting.completed || rep.answerWriting.questionCount > 0 || (rep.answerWriting.topic && rep.answerWriting.topic.trim()));
     const hasBio = rep.bioAudit && Object.values(rep.bioAudit).some(v => v && String(v).trim().length > 0);
-    return Boolean(hasChecks || hasInst || hasNotes || hasTopics || hasRun || hasHeavy || hasMed || hasBox || hasAW || hasBio);
+    const hasBypass = Boolean(rep.rewardBypasses && (rep.rewardBypasses.exerciseSubId || rep.rewardBypasses.studyUnitId));
+    return Boolean(hasChecks || hasInst || hasNotes || hasTopics || hasRun || hasHeavy || hasMed || hasBox || hasAW || hasBio || hasBypass);
 }
 
 function getStarsForPercentage(pct, dateStr) {

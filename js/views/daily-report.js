@@ -290,9 +290,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
             const hasWalk = Boolean(walkingSectionOpenState[dateStr] || rData.walkEnabled || parseFloat(rData.walkKm) > 0);
             const boxInfo = getBoxingEarnedInfo(report.boxingMinutes);
+            const exBypassId = (report.rewardBypasses && report.rewardBypasses.exerciseSubId) || '';
             const boxEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_boxing', weight: 5.0 });
-            const boxingDone = boxEarned >= 4.99;
-            const selfCtrlDone = Boolean(bio && bio.selfControl === 'YES');
+            const boxingDone = boxEarned >= 4.99 || exBypassId === 'ex_boxing';
+            const selfCtrlDone = Boolean(bio && bio.selfControl === 'YES') || exBypassId === 'ex_self_control';
             const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone && selfCtrlDone;
 
             const runSummaryText = buildRunningSummaryText(report);
@@ -342,7 +343,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                             <span class="material-symbols-outlined">check</span>
                                         </div>
                                         <div>
-                                            <div>Running</div>
+                                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                                <span>Running</span>
+                                                ${exBypassId === 'ex_running' ? `<span class="mono-pill comp-fire-pill" style="font-size:0.6rem; padding:1px 7px;">🔥 Bypassed (6 🔥)</span>` : ''}
+                                            </div>
                                             <div id="running-summary-subtext-${domScope}" style="font-size:0.73rem; color:var(--blue); font-weight:700;">${escHtml(runSummaryText)}</div>
                                         </div>
                                     </div>
@@ -463,7 +467,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                     <div class="sub-item-name">
                                         <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}"><span class="material-symbols-outlined">check</span></div>
                                         <div>
-                                            <div>Meditation</div>
+                                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                                <span>Meditation</span>
+                                                ${exBypassId === 'ex_meditation' ? `<span class="mono-pill comp-fire-pill" style="font-size:0.6rem; padding:1px 7px;">🔥 Bypassed (6 🔥)</span>` : ''}
+                                            </div>
                                             <div id="meditation-summary-subtext-${domScope}" style="font-size:0.72rem; color:var(--text-secondary);">${escHtml(medLabel)}</div>
                                         </div>
                                     </div>
@@ -495,6 +502,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                 <span>Boxing (20 Min • 5%)</span>
                                                 <span class="mono-pill ${boxMet20 || boxingDone ? 'pill-emerald' : 'pill-crimson'}" id="box-mand-pill-${domScope}" style="font-size:0.62rem; padding:1px 7px;">MANDATORY • 5%</span>
+                                                ${exBypassId === 'ex_boxing' ? `<span class="mono-pill comp-fire-pill" style="font-size:0.6rem; padding:1px 7px;">🔥 Bypassed (6 🔥)</span>` : ''}
                                             </div>
                                             <div id="boxing-summary-subtext-${domScope}" style="font-size:0.72rem; color:var(--text-secondary);">${escHtml(boxLabel)}</div>
                                         </div>
@@ -517,8 +525,9 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                             }
 
                             if (sub.isSelfControlSpecial) {
-                                const scYes = bio.selfControl === 'YES';
-                                const scNo = bio.selfControl === 'NO';
+                                const scBypassed = exBypassId === 'ex_self_control';
+                                const scYes = bio.selfControl === 'YES' || scBypassed;
+                                const scNo = bio.selfControl === 'NO' && !scBypassed;
                                 const scLocked = scYes || scNo;
                                 const scDisabledAttr = (scLocked || isLocked) ? 'disabled' : '';
                                 return `
@@ -529,9 +538,11 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                 <span>Self Control (1%)</span>
                                                 <span class="mono-pill ${scYes ? 'pill-emerald' : 'pill-crimson'}" id="sc-mand-pill-${domScope}" style="font-size:0.62rem; padding:1px 7px;">MANDATORY • 1%</span>
-                                                ${scLocked
-                                                    ? `<span class="mono-pill" style="font-size:0.61rem; padding:1px 7px; background:#F1F5F9; color:#334155; border-color:#CBD5E1;">🔒 LOCKED (ONE-TIME)</span>`
-                                                    : `<span class="mono-pill" style="font-size:0.61rem; padding:1px 7px; background:#FEF3C7; color:#B45309; border-color:#FCD34D;">ONE-TIME CHOICE</span>`}
+                                                ${scBypassed
+                                                    ? `<span class="mono-pill comp-fire-pill" style="font-size:0.6rem; padding:1px 7px;">🔥 Bypassed (6 🔥)</span>`
+                                                    : (scLocked
+                                                        ? `<span class="mono-pill" style="font-size:0.61rem; padding:1px 7px; background:#F1F5F9; color:#334155; border-color:#CBD5E1;">🔒 LOCKED (ONE-TIME)</span>`
+                                                        : `<span class="mono-pill" style="font-size:0.61rem; padding:1px 7px; background:#FEF3C7; color:#B45309; border-color:#FCD34D;">ONE-TIME CHOICE</span>`)}
                                             </div>
                                             <div style="font-size:0.72rem; color:var(--text-secondary);">Zero Shorts + Zero Porn + Zero Group Fights + 7 hrs Sleep (Full Day)</div>
                                         </div>
@@ -579,6 +590,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
                                 ${unit.mandatory ? `<span class="mono-pill ${isFull ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.64rem;">MANDATORY • FLOOR RULE</span>` : ''}
+                                ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
                                 ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
                                 ${(() => {
                                     const tm = getModuleTimerMinForDate(dateStr, unit.id);
@@ -654,6 +666,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <div class="unit-title-group">
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
+                                ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem; margin-top:2px;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
                                 ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
                             </div>
                             <p>${escHtml(unit.subtitle || '')}</p>
@@ -778,6 +791,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <div class="unit-title-group">
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
+                                ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem; margin-top:2px;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
                                 ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
                             </div>
                             <p>${escHtml(unit.subtitle || '')}</p>
@@ -864,7 +878,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     <div class="unit-left">
                         <div class="unit-num">${escHtml(unit.codeLabel)}</div>
                         <div class="unit-title-group">
-                            <h4>${escHtml(unit.title)}</h4>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>${escHtml(unit.title)}</h4>
+                                ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
+                            </div>
                         </div>
                     </div>
                     <div class="unit-right">
@@ -938,7 +955,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     <div class="unit-left">
                         <div class="unit-num">${escHtml(unit.codeLabel)}</div>
                         <div class="unit-title-group">
-                            <h4>${escHtml(unit.title)}</h4>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>${escHtml(unit.title)}</h4>
+                                ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
+                            </div>
                         </div>
                     </div>
                     <div class="unit-right">
@@ -1080,7 +1100,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     <div class="unit-left">
                         <div class="unit-num">${escHtml(unit.codeLabel)}</div>
                         <div class="unit-title-group">
-                            <h4>${escHtml(unit.title)}</h4>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>${escHtml(unit.title)}</h4>
+                                ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
+                            </div>
                         </div>
                     </div>
                     <div class="unit-right">
@@ -1432,9 +1455,10 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
         if (cardEl) {
             cardEl.classList.toggle('completed-unit', isFull);
             if (unit.type === 'exercise_complex') {
+                const exBypassId = (report.rewardBypasses && report.rewardBypasses.exerciseSubId) || '';
                 const boxEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_boxing', weight: 5.0 });
-                const boxingDone = boxEarned >= 4.99;
-                const selfCtrlDone = Boolean(report.bioAudit && report.bioAudit.selfControl === 'YES');
+                const boxingDone = boxEarned >= 4.99 || exBypassId === 'ex_boxing';
+                const selfCtrlDone = Boolean(report.bioAudit && report.bioAudit.selfControl === 'YES') || exBypassId === 'ex_self_control';
                 const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone && selfCtrlDone;
                 cardEl.classList.toggle('mandatory-pending-card', !exMinMet);
                 const exPill = document.getElementById(`ex-mand-pill-${domScope}`);
@@ -2038,6 +2062,9 @@ function deleteDayReport(dateStr, isModal) {
         if (prevRep.itemTimestamps && prevRep.itemTimestamps['ex_self_control']) {
             fresh.itemTimestamps['ex_self_control'] = prevRep.itemTimestamps['ex_self_control'];
         }
+    }
+    if (prevRep.rewardBypasses && (prevRep.rewardBypasses.exerciseSubId || prevRep.rewardBypasses.studyUnitId)) {
+        fresh.rewardBypasses = JSON.parse(JSON.stringify(prevRep.rewardBypasses));
     }
     portalDB.reports[dateStr] = fresh;
     saveDB(false);

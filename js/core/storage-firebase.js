@@ -140,6 +140,15 @@ function createBlankReport(instructionText = '') {
         },
         itemTimestamps: {},
         activityLog: [],
+        rewardBypasses: {
+            exerciseSubId: '',
+            exerciseFireUsed: 0,
+            exerciseAtIso: '',
+            studyUnitId: '',
+            studyCostGold: 0,
+            studyCostSilver: 0,
+            studyAtIso: ''
+        },
         updatedAt: new Date().toISOString()
     };
 }
@@ -202,6 +211,17 @@ function ensureReportStructure(rep) {
         if (typeof rep.answerWriting.questionCount !== 'number') {
             rep.answerWriting.questionCount = rep.answerWriting.questions.length;
         }
+    }
+    if (!rep.rewardBypasses || typeof rep.rewardBypasses !== 'object') {
+        rep.rewardBypasses = {
+            exerciseSubId: '',
+            exerciseFireUsed: 0,
+            exerciseAtIso: '',
+            studyUnitId: '',
+            studyCostGold: 0,
+            studyCostSilver: 0,
+            studyAtIso: ''
+        };
     }
     return rep;
 }
@@ -301,6 +321,10 @@ function buildCleanDefaultDatabase() {
             showFloatingButton: true
         },
         customSchema: null,
+        rewardLedger: {
+            usages: [],
+            carryTransfers: []
+        },
         financial: buildDefaultFinancialDB()
     };
 }
@@ -344,6 +368,12 @@ function normalizeDatabase(db) {
     if (!db.spacedRevisionsDone || typeof db.spacedRevisionsDone !== 'object') db.spacedRevisionsDone = {};
     if (!db.settings || typeof db.settings !== 'object') db.settings = { strictMode: false, activePreset: 'upsc_default' };
     if (db.customSchema !== null && !Array.isArray(db.customSchema)) db.customSchema = null;
+    if (!db.rewardLedger || typeof db.rewardLedger !== 'object') {
+        db.rewardLedger = { usages: [], carryTransfers: [] };
+    } else {
+        if (!Array.isArray(db.rewardLedger.usages)) db.rewardLedger.usages = [];
+        if (!Array.isArray(db.rewardLedger.carryTransfers)) db.rewardLedger.carryTransfers = [];
+    }
 
     // Normalize Financial Discipline DB (5 Banks, 3 Funds, Rule Book, Master Ledger)
     const defFin = buildDefaultFinancialDB();

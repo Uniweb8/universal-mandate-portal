@@ -1,18 +1,24 @@
 # Project Handoff — Universal Mandate Portal
 
-- **Done:** Added the Running **Compensation** button and **Heavy Workout / Gym Full Body Exercise** module inside Unit `EX` (`Exercise & Health`) in `v7.9.5`. When Running is not completed, Compensation awards `2%` (20 min), `3%` (30 min), and a maximum cap of `4%` (40 min), while `50+ min` awards `4%` + **1 Fire Star Badge 🔥** (+25 Mandate Points). The remaining `1%` (for the full `5%`) can only be earned via Running (`3+ KM`). Synced Fire Star badges and Heavy Workout telemetry across Daily Report header/HUD, Monthly Grid, Exercise Analytics modal, Daily Report Analytics, Monthly Executive Report Card, CSV export, and cache-busted assets (`v7.9.5`).
+- **Done:** Implemented the complete **Badges & Stars Usage** currency/bypass engine, **Carry Forward Badges & Star Reward** vault, upgraded **Monthly Grid** Stars & Badges KPI card, and the visual Revision-Notes **Rules & Regulation of This Website** (`General Terms`) page (`v7.9.6`).
+  - **Fire Badges (`🔥`):** 6 Fire Badges bypass 1 Exercise & Health subcategory (`Running`, `Boxing`, `Meditation`, or `Self Control`) with full weightage & mandatory compliance, restricted to **8:00 PM – 12:00 AM**, with **5-day cooldown** and **max 3/month**.
+  - **Golden Stars (`★`) & Silver Medals (`🥈`):** **10 ★** bypasses a normal Study Module (01, 03, 04, 05); **10 ★ + 2 🥈** bypasses Mandatory `02. StudyIQ P2I Class` (25%), with **5-day cooldown** and **max 3/month**.
+  - **Carry Forward Vault:** Unspent past-month badges/stars accumulate in `Carry Forward Badges & Star Reward`. Transferring to This Month's Ledger uses a **3-step confirmation** → **2-hour cooling period** → **72-hour active usage window** → auto-dismissal with a **1x Time Extended Request (+48 hours)**.
+  - **Monthly Grid & Rules Handbook:** Added compact bottom-right `Badges & Stars Usage` (with Statistics & Rules + Emergency-Only Disclaimer) and `Carry Forward Badges & Star Reward` buttons, plus a small bottom-left `i` button opening the visual Revision-Notes `Rules & Regulation of This Website` page (Donut chart, tables, timeline, category filters).
 - **Changed Files:**
-  - `js/config/schema.js`
-  - `js/core/scoring.js`
+  - `js/core/reward-system.js` (new)
+  - `js/views/reward-views.js` (new)
+  - `js/views/rules-terms.js` (new)
+  - `views/rules-terms.html` (new)
   - `js/core/storage-firebase.js`
+  - `js/core/scoring.js`
   - `js/views/daily-report.js`
   - `js/views/monthly-grid.js`
-  - `js/views/analytics-modals.js`
-  - `js/views/daily-report-analytics.js`
-  - `js/views/customizer-reportcard.js`
-  - `css/05-daily-report.css`
+  - `views/monthly-grid.html`
+  - `views/modals.html`
   - `css/06-analytics-monthly.css`
+  - `js/app.js`
   - `index.html`
   - `sw.js`
   - `HANDOFF.md`
-- **Next Step:** Unlock the Sovereign Security Key in the browser preview (`http://127.0.0.1:8099/`) if you want a live interactive walkthrough, or open the updated live site on GitHub Pages.
+- **Next Step:** All changes are verified in the live browser preview (`http://127.0.0.1:8099/`) and pushed to `origin/main`.

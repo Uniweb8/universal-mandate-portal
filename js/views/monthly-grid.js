@@ -169,9 +169,13 @@ async function renderMonthlyReport(container) {
                 <span class="mk-lbl">Active Logged Days</span>
                 <strong class="mk-val">${loggedDaysCount} Days</strong>
             </div>
-            <div class="month-kpi-card">
-                <span class="mk-lbl">Stars Earned</span>
-                <strong class="mk-val">★ ${monthGoldStars} &nbsp;|&nbsp; 🥈 ${monthSilverStars} &nbsp;|&nbsp; 🔥 ${monthFireStars}</strong>
+            <div class="month-kpi-card month-kpi-stars-card">
+                <span class="mk-lbl">Stars &amp; Badges Earned</span>
+                <div class="mk-badges-row">
+                    <span class="mk-badge-chip mk-gold" title="Golden Stars (90% / 94% / 99%+)">★ ${monthGoldStars}</span>
+                    <span class="mk-badge-chip mk-silver" title="Silver Medals (Boxing 40m+)">🥈 ${monthSilverStars}</span>
+                    <span class="mk-badge-chip mk-fire" title="Fire Badges (Heavy Workout 50m+)">🔥 ${monthFireStars}</span>
+                </div>
             </div>
             <div class="month-kpi-card">
                 <span class="mk-lbl">Monthly Running</span>
