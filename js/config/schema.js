@@ -51,6 +51,14 @@ const BOXING_TIERS = [
     { min: '40', weight: 5.0,  silverStar: 1, label: '40 Min (5.0% + Silver Star 🥈)' }
 ];
 
+const HEAVY_WORKOUT_TIERS = [
+    { min: '0',  weight: 0,   fireStar: 0, label: '0 Min (0%)' },
+    { min: '20', weight: 2.0, fireStar: 0, label: '20 Min (2%)' },
+    { min: '30', weight: 3.0, fireStar: 0, label: '30 Min (3%)' },
+    { min: '40', weight: 4.0, fireStar: 0, label: '40 Min (4% Max ✓)' },
+    { min: '50', weight: 4.0, fireStar: 1, label: '50+ Min (4% + Fire Star 🔥)' }
+];
+
 const MANDATE_SCHEMA = [
     /* ======================================================================
        SUPPLEMENTARY MODULE 1: EXERCISE & HEALTH (15% — Min 10% Mandatory)

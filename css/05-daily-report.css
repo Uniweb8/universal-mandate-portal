@@ -549,6 +549,69 @@
 }
 .running-mode-drawer.open, .exercise-sub-drawer.open { display: block; }
 
+/* Running Compensation Button & Heavy Workout Drawer */
+.comp-trigger-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid #FDBA74;
+    background: #FFF7ED;
+    color: #C2410C;
+    font-size: 0.7rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+}
+.comp-trigger-btn .material-symbols-outlined {
+    font-size: 13px;
+}
+.comp-trigger-btn:hover {
+    background: #FFEDD5;
+    border-color: #FB923C;
+    transform: translateY(-1px);
+}
+.comp-trigger-btn.comp-open {
+    background: #FED7AA;
+    border-color: #EA580C;
+}
+.comp-trigger-btn.comp-active {
+    background: linear-gradient(135deg, #EA580C 0%, #D97706 100%);
+    border-color: #C2410C;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.28);
+}
+.comp-drawer {
+    border-color: #FED7AA;
+    background: #FFFBF7;
+}
+.comp-fire-pill {
+    background: #FEF3C7;
+    color: #B45309;
+    border-color: #F59E0B;
+}
+.comp-running-done-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+    font-size: 0.74rem;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 9px;
+}
+.select-chip.chip-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 .run-two-col-row {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

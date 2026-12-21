@@ -267,7 +267,7 @@ function openMonthlyExecutiveReportCard() {
     const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
     const schema = getActiveMandateSchema();
 
-    let activeDays = 0, passedDays = 0, sumNet = 0, goldStars = 0, silverStars = 0;
+    let activeDays = 0, passedDays = 0, sumNet = 0, goldStars = 0, silverStars = 0, fireStars = 0;
     let peakScore = 0, peakDate = '-', totalRunKm = 0, best16 = Infinity, best5k = Infinity;
     let sleepSum = 0, sleepCnt = 0, awTotalQs = 0;
     const moduleSums = {};
@@ -286,6 +286,7 @@ function openMonthlyExecutiveReportCard() {
             sumNet += net;
             goldStars += getStarsForPercentage(net, ds);
             silverStars += getDayBoxingSilverStar(ds);
+            fireStars += typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(ds) : 0;
             if (net >= peakScore) { peakScore = net; peakDate = formatDisplayDate(ds); }
             schema.forEach(u => {
                 const earned = getUnitEarnedPercentage(rep, u);
@@ -345,7 +346,7 @@ function openMonthlyExecutiveReportCard() {
                 <div class="rc-kpi"><span class="rc-lbl">Mandatory Passed Days</span><span class="rc-val" style="color:var(--emerald);">${passedDays} / ${daysInMonth}</span><small>Logged: ${activeDays} Days</small></div>
                 <div class="rc-kpi"><span class="rc-lbl">Monthly Mean Score</span><span class="rc-val">${meanNet}%</span></div>
                 <div class="rc-kpi"><span class="rc-lbl">Peak Performance</span><span class="rc-val">${peakScore}%</span><small>${escHtml(peakDate)}</small></div>
-                <div class="rc-kpi"><span class="rc-lbl">Stars Earned</span><span class="rc-val">★ ${goldStars} &nbsp;|&nbsp; 🥈 ${silverStars}</span></div>
+                <div class="rc-kpi"><span class="rc-lbl">Stars Earned</span><span class="rc-val">★ ${goldStars} &nbsp;|&nbsp; 🥈 ${silverStars} &nbsp;|&nbsp; 🔥 ${fireStars}</span></div>
                 <div class="rc-kpi"><span class="rc-lbl">Total Running</span><span class="rc-val">${totalRunKm.toFixed(1)} KM</span><small>1.6K: ${fmtSplit(best16)} • 5K: ${fmtSplit(best5k)}</small></div>
                 <div class="rc-kpi"><span class="rc-lbl">Answer Writing</span><span class="rc-val">${awTotalQs} Questions</span><small>Timer: ${Math.floor(dwMonthMin / 60)}h ${dwMonthMin % 60}m</small></div>
                 <div class="rc-kpi"><span class="rc-lbl">Average Sleep</span><span class="rc-val">${avgSleep}</span><small>0% Screen Penalty</small></div>

@@ -60,8 +60,8 @@ function openExerciseStatsModal(range = exStatsRange) {
 
 function renderExerciseStatsContent(container) {
     const dates = getDatesForRange(exStatsRange);
-    let totalRunKm = 0, totalWalkKm = 0, totalSilverStars = 0;
-    let totalRunSecAll = 0, totalWalkSecAll = 0, totalMedSecAll = 0, totalBoxSecAll = 0;
+    let totalRunKm = 0, totalWalkKm = 0, totalSilverStars = 0, totalFireStars = 0;
+    let totalRunSecAll = 0, totalWalkSecAll = 0, totalMedSecAll = 0, totalBoxSecAll = 0, totalCompSecAll = 0;
     let best16kSec = null, best5kSec = null;
 
     const rows = dates.map((ds, idx) => {
@@ -76,6 +76,9 @@ function renderExerciseStatsContent(container) {
         const medMin = parseFloat(rep.meditationMinutes) || 0;
         const boxInfo = getBoxingEarnedInfo(rep.boxingMinutes);
         const boxMin = parseFloat(rep.boxingMinutes) || 0;
+        const compMin = parseFloat(rep.heavyWorkoutMinutes) || 0;
+        const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(rep.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
+        const fireStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(ds) : 0;
 
         totalRunKm += runKm;
         totalWalkKm += walkKm;
@@ -83,7 +86,9 @@ function renderExerciseStatsContent(container) {
         totalWalkSecAll += walkSec;
         totalMedSecAll += medMin * 60;
         totalBoxSecAll += boxMin * 60;
+        totalCompSecAll += compMin * 60;
         totalSilverStars += boxInfo.silverStar;
+        totalFireStars += fireStar;
 
         if (s16kSec > 0 && (best16kSec === null || s16kSec < best16kSec)) best16kSec = s16kSec;
         if (s5kSec > 0 && (best5kSec === null || s5kSec < best5kSec)) best5kSec = s5kSec;
@@ -110,6 +115,9 @@ function renderExerciseStatsContent(container) {
             boxMin,
             boxEarned: boxInfo.weight,
             silverStar: boxInfo.silverStar,
+            compMin,
+            compEarned: compInfo.weight,
+            fireStar,
             selfCtrl: (rep.bioAudit && rep.bioAudit.selfControl) ? rep.bioAudit.selfControl : '-',
             exPct: getUnitEarnedPercentage(rep, getActiveMandateSchema()[0] || MANDATE_SCHEMA[0])
         };
@@ -147,6 +155,7 @@ function renderExerciseStatsContent(container) {
             <div class="stats-kpi-card"><div class="k-val">${best5kSec ? formatSecToHMS(best5kSec) : '--'}</div><div class="k-lbl">Best 5 KM Time</div></div>
             <div class="stats-kpi-card"><div class="k-val">${Math.round(totalMedSecAll / 60)} Mins</div><div class="k-lbl">Total Meditation</div></div>
             <div class="stats-kpi-card"><div class="k-val">${Math.round(totalBoxSecAll / 60)}m (${totalSilverStars} 🥈)</div><div class="k-lbl">Boxing &amp; Silver Stars</div></div>
+            <div class="stats-kpi-card"><div class="k-val" style="color:#EA580C;">${Math.round(totalCompSecAll / 60)}m (${totalFireStars} 🔥)</div><div class="k-lbl">Gym Comp &amp; Fire Stars</div></div>
         </div>
 
         <div class="stock-chart-card">
@@ -198,7 +207,7 @@ function renderExerciseStatsContent(container) {
                         <tr style="cursor:pointer;" onclick="closeOverlay('exercise-stats-overlay'); openDailyReportAnalyticsPage('${r.ds}');" title="Click to open Daily Report Analytics for ${r.ds}">
                             <td style="font-weight:800;">${formatShortDate(r.ds)}</td>
                             <td><span class="mono-pill ${r.selfCtrl === 'YES' ? 'pill-emerald' : (r.selfCtrl === 'NO' ? 'pill-crimson' : '')}" style="font-size:0.65rem;">${escHtml(r.selfCtrl)}</span></td>
-                            <td style="font-weight:800; color:var(--emerald);">${r.runKm} KM</td>
+                            <td style="font-weight:800; color:var(--emerald);">${r.runKm > 0 ? `${r.runKm} KM` : (r.compMin > 0 ? `<span style="color:#EA580C;">Comp ${r.compMin}m (${r.compEarned}%${r.fireStar ? ' 🔥' : ''})</span>` : '0 KM')}</td>
                             <td>${r.totRunTimeStr}${r.paceStr !== '-' ? ` <small style="color:var(--blue); font-weight:700;">(${r.paceStr})</small>` : ''}</td>
                             <td>${r.s16kStr}</td>
                             <td>${r.s5kStr}</td>

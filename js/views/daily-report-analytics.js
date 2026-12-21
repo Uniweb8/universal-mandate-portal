@@ -311,7 +311,16 @@ function buildDetailedActivityRowsForDate(dateStr, rep) {
                 let detail = unitNote || '—';
                 if (sub.id === 'ex_running') {
                     const km = rep.runningData && (rep.runningData.runKm || rep.runningData.totalRunDistanceKm);
-                    detail = km ? `${km} KM Run${parseFloat(rep.runningData.walkKm) > 0 ? ` • ${rep.runningData.walkKm} KM Walk` : ''}` : 'Not logged';
+                    const compMin = parseFloat(rep.heavyWorkoutMinutes) || 0;
+                    const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(rep.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
+                    const runDirect = typeof getRunningDirectEarnedWeight === 'function' ? getRunningDirectEarnedWeight(rep) : 0;
+                    if (km && parseFloat(km) > 0) {
+                        detail = `${km} KM Run${parseFloat(rep.runningData.walkKm) > 0 ? ` • ${rep.runningData.walkKm} KM Walk` : ''}${runDirect < 5.0 && compInfo.weight > runDirect ? ` • Comp: ${compMin}m (${compInfo.weight}%${compInfo.fireStar ? ' 🔥' : ''})` : ''}`;
+                    } else if (compMin > 0) {
+                        detail = `Compensation: Heavy Workout / Gym (${compMin} Min${compInfo.fireStar ? ' • Fire Star 🔥' : ''})`;
+                    } else {
+                        detail = 'Not logged';
+                    }
                 } else if (sub.id === 'ex_boxing') {
                     detail = rep.boxingMinutes ? `${rep.boxingMinutes} Min${getBoxingEarnedInfo(rep.boxingMinutes).silverStar ? ' (Silver Star 🥈)' : ''}` : 'Not logged';
                 } else if (sub.id === 'ex_meditation') {

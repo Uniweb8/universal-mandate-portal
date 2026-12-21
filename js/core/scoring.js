@@ -28,8 +28,21 @@ function getBoxingEarnedInfo(minutesStr) {
     return { weight: 0, silverStar: 0 };
 }
 
-/* Running Weightage: 3+ KM = 5.0% Full (2 KM = 3.5%, 1 KM = 2.0%) */
-function getRunningCapEarnedWeight(rep) {
+/* Heavy Workout / Gym Full Body Exercise (Running Compensation: Max 4%, 50m+ = Fire Star 🔥) */
+function getHeavyWorkoutEarnedInfo(minutesStr) {
+    if (minutesStr === '' || minutesStr === null || minutesStr === undefined) {
+        return { weight: 0, fireStar: 0 };
+    }
+    const m = parseFloat(minutesStr);
+    if (isNaN(m) || m < 20) return { weight: 0, fireStar: 0 };
+    if (m >= 50) return { weight: 4.0, fireStar: 1 };
+    if (m >= 40) return { weight: 4.0, fireStar: 0 };
+    if (m >= 30) return { weight: 3.0, fireStar: 0 };
+    return { weight: 2.0, fireStar: 0 };
+}
+
+/* Direct Running Weightage: 3+ KM = 5.0% Full (2 KM = 3.5%, 1 KM = 2.0%) */
+function getRunningDirectEarnedWeight(rep) {
     if (!rep) return 0;
     const rd = rep.runningData || {};
     const kmVal = rd.runKm !== '' && rd.runKm !== undefined ? rd.runKm : rd.totalRunDistanceKm;
@@ -41,7 +54,17 @@ function getRunningCapEarnedWeight(rep) {
         return 0;
     }
     if (rd.runningCapTier === '5KM_PLUS' || rd.runningCapTier === '4KM' || rd.runningCapTier === '3KM') return 5.0;
-    return rep.checks && rep.checks['ex_running'] ? 5.0 : 0;
+    const hasHeavyComp = getHeavyWorkoutEarnedInfo(rep.heavyWorkoutMinutes).weight > 0;
+    if (!hasHeavyComp && rep.checks && rep.checks['ex_running']) return 5.0;
+    return 0;
+}
+
+/* Running Subcategory Weightage: Running up to 5.0%, or Heavy Workout Compensation up to 4.0% Max (1% reserved for Running) */
+function getRunningCapEarnedWeight(rep) {
+    if (!rep) return 0;
+    const runDirect = getRunningDirectEarnedWeight(rep);
+    const compWeight = getHeavyWorkoutEarnedInfo(rep.heavyWorkoutMinutes).weight;
+    return Math.min(5.0, Math.max(runDirect, compWeight));
 }
 
 function getExerciseSubItemEarnedWeight(rep, sub) {
@@ -328,6 +351,21 @@ function calculateTotalSilverStars() {
     return s;
 }
 
+function getDayHeavyWorkoutFireStar(dateStr) {
+    const rep = portalDB.reports[dateStr];
+    if (!rep) return 0;
+    if (getRunningDirectEarnedWeight(rep) >= 5.0) return 0;
+    return getHeavyWorkoutEarnedInfo(rep.heavyWorkoutMinutes).fireStar;
+}
+
+function calculateTotalFireStars() {
+    let f = 0;
+    Object.keys(portalDB.reports || {}).forEach(ds => {
+        f += getDayHeavyWorkoutFireStar(ds);
+    });
+    return f;
+}
+
 function hasDayBeenTouched(dateStr) {
     const rep = portalDB.reports[dateStr];
     if (!rep) return false;
@@ -336,11 +374,12 @@ function hasDayBeenTouched(dateStr) {
     const hasNotes = rep.unitNotes && Object.values(rep.unitNotes).some(v => v && v.trim().length > 0);
     const hasTopics = rep.subTopics && Object.values(rep.subTopics).some(v => v && v.trim().length > 0);
     const hasRun = rep.runningData && (rep.runningData.submitted || rep.runningData.runKm || rep.runningData.walkKm || rep.runningData.totalRunDistanceKm);
+    const hasHeavy = rep.heavyWorkoutMinutes && rep.heavyWorkoutMinutes !== '' && rep.heavyWorkoutMinutes !== '0';
     const hasMed = rep.meditationMinutes && rep.meditationMinutes !== '' && rep.meditationMinutes !== '0';
     const hasBox = rep.boxingMinutes && rep.boxingMinutes !== '' && rep.boxingMinutes !== '0';
     const hasAW = rep.answerWriting && (rep.answerWriting.completed || rep.answerWriting.questionCount > 0 || (rep.answerWriting.topic && rep.answerWriting.topic.trim()));
     const hasBio = rep.bioAudit && Object.values(rep.bioAudit).some(v => v && String(v).trim().length > 0);
-    return Boolean(hasChecks || hasInst || hasNotes || hasTopics || hasRun || hasMed || hasBox || hasAW || hasBio);
+    return Boolean(hasChecks || hasInst || hasNotes || hasTopics || hasRun || hasHeavy || hasMed || hasBox || hasAW || hasBio);
 }
 
 function getStarsForPercentage(pct, dateStr) {
@@ -381,10 +420,11 @@ function calculateActiveStreak() {
 function calculateEarnedMandatePoints() {
     const goldPts = calculateTotalStarsEarned() * 50;
     const silverPts = calculateTotalSilverStars() * 25;
+    const firePts = calculateTotalFireStars() * 25;
     const sessionPts = ((portalDB.studySessions || []).length) * 10;
     const revPts = Object.values(portalDB.spacedRevisionsDone || {}).filter(Boolean).length * 5;
     const winPts = ((portalDB.victoryLedger || []).length) * 10;
-    return goldPts + silverPts + sessionPts + revPts + winPts;
+    return goldPts + silverPts + firePts + sessionPts + revPts + winPts;
 }
 
 function calculateAvailableMandatePoints() {

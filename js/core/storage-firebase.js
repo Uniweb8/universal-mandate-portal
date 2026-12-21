@@ -94,6 +94,7 @@ function createBlankReport(instructionText = '') {
             submitted: false
         },
         fullSetChoice: '',
+        heavyWorkoutMinutes: '',
         meditationMinutes: '',
         boxingMinutes: '',
         mathActiveMode: 'lecture',
@@ -167,6 +168,7 @@ function ensureReportStructure(rep) {
     }
 
     if (rep.fullSetChoice === undefined) rep.fullSetChoice = rep.checks['ex_set'] ? 'YES' : '';
+    if (rep.heavyWorkoutMinutes === undefined) rep.heavyWorkoutMinutes = '';
     if (rep.meditationMinutes === undefined) rep.meditationMinutes = rep.checks['ex_meditation'] ? '40' : '';
     if (rep.boxingMinutes === undefined) rep.boxingMinutes = rep.checks['ex_boxing'] ? '30' : '';
     if (!rep.mathActiveMode) rep.mathActiveMode = 'lecture';
@@ -549,6 +551,7 @@ function exportTelemetryToCSV() {
         'Date', 'Wakeup_Dawn', 'Net_Score_Pct', 'Mandatory_Passed',
         'Exercise_Mandatory_EX', 'P2I_Mandatory_02',
         'Run_KM', 'Run_Total_Time', 'Run_1.6KM_Time', 'Run_5KM_Time', 'Walk_KM', 'Walk_Time',
+        'Heavy_Workout_Comp_Min', 'Fire_Star',
         'Meditation_Min', 'Boxing_Min', 'Silver_Star',
         'Answer_Writing_Qs', 'Answer_Writing_Marks',
         'Mobile_Screen_Time', 'Tablet_Screen_Time', 'Laptop_Screen_Time', 'Earbuds_Time',
@@ -564,6 +567,7 @@ function exportTelemetryToCSV() {
         const netP = calculateReportPercentage(ds);
         const comp = evaluateMandatoryCompliance(ds);
         const sStar = getDayBoxingSilverStar(ds);
+        const fStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(ds) : 0;
         const exStatus = comp.unitStatuses.find(u => u.id === 'unit_1_exercise')?.done ? 'YES' : 'NO';
         const p2iStatus = comp.unitStatuses.find(u => u.id === 'unit_8_p2i')?.done ? 'YES' : 'NO';
         const awObt = (aw.questions || []).reduce((a, q) => a + (parseFloat(q.obtainedMarks) || 0), 0);
@@ -582,6 +586,8 @@ function exportTelemetryToCSV() {
             `"${r.run5KmMin || 0}m ${r.run5KmSec || 0}s"`,
             r.walkKm || 0,
             `"${r.walkTimeMin || 0}m ${r.walkTimeSec || 0}s"`,
+            rep.heavyWorkoutMinutes || 0,
+            fStar,
             rep.meditationMinutes || 0,
             rep.boxingMinutes || 0,
             sStar,

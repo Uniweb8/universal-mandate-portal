@@ -27,6 +27,7 @@ async function renderMonthlyReport(container) {
     let passedDaysCount = 0;
     let monthGoldStars = 0;
     let monthSilverStars = 0;
+    let monthFireStars = 0;
     let monthRunKm = 0;
     let failCount = 0, yellowPassCount = 0, greenGoodCount = 0, eliteGreenCount = 0;
 
@@ -102,6 +103,8 @@ async function renderMonthlyReport(container) {
         const starsStr = starsCount > 0 ? '★'.repeat(starsCount) : '';
         const silverStar = getDayBoxingSilverStar(dateStr);
         monthSilverStars += silverStar;
+        const fireStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(dateStr) : 0;
+        monthFireStars += fireStar;
 
         const extraDots = [];
         if (runKm > 0) extraDots.push(`<span class="cal-meta-dot">${runKm}k</span>`);
@@ -117,6 +120,7 @@ async function renderMonthlyReport(container) {
                     <div class="cell-top-badges">
                         ${starsStr ? `<span class="cell-gold-stars">${starsStr}</span>` : ''}
                         ${silverStar ? `<span class="cell-silver-dot">🥈</span>` : ''}
+                        ${fireStar ? `<span class="cell-fire-dot" title="Fire Star Badge (Heavy Workout 50+ Min)">🔥</span>` : ''}
                         ${isToday ? `<span class="cell-today-pill">TODAY</span>` : ''}
                     </div>
                 </div>
@@ -167,7 +171,7 @@ async function renderMonthlyReport(container) {
             </div>
             <div class="month-kpi-card">
                 <span class="mk-lbl">Stars Earned</span>
-                <strong class="mk-val">★ ${monthGoldStars} &nbsp;|&nbsp; 🥈 ${monthSilverStars}</strong>
+                <strong class="mk-val">★ ${monthGoldStars} &nbsp;|&nbsp; 🥈 ${monthSilverStars} &nbsp;|&nbsp; 🔥 ${monthFireStars}</strong>
             </div>
             <div class="month-kpi-card">
                 <span class="mk-lbl">Monthly Running</span>

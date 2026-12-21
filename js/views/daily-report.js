@@ -5,6 +5,7 @@
    ========================================================================== */
 
 let runningDrawerOpenState = {};
+let compensationDrawerOpenState = {};
 let walkingSectionOpenState = {};
 let meditationDrawerOpenState = {};
 let boxingDrawerOpenState = {};
@@ -115,6 +116,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
     const starsCount = getStarsForPercentage(totalPct, dateStr);
     const starsStr = starsCount > 0 ? ' ★'.repeat(starsCount) : '';
     const silverStar = getDayBoxingSilverStar(dateStr);
+    const fireStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(dateStr) : 0;
     const domScope = isModal ? 'modal' : 'page';
 
     const activeSchema = getActiveMandateSchema();
@@ -165,6 +167,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     Daily Activity Completion
                     <span id="fg-stars-${domScope}" style="color:#D97706;">${starsStr}</span>
                     <span id="fg-silver-${domScope}">${silverStar ? ' 🥈' : ''}</span>
+                    <span id="fg-fire-${domScope}" title="Fire Star Badge (Heavy Workout 50+ Min)">${fireStar ? ' 🔥' : ''}</span>
                     ${isFrozen ? '<span class="mono-pill" style="background:#E0F2FE; color:#0284C7; border-color:#7DD3FC; margin-left:6px;">🛡️ Streak Shield</span>' : ''}
                 </div>
                 <div class="fp-date">${formatDisplayDate(dateStr)}${dateStr === TODAY_STR ? ' (Today)' : ''}${dwTodayTxt}</div>
@@ -283,6 +286,8 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             const rData = report.runningData || {};
             const runKmVal = rData.runKm !== '' && rData.runKm !== undefined ? rData.runKm : (rData.totalRunDistanceKm || '');
             const runEarned = getRunningCapEarnedWeight(report);
+            const runDirect = typeof getRunningDirectEarnedWeight === 'function' ? getRunningDirectEarnedWeight(report) : 0;
+            const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
             const hasWalk = Boolean(walkingSectionOpenState[dateStr] || rData.walkEnabled || parseFloat(rData.walkKm) > 0);
             const boxInfo = getBoxingEarnedInfo(report.boxingMinutes);
             const boxEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_boxing', weight: 5.0 });
@@ -290,11 +295,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             const selfCtrlDone = Boolean(bio && bio.selfControl === 'YES');
             const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone && selfCtrlDone;
 
-            let runSummaryText = 'Click to enter Running KM & Time (3 KM = 5% Full • ~25 min)';
-            if (parseFloat(runKmVal) > 0 || runEarned > 0) {
-                const walkBit = parseFloat(rData.walkKm) > 0 ? ` • Walk: ${rData.walkKm} KM (${rData.walkTimeMin || 0}m)` : '';
-                runSummaryText = `${runKmVal || '3'} KM (${rData.totalRunTimeMin || 0}m ${rData.totalRunTimeSec || 0}s) • 1.6K: ${rData.run16KmMin || 0}m ${rData.run16KmSec || 0}s • 5K: ${rData.run5KmMin || 0}m ${rData.run5KmSec || 0}s${walkBit}`;
-            }
+            const runSummaryText = buildRunningSummaryText(report);
 
             const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 4.0 });
             const medLabel = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 4% Full)';
@@ -331,8 +332,11 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
 
                             if (sub.isRunningSpecial) {
                                 const isDrawerOpen = !!runningDrawerOpenState[dateStr];
+                                const isCompOpen = !!compensationDrawerOpenState[dateStr];
+                                const compActive = compInfo.weight > 0 && runDirect < 5.0;
+                                const isRunningCompletedFull = runDirect >= 5.0;
                                 return `
-                                <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="grid-column: 1 / -1;" onclick="handleRunningRowClick('${dateStr}', ${isModal})">
+                                <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="grid-column: 1 / -1; flex-wrap:wrap;" onclick="handleRunningRowClick('${dateStr}', ${isModal})">
                                     <div class="sub-item-name">
                                         <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}">
                                             <span class="material-symbols-outlined">check</span>
@@ -342,7 +346,42 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                             <div id="running-summary-subtext-${domScope}" style="font-size:0.73rem; color:var(--blue); font-weight:700;">${escHtml(runSummaryText)}</div>
                                         </div>
                                     </div>
-                                    <span class="sub-weight" id="sub-w-${domScope}-${sub.id}">${subEarned}% / ${sub.weight}% ▾</span>
+                                    <div style="display:flex; align-items:center; gap:8px; margin-left:auto; flex-shrink:0;">
+                                        <button type="button" id="compensation-btn-${domScope}"
+                                            class="comp-trigger-btn ${compActive ? 'comp-active' : (isCompOpen ? 'comp-open' : '')}"
+                                            onclick="event.stopPropagation(); toggleCompensationDrawer('${dateStr}', ${isModal})"
+                                            title="If Running is not completed, click Compensation for Heavy Workout / Gym Full Body Exercise (Max 4% • 50m+ = Fire Star 🔥)">
+                                            <span class="material-symbols-outlined">fitness_center</span>
+                                            <span>Compensation${compActive ? ` (${compInfo.weight}%${compInfo.fireStar ? ' 🔥' : ''})` : ''}</span>
+                                        </button>
+                                        <span class="sub-weight" id="sub-w-${domScope}-${sub.id}">${subEarned}% / ${sub.weight}% ▾</span>
+                                    </div>
+                                </div>
+
+                                <div class="exercise-sub-drawer comp-drawer ${isCompOpen ? 'open' : ''}" id="compensation-drawer-${domScope}">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <strong style="font-size:0.84rem; color:var(--navy);">Heavy Workout / Gym Full Body Exercise</strong>
+                                            <span class="mono-pill pill-gold" style="font-size:0.62rem;">COMPENSATION • MAX 4% (1% RESERVED FOR RUNNING)</span>
+                                        </div>
+                                        <span id="comp-fire-pill-${domScope}" class="mono-pill comp-fire-pill" style="font-size:0.66rem; display:${compInfo.fireStar && !isRunningCompletedFull ? 'inline-flex' : 'none'};">🔥 Fire Star Badge Earned (+1 Reward)</span>
+                                    </div>
+                                    <div id="comp-running-note-${domScope}" class="comp-running-done-note" style="display:${isRunningCompletedFull ? 'flex' : 'none'};">
+                                        <span>Running (5.0% Full) is already completed today. Compensation (Max 4%) applies only when Running is not completed.</span>
+                                        <button type="button" class="btn btn-outline btn-sm" onclick="clearRunningData('${dateStr}', ${isModal})">Clear Running</button>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                                        <input type="number" id="comp-minutes-input-${domScope}" min="0" max="240" class="form-input" style="max-width:160px;" placeholder="Enter Minutes..."
+                                            value="${escHtml(report.heavyWorkoutMinutes || '')}" ${isRunningCompletedFull ? 'disabled' : ''}
+                                            oninput="selectHeavyWorkoutMinutes('${dateStr}', this.value, ${isModal}, true)">
+                                        <span class="muted-inline">20m = 2% &nbsp;•&nbsp; 30m = 3% &nbsp;•&nbsp; 40m = 4% Max &nbsp;•&nbsp; 50m+ = 4% + Fire Star Badge 🔥</span>
+                                    </div>
+                                    <div class="chip-row">
+                                        ${(typeof HEAVY_WORKOUT_TIERS !== 'undefined' ? HEAVY_WORKOUT_TIERS : []).map(t => `
+                                            <span class="select-chip ${String(report.heavyWorkoutMinutes) === t.min ? 'active' : ''} ${isRunningCompletedFull ? 'chip-disabled' : ''}"
+                                                onclick="${isRunningCompletedFull ? `showToast('Running 5% is already completed. Clear Running to use Compensation.')` : `selectHeavyWorkoutMinutes('${dateStr}', '${t.min}', ${isModal}, false)`}">${t.label}</span>
+                                        `).join('')}
+                                    </div>
                                 </div>
 
                                 <div class="running-mode-drawer ${isDrawerOpen ? 'open' : ''}" id="running-drawer-${domScope}">
@@ -1308,6 +1347,7 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
     const starsCount = getStarsForPercentage(totalPct, dateStr);
     const starsStr = starsCount > 0 ? ' ★'.repeat(starsCount) : '';
     const silverStar = getDayBoxingSilverStar(dateStr);
+    const fireStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(dateStr) : 0;
     const domScope = isModal ? 'modal' : 'page';
 
     const fillEl = document.getElementById(`fg-bar-fill-${domScope}`);
@@ -1320,6 +1360,8 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
     if (starsEl) starsEl.textContent = starsStr;
     const silverEl = document.getElementById(`fg-silver-${domScope}`);
     if (silverEl) silverEl.textContent = silverStar ? ' 🥈' : '';
+    const fireEl = document.getElementById(`fg-fire-${domScope}`);
+    if (fireEl) fireEl.textContent = fireStar ? ' 🔥' : '';
 
     const mandSumEl = document.getElementById(`fg-mandatory-summary-${domScope}`);
     if (mandSumEl) {
@@ -1350,16 +1392,24 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
     }
 
     // Exercise Subtexts
-    const rData = report.runningData || {};
     const runSubTextEl = document.getElementById(`running-summary-subtext-${domScope}`);
     if (runSubTextEl) {
-        const runKmVal = rData.runKm !== '' && rData.runKm !== undefined ? rData.runKm : (rData.totalRunDistanceKm || '');
-        if (parseFloat(runKmVal) > 0 || getRunningCapEarnedWeight(report) > 0) {
-            const walkBit = parseFloat(rData.walkKm) > 0 ? ` • Walk: ${rData.walkKm} KM (${rData.walkTimeMin || 0}m)` : '';
-            runSubTextEl.textContent = `${runKmVal || '3'} KM (${rData.totalRunTimeMin || 0}m ${rData.totalRunTimeSec || 0}s) • 1.6K: ${rData.run16KmMin || 0}m ${rData.run16KmSec || 0}s • 5K: ${rData.run5KmMin || 0}m ${rData.run5KmSec || 0}s${walkBit}`;
-        } else {
-            runSubTextEl.textContent = 'Click to enter Running KM & Time (3 KM = 5% Full • ~25 min)';
-        }
+        runSubTextEl.textContent = buildRunningSummaryText(report);
+    }
+    const compBtnEl = document.getElementById(`compensation-btn-${domScope}`);
+    if (compBtnEl) {
+        const runDirect = typeof getRunningDirectEarnedWeight === 'function' ? getRunningDirectEarnedWeight(report) : 0;
+        const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
+        const compActive = compInfo.weight > 0 && runDirect < 5.0;
+        compBtnEl.classList.toggle('comp-active', compActive);
+        const spanEl = compBtnEl.querySelector('span:last-child');
+        if (spanEl) spanEl.textContent = `Compensation${compActive ? ` (${compInfo.weight}%${compInfo.fireStar ? ' 🔥' : ''})` : ''}`;
+        const compFirePill = document.getElementById(`comp-fire-pill-${domScope}`);
+        if (compFirePill) compFirePill.style.display = (compInfo.fireStar && runDirect < 5.0) ? 'inline-flex' : 'none';
+        const compRunNote = document.getElementById(`comp-running-note-${domScope}`);
+        if (compRunNote) compRunNote.style.display = (runDirect >= 5.0) ? 'flex' : 'none';
+        const compInput = document.getElementById(`comp-minutes-input-${domScope}`);
+        if (compInput) compInput.disabled = (runDirect >= 5.0);
     }
 
     const medSubTextEl = document.getElementById(`meditation-summary-subtext-${domScope}`);
@@ -1873,6 +1923,7 @@ function toggleGroupMaster(dateStr, groupType, isModal) {
         rep.runningData.runKm = turnOn ? (parseFloat(rep.runningData.runKm) >= 3 ? rep.runningData.runKm : '3.0') : '';
         rep.runningData.totalRunDistanceKm = rep.runningData.runKm;
         rep.runningData.runningCapTier = turnOn ? '3KM' : '';
+        if (!turnOn) rep.heavyWorkoutMinutes = '';
         rep.meditationMinutes = turnOn ? '20' : '';
         rep.boxingMinutes = turnOn ? '20' : '';
         rep.updatedAt = new Date().toISOString();
@@ -1912,6 +1963,7 @@ function markAllUnits(dateStr, state, isModal) {
             rep.runningData.runKm = state ? '3.0' : '';
             rep.runningData.totalRunDistanceKm = state ? '3.0' : '';
             rep.runningData.runningCapTier = state ? '3KM' : '';
+            if (!state) rep.heavyWorkoutMinutes = '';
             rep.meditationMinutes = state ? '20' : '';
             rep.boxingMinutes = state ? '20' : '';
             if (state && !rep.wakeupLog) rep.wakeupLog = '05:00 AM';
@@ -2075,11 +2127,74 @@ function pushUnitNoteToRevision(dateStr, unitId, unitTitle) {
     showToast('Topic Added to Revision Queue ✓');
 }
 
+function buildRunningSummaryText(report) {
+    const rData = (report && report.runningData) ? report.runningData : {};
+    const runKmVal = rData.runKm !== '' && rData.runKm !== undefined ? rData.runKm : (rData.totalRunDistanceKm || '');
+    const runDirect = typeof getRunningDirectEarnedWeight === 'function' ? getRunningDirectEarnedWeight(report) : 0;
+    const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report && report.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
+    const heavyMin = parseFloat(report && report.heavyWorkoutMinutes) || 0;
+
+    if (parseFloat(runKmVal) > 0 || runDirect > 0) {
+        const walkBit = parseFloat(rData.walkKm) > 0 ? ` • Walk: ${rData.walkKm} KM (${rData.walkTimeMin || 0}m)` : '';
+        const compBit = (runDirect < 5.0 && compInfo.weight > runDirect)
+            ? ` • Comp: Heavy Workout ${heavyMin}m (${compInfo.weight}%${compInfo.fireStar ? ' + 🔥' : ''})`
+            : '';
+        return `${runKmVal || '3'} KM (${rData.totalRunTimeMin || 0}m ${rData.totalRunTimeSec || 0}s) • 1.6K: ${rData.run16KmMin || 0}m ${rData.run16KmSec || 0}s • 5K: ${rData.run5KmMin || 0}m ${rData.run5KmSec || 0}s${walkBit}${compBit}`;
+    }
+    if (heavyMin > 0) {
+        return `Compensation: Heavy Workout / Gym Full Body Exercise — ${report.heavyWorkoutMinutes} Min (${compInfo.weight}%${compInfo.fireStar ? ' + Fire Star 🔥' : ''})`;
+    }
+    return 'Click to enter Running KM & Time (3 KM = 5% Full • ~25 min)';
+}
+
 function handleRunningRowClick(dateStr, isModal) {
     if (!guardTodayOnlyEdit(dateStr)) return;
     runningDrawerOpenState[dateStr] = !runningDrawerOpenState[dateStr];
     const domScope = isModal ? 'modal' : 'page';
     document.getElementById(`running-drawer-${domScope}`)?.classList.toggle('open', !!runningDrawerOpenState[dateStr]);
+}
+
+function toggleCompensationDrawer(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    compensationDrawerOpenState[dateStr] = !compensationDrawerOpenState[dateStr];
+    const domScope = isModal ? 'modal' : 'page';
+    document.getElementById(`compensation-drawer-${domScope}`)?.classList.toggle('open', !!compensationDrawerOpenState[dateStr]);
+    document.getElementById(`compensation-btn-${domScope}`)?.classList.toggle('comp-open', !!compensationDrawerOpenState[dateStr]);
+}
+
+function selectHeavyWorkoutMinutes(dateStr, minsStr, isModal, keepOpen = false) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    const prevPct = calculateReportPercentage(dateStr);
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const runDirect = typeof getRunningDirectEarnedWeight === 'function' ? getRunningDirectEarnedWeight(rep) : 0;
+    const m = parseFloat(minsStr) || 0;
+    if (runDirect >= 5.0 && m > 0) {
+        showToast('Running 5% is already completed today. Clear Running to use Compensation.');
+        return;
+    }
+    rep.heavyWorkoutMinutes = minsStr;
+    const compInfo = getHeavyWorkoutEarnedInfo(minsStr);
+    const totalEarned = getRunningCapEarnedWeight(rep);
+    rep.checks['ex_running'] = totalEarned > 0;
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(
+            rep,
+            'ex_running',
+            'unit_1_exercise',
+            'Exercise & Health',
+            m > 0 ? `Compensation: Heavy Workout / Gym (${m} Min${compInfo.fireStar ? ' • Fire Star 🔥' : ''})` : 'Running / Compensation',
+            totalEarned,
+            totalEarned > 0,
+            compInfo.fireStar ? 'COMPENSATION_FIRE_STAR' : ''
+        );
+    }
+    if (!keepOpen) playTacticalSound(compInfo.fireStar ? 'fanfare' : 'tick');
+    saveDB(false);
+    if (keepOpen) {
+        refreshReportDOMSurgically(dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
+    } else {
+        renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
+    }
 }
 
 function toggleWalkingInsideRunning(dateStr, isModal) {
@@ -2103,8 +2218,8 @@ function autoSyncTotalRunningDistance(dateStr, val, isModal) {
     else if (km >= 4) rep.runningData.runningCapTier = '4KM';
     else if (km >= 3) rep.runningData.runningCapTier = '3KM';
     else rep.runningData.runningCapTier = '';
-    rep.checks['ex_running'] = km >= 3;
     const earned = getRunningCapEarnedWeight(rep);
+    rep.checks['ex_running'] = earned > 0;
     if (typeof recordActivityTimestamp === 'function') {
         recordActivityTimestamp(rep, 'ex_running', 'unit_1_exercise', 'Exercise & Health', `Running (${km} KM)`, earned, earned > 0);
     }
@@ -2139,10 +2254,11 @@ function clearRunningData(dateStr, isModal) {
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.runningData = createBlankReport().runningData;
-    rep.checks['ex_running'] = false;
+    const earned = getRunningCapEarnedWeight(rep);
+    rep.checks['ex_running'] = earned > 0;
     walkingSectionOpenState[dateStr] = false;
     if (typeof recordActivityTimestamp === 'function') {
-        recordActivityTimestamp(rep, 'ex_running', 'unit_1_exercise', 'Exercise & Health', 'Running', 0, false);
+        recordActivityTimestamp(rep, 'ex_running', 'unit_1_exercise', 'Exercise & Health', earned > 0 ? 'Compensation: Heavy Workout' : 'Running', earned, earned > 0);
     }
     saveDB(false);
     renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
