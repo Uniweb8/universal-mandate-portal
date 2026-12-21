@@ -297,15 +297,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             }
 
             const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 4.0 });
-            const medWinInfo = (typeof getMeditationWindowInfo === 'function')
-                ? getMeditationWindowInfo(dateStr)
-                : { editable: !isLocked, isToday: !isLocked, beforeNoon: !isLocked, expired: isLocked, minutesLeft: 0 };
-            const medEditable = medWinInfo.editable && !isLocked;
-            const medLabel = report.meditationMinutes !== ''
-                ? `${report.meditationMinutes} Min (${medEarned}%)${(!medEditable && medWinInfo.isToday) ? ' • Locked after 12:00 PM' : ''}`
-                : (medEditable
-                    ? 'Click before 12:00 PM to enter Meditation minutes (20 Min = 4% Full)'
-                    : 'Locked after 12:00 PM (Noon) — Tick only before 12:00 PM');
+            const medLabel = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 4% Full)';
 
             const boxLabel = report.boxingMinutes !== ''
                 ? `${report.boxingMinutes} Min (${boxInfo.weight}%${boxInfo.silverStar ? ' + Silver Star 🥈' : ''})`
@@ -426,18 +418,13 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                             }
 
                             if (sub.isMeditationSpecial) {
-                                const isMedOpen = medEditable && !!meditationDrawerOpenState[dateStr];
+                                const isMedOpen = !!meditationDrawerOpenState[dateStr];
                                 return `
-                                <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="grid-column: 1 / -1; ${!medEditable ? 'cursor:not-allowed; opacity:0.86;' : ''}" onclick="toggleMeditationDrawer('${dateStr}', ${isModal})">
+                                <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="grid-column: 1 / -1;" onclick="toggleMeditationDrawer('${dateStr}', ${isModal})">
                                     <div class="sub-item-name">
                                         <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}"><span class="material-symbols-outlined">check</span></div>
                                         <div>
-                                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                                <span>Meditation</span>
-                                                ${medEditable
-                                                    ? `<span class="mono-pill" id="med-window-pill-${domScope}" style="font-size:0.61rem; padding:1px 7px; background:#FEF3C7; color:#B45309; border-color:#FCD34D;">⏰ BEFORE 12:00 PM</span>`
-                                                    : `<span class="mono-pill" id="med-window-pill-${domScope}" style="font-size:0.61rem; padding:1px 7px; background:#F1F5F9; color:#334155; border-color:#CBD5E1;">🔒 LOCKED (12:00 PM CUTOFF)</span>`}
-                                            </div>
+                                            <div>Meditation</div>
                                             <div id="meditation-summary-subtext-${domScope}" style="font-size:0.72rem; color:var(--text-secondary);">${escHtml(medLabel)}</div>
                                         </div>
                                     </div>
@@ -446,8 +433,8 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                 <div class="exercise-sub-drawer ${isMedOpen ? 'open' : ''}" id="meditation-drawer-${domScope}">
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                                         <input type="number" min="0" max="180" class="form-input" style="max-width:160px;" placeholder="Enter Minutes..."
-                                            value="${escHtml(report.meditationMinutes || '')}" ${!medEditable ? 'disabled' : ''} oninput="selectMeditationMinutes('${dateStr}', this.value, ${isModal}, true)">
-                                        <span class="muted-inline">Or quick select (Before 12:00 PM only):</span>
+                                            value="${escHtml(report.meditationMinutes || '')}" oninput="selectMeditationMinutes('${dateStr}', this.value, ${isModal}, true)">
+                                        <span class="muted-inline">Or quick select:</span>
                                     </div>
                                     <div class="chip-row">
                                         ${MEDITATION_TIERS.map(t => `
@@ -494,33 +481,26 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                 const scYes = bio.selfControl === 'YES';
                                 const scNo = bio.selfControl === 'NO';
                                 const scLocked = scYes || scNo;
-                                const scWinInfo = (typeof getSelfControlWindowInfo === 'function')
-                                    ? getSelfControlWindowInfo(dateStr)
-                                    : { editable: !isLocked, isToday: !isLocked, beforeSixPm: false, inEveningWindow: !isLocked, minutesUntilOpen: 0 };
-                                const scTimeLocked = !scWinInfo.editable;
-                                const scDisabledAttr = (scLocked || scTimeLocked || isLocked) ? 'disabled' : '';
-                                const scBadgeHtml = scLocked
-                                    ? `<span class="mono-pill" id="sc-window-pill-${domScope}" style="font-size:0.61rem; padding:1px 7px; background:#F1F5F9; color:#334155; border-color:#CBD5E1;">🔒 LOCKED (ONE-TIME)</span>`
-                                    : (scTimeLocked
-                                        ? `<span class="mono-pill" id="sc-window-pill-${domScope}" style="font-size:0.61rem; padding:1px 7px; background:#F1F5F9; color:#334155; border-color:#CBD5E1;">${scWinInfo.isToday ? '🔒 OPENS AT 6:00 PM' : '🔒 LOCKED (24H RULE)'}</span>`
-                                        : `<span class="mono-pill" id="sc-window-pill-${domScope}" style="font-size:0.61rem; padding:1px 7px; background:#FEF3C7; color:#B45309; border-color:#FCD34D;">🌙 6 PM – 12 AM • ONE-TIME CHOICE</span>`);
+                                const scDisabledAttr = (scLocked || isLocked) ? 'disabled' : '';
                                 return `
                                 <div class="sub-item-row ${scYes ? 'checked-row' : ''}" id="sub-row-${domScope}-${sub.id}" style="grid-column: 1 / -1; flex-wrap:wrap; gap:10px; cursor:default;">
-                                    <div class="sub-item-name" style="cursor:${(scLocked || isLocked) ? 'default' : (scTimeLocked ? 'not-allowed' : 'pointer')};" ${(!scLocked && !isLocked) ? `onclick="requestSelfControlConfirmation('${dateStr}', 'YES', '${domScope}')"` : ''}>
+                                    <div class="sub-item-name" style="cursor:${scLocked || isLocked ? 'default' : 'pointer'};" ${(!scLocked && !isLocked) ? `onclick="requestSelfControlConfirmation('${dateStr}', 'YES', '${domScope}')"` : ''}>
                                         <div class="mandate-checkbox ${scYes ? 'checked' : ''}" id="sub-cb-${domScope}-${sub.id}"><span class="material-symbols-outlined">check</span></div>
                                         <div>
                                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                                 <span>Self Control (1%)</span>
                                                 <span class="mono-pill ${scYes ? 'pill-emerald' : 'pill-crimson'}" id="sc-mand-pill-${domScope}" style="font-size:0.62rem; padding:1px 7px;">MANDATORY • 1%</span>
-                                                ${scBadgeHtml}
+                                                ${scLocked
+                                                    ? `<span class="mono-pill" style="font-size:0.61rem; padding:1px 7px; background:#F1F5F9; color:#334155; border-color:#CBD5E1;">🔒 LOCKED (ONE-TIME)</span>`
+                                                    : `<span class="mono-pill" style="font-size:0.61rem; padding:1px 7px; background:#FEF3C7; color:#B45309; border-color:#FCD34D;">ONE-TIME CHOICE</span>`}
                                             </div>
-                                            <div style="font-size:0.72rem; color:var(--text-secondary);">Zero Shorts + Zero Porn + Zero Group Fights + 7 hrs Sleep (Allowed 6:00 PM – 12:00 AM)</div>
+                                            <div style="font-size:0.72rem; color:var(--text-secondary);">Zero Shorts + Zero Porn + Zero Group Fights + 7 hrs Sleep (Full Day)</div>
                                         </div>
                                     </div>
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-left:auto;">
-                                        <button type="button" class="select-chip ${scYes ? 'active-green' : ''}" style="padding:5px 12px; font-size:0.76rem; ${(scDisabledAttr && !scYes) ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${scDisabledAttr}
+                                        <button type="button" class="select-chip ${scYes ? 'active-green' : ''}" style="padding:5px 12px; font-size:0.76rem; ${scLocked && !scYes ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${scDisabledAttr}
                                             onclick="requestSelfControlConfirmation('${dateStr}', 'YES', '${domScope}')">Yes (Maintained) • +1%</button>
-                                        <button type="button" class="select-chip ${scNo ? 'active-red' : ''}" style="padding:5px 12px; font-size:0.76rem; ${(scDisabledAttr && !scNo) ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${scDisabledAttr}
+                                        <button type="button" class="select-chip ${scNo ? 'active-red' : ''}" style="padding:5px 12px; font-size:0.76rem; ${scLocked && !scNo ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${scDisabledAttr}
                                             onclick="requestSelfControlConfirmation('${dateStr}', 'NO', '${domScope}')">No • 0%</button>
                                         <span class="sub-weight" id="sub-w-${domScope}-${sub.id}">${subEarned}% / ${sub.weight}%</span>
                                     </div>
@@ -1543,28 +1523,6 @@ function guardTodayOnlyEdit(dateStr) {
     return true;
 }
 
-function guardMeditationWindow(dateStr) {
-    if (!guardTodayOnlyEdit(dateStr)) return false;
-    if (typeof isMeditationWindowOpen === 'function' && !isMeditationWindowOpen(dateStr)) {
-        showToast('Meditation Cutoff Passed: Meditation can only be ticked or edited before 12:00 PM (Noon).');
-        return false;
-    }
-    return true;
-}
-
-function guardSelfControlWindow(dateStr) {
-    if (!guardTodayOnlyEdit(dateStr)) return false;
-    if (typeof isSelfControlWindowOpen === 'function' && !isSelfControlWindowOpen(dateStr)) {
-        const info = (typeof getSelfControlWindowInfo === 'function') ? getSelfControlWindowInfo(dateStr) : { minutesUntilOpen: 0 };
-        const hrsLeft = Math.floor((info.minutesUntilOpen || 0) / 60);
-        const minsRem = (info.minutesUntilOpen || 0) % 60;
-        const waitStr = info.minutesUntilOpen > 0 ? ` (Opens in ${hrsLeft}h ${minsRem}m)` : '';
-        showToast(`Self Control Locked Until Evening: Allowed only 6:00 PM – 12:00 AM today${waitStr}.`);
-        return false;
-    }
-    return true;
-}
-
 function findItemMetaInSchema(checkId) {
     const schema = getActiveMandateSchema();
     for (let i = 0; i < schema.length; i++) {
@@ -1600,7 +1558,7 @@ function findItemMetaInSchema(checkId) {
 }
 
 function requestSelfControlConfirmation(dateStr, choice, domScope) {
-    if (!guardSelfControlWindow(dateStr)) return;
+    if (!guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     const existing = rep.bioAudit && rep.bioAudit.selfControl;
@@ -1647,7 +1605,7 @@ function closeSelfControlConfirmModal() {
 
 function confirmAndLockSelfControl(dateStr, choice, domScope) {
     closeSelfControlConfirmModal();
-    if (!guardSelfControlWindow(dateStr)) return;
+    if (!guardTodayOnlyEdit(dateStr)) return;
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
@@ -1783,11 +1741,6 @@ function toggleCheckItem(dateStr, checkId, isModal) {
         requestSelfControlConfirmation(dateStr, 'YES', isModal ? 'modal' : 'page');
         return;
     }
-    if (checkId === 'ex_meditation') {
-        if (!guardMeditationWindow(dateStr)) return;
-        toggleMeditationDrawer(dateStr, isModal);
-        return;
-    }
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
@@ -1907,31 +1860,27 @@ function toggleGroupMaster(dateStr, groupType, isModal) {
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     if (groupType === 'exercise') {
         const exUnit = getActiveMandateSchema().find(u => u.type === 'exercise_complex') || MANDATE_SCHEMA[0];
-        const medOpen = (typeof isMeditationWindowOpen === 'function') ? isMeditationWindowOpen(dateStr) : true;
-        const nonScWeight = medOpen ? 14.0 : 10.0;
+        const nonScWeight = 14.0;
         const nonScEarned = getExerciseSubItemEarnedWeight(rep, { id: 'ex_running', weight: 5 })
             + getExerciseSubItemEarnedWeight(rep, { id: 'ex_boxing', weight: 5 })
-            + (medOpen ? getExerciseSubItemEarnedWeight(rep, { id: 'ex_meditation', weight: 4 }) : 0);
+            + getExerciseSubItemEarnedWeight(rep, { id: 'ex_meditation', weight: 4 });
         const turnOn = nonScEarned < nonScWeight - 0.02;
         exUnit.subItems.forEach(s => {
-            if (s.id === 'ex_self_control') return; // Self Control requires explicit 6 PM-12 AM one-time confirmation
-            if (s.id === 'ex_meditation' && !medOpen) return; // Meditation locked at & after 12:00 PM
+            if (s.id === 'ex_self_control') return; // Self Control requires explicit one-time confirmation
             rep.checks[s.id] = turnOn;
             if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, exUnit.id, exUnit.title, s.name, s.weight, turnOn);
         });
         rep.runningData.runKm = turnOn ? (parseFloat(rep.runningData.runKm) >= 3 ? rep.runningData.runKm : '3.0') : '';
         rep.runningData.totalRunDistanceKm = rep.runningData.runKm;
         rep.runningData.runningCapTier = turnOn ? '3KM' : '';
-        if (medOpen) rep.meditationMinutes = turnOn ? '20' : '';
+        rep.meditationMinutes = turnOn ? '20' : '';
         rep.boxingMinutes = turnOn ? '20' : '';
         rep.updatedAt = new Date().toISOString();
         playTacticalSound('tick');
         saveDB(false);
         renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
-        if (turnOn && !medOpen && !(parseFloat(rep.meditationMinutes) > 0)) {
-            showToast('Exercise updated! Meditation window closed at 12:00 PM (skipped).');
-        } else if (turnOn && !(rep.bioAudit && (rep.bioAudit.selfControl === 'YES' || rep.bioAudit.selfControl === 'NO'))) {
-            showToast('Exercise ticked! Please confirm Self Control (1%) separately between 6:00 PM – 12:00 AM.');
+        if (turnOn && !(rep.bioAudit && (rep.bioAudit.selfControl === 'YES' || rep.bioAudit.selfControl === 'NO'))) {
+            showToast('Exercise ticked! Please confirm Self Control (1%) separately using its One-Time button.');
         }
     }
 }
@@ -1953,19 +1902,17 @@ function markAllUnits(dateStr, state, isModal) {
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     const dow = new Date(dateStr + 'T00:00:00').getDay();
-    const medOpen = (typeof isMeditationWindowOpen === 'function') ? isMeditationWindowOpen(dateStr) : true;
     getActiveMandateSchema().forEach(unit => {
         if (unit.type === 'exercise_complex') {
             unit.subItems.forEach(s => {
-                if (s.id === 'ex_self_control') return; // Never bypass one-time 6 PM-12 AM Self Control lock
-                if (s.id === 'ex_meditation' && !medOpen) return; // Never bypass 12:00 PM Meditation cutoff
+                if (s.id === 'ex_self_control') return; // Never bypass one-time Self Control lock
                 rep.checks[s.id] = state;
                 if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, unit.id, unit.title, s.name, s.weight, state);
             });
             rep.runningData.runKm = state ? '3.0' : '';
             rep.runningData.totalRunDistanceKm = state ? '3.0' : '';
             rep.runningData.runningCapTier = state ? '3KM' : '';
-            if (medOpen) rep.meditationMinutes = state ? '20' : '';
+            rep.meditationMinutes = state ? '20' : '';
             rep.boxingMinutes = state ? '20' : '';
             if (state && !rep.wakeupLog) rep.wakeupLog = '05:00 AM';
         } else if (unit.type === 'math_science_combo') {
@@ -2025,8 +1972,7 @@ function markAllUnits(dateStr, state, isModal) {
 
 function deleteDayReport(dateStr, isModal) {
     if (!guardTodayOnlyEdit(dateStr)) return;
-    const medLockedAfterNoon = (typeof isMeditationWindowOpen === 'function') && !isMeditationWindowOpen(dateStr);
-    const ok = window.confirm(`Reset checks, topics, and telemetry for ${formatDisplayDate(dateStr)}? (Locked Self Control${medLockedAfterNoon ? ' & post-noon Meditation' : ''} will be preserved.)`);
+    const ok = window.confirm(`Reset checks, topics, and telemetry for ${formatDisplayDate(dateStr)}? (Locked Self Control choice is preserved.)`);
     if (!ok) return;
     const prevRep = ensureReportStructure(portalDB.reports[dateStr] || createBlankReport(''));
     const backupSnapshot = JSON.parse(JSON.stringify(prevRep));
@@ -2039,13 +1985,6 @@ function deleteDayReport(dateStr, isModal) {
         fresh.checks['ex_self_control'] = (lockedSelfControl === 'YES');
         if (prevRep.itemTimestamps && prevRep.itemTimestamps['ex_self_control']) {
             fresh.itemTimestamps['ex_self_control'] = prevRep.itemTimestamps['ex_self_control'];
-        }
-    }
-    if (medLockedAfterNoon && prevRep.meditationMinutes !== '') {
-        fresh.meditationMinutes = prevRep.meditationMinutes;
-        fresh.checks['ex_meditation'] = !!prevRep.checks['ex_meditation'];
-        if (prevRep.itemTimestamps && prevRep.itemTimestamps['ex_meditation']) {
-            fresh.itemTimestamps['ex_meditation'] = prevRep.itemTimestamps['ex_meditation'];
         }
     }
     portalDB.reports[dateStr] = fresh;
@@ -2210,20 +2149,14 @@ function clearRunningData(dateStr, isModal) {
 }
 
 function toggleMeditationDrawer(dateStr, isModal) {
-    if (!guardMeditationWindow(dateStr)) {
-        meditationDrawerOpenState[dateStr] = false;
-        const domScope = isModal ? 'modal' : 'page';
-        document.getElementById(`meditation-drawer-${domScope}`)?.classList.remove('open');
-        return;
-    }
+    if (!guardTodayOnlyEdit(dateStr)) return;
     meditationDrawerOpenState[dateStr] = !meditationDrawerOpenState[dateStr];
     const domScope = isModal ? 'modal' : 'page';
     document.getElementById(`meditation-drawer-${domScope}`)?.classList.toggle('open', !!meditationDrawerOpenState[dateStr]);
 }
 
 function selectMeditationMinutes(dateStr, minsStr, isModal, keepOpen = false) {
-    if (!guardMeditationWindow(dateStr)) return;
-    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    if (!guardTodayOnlyEdit(dateStr)) return;
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     rep.meditationMinutes = minsStr;
