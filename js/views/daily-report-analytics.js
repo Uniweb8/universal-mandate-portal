@@ -296,7 +296,7 @@ function getDayTopicsCompactSummary(rep) {
 
 /* BUILD COMPLETE SUB-ACTIVITY MATRIX ROWS FOR A SINGLE DATE */
 function buildDetailedActivityRowsForDate(dateStr, rep) {
-    const schema = getActiveMandateSchema();
+    const schema = getActiveMandateSchema(dateStr);
     const rows = [];
     const tsMap = rep.itemTimestamps || {};
     const getTs = (key) => (tsMap[key] && tsMap[key].time) ? tsMap[key].time : '—';
@@ -512,7 +512,7 @@ async function renderDailyReportAnalyticsView(container) {
    ========================================================================== */
 function buildParticularDateAnalyticsHtml(dateStr) {
     const rep = portalDB.reports[dateStr] ? ensureReportStructure(portalDB.reports[dateStr]) : createBlankReport('');
-    const schema = getActiveMandateSchema();
+    const schema = getActiveMandateSchema(dateStr);
     const totalPct = calculateReportPercentage(dateStr);
     const remPct = Math.max(0, Math.round((100 - totalPct) * 100) / 100);
     const comp = evaluateMandatoryCompliance(dateStr);
@@ -526,7 +526,7 @@ function buildParticularDateAnalyticsHtml(dateStr) {
     const nc = rep.nightClosure || { todayWin: '', tomorrowFix: '' };
 
     const moduleBreakdown = schema.map((u, idx) => {
-        const earned = getUnitEarnedPercentage(rep, u);
+        const earned = getUnitEarnedPercentage(rep, u, dateStr);
         const fillPct = u.weight > 0 ? Math.round((earned / u.weight) * 100) : 0;
         return {
             id: u.id,
@@ -865,7 +865,7 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
         const d = new Date(ds + 'T00:00:00');
         const shortDay = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
         const unitScores = {};
-        schema.forEach(u => { unitScores[u.id] = getUnitEarnedPercentage(rep, u); });
+        schema.forEach(u => { unitScores[u.id] = getUnitEarnedPercentage(rep, u, ds); });
         return {
             ds,
             shortDay,
@@ -887,7 +887,7 @@ function buildWeeklyAnalyticsHtml(endDateStr) {
         let earnedSum = 0;
         dates.forEach(ds => {
             const rep = portalDB.reports[ds];
-            if (rep) earnedSum += getUnitEarnedPercentage(rep, u);
+            if (rep) earnedSum += getUnitEarnedPercentage(rep, u, ds);
         });
         const avgEarned = Math.round((earnedSum / 7) * 10) / 10;
         const pctOfMax = u.weight > 0 ? Math.round((avgEarned / u.weight) * 100) : 0;
@@ -1069,7 +1069,7 @@ function buildMonthlyAnalyticsHtml(year, month) {
         }
         if (pct >= bestDay.pct) bestDay = { day, ds, pct };
         const exUnit = schema[0];
-        const exEarned = exUnit ? getUnitEarnedPercentage(rep, exUnit) : 0;
+        const exEarned = exUnit ? getUnitEarnedPercentage(rep, exUnit, ds) : 0;
         const studyEarned = Math.round((pct - exEarned) * 100) / 100;
         dayRows.push({
             day,
@@ -1106,7 +1106,7 @@ function buildMonthlyAnalyticsHtml(year, month) {
         let fullDays = 0;
         dayRows.forEach(r => {
             if (r.touched && portalDB.reports[r.ds]) {
-                const e = getUnitEarnedPercentage(portalDB.reports[r.ds], u);
+                const e = getUnitEarnedPercentage(portalDB.reports[r.ds], u, r.ds);
                 sum += e;
                 if (e >= u.weight - 0.02) fullDays++;
             }

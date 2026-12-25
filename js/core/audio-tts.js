@@ -123,8 +123,8 @@ function copyReportSummary(dateStr) {
         `Active Streak: ${streak} Days | Wakeup: ${rep.wakeupLog || 'Not Logged'}`,
         `Directive: ${rep.instruction || 'Standard Execution'}`
     ];
-    MANDATE_SCHEMA.forEach(u => {
-        lines.push(`• ${u.title}: ${getUnitEarnedPercentage(rep, u)}% / ${u.weight}%`);
+    getActiveMandateSchema(ds).forEach(u => {
+        lines.push(`• ${u.title}: ${getUnitEarnedPercentage(rep, u, ds)}% / ${u.weight}%`);
     });
 
     const summary = lines.join('\n');

@@ -289,7 +289,7 @@ function openMonthlyExecutiveReportCard() {
             fireStars += typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(ds) : 0;
             if (net >= peakScore) { peakScore = net; peakDate = formatDisplayDate(ds); }
             schema.forEach(u => {
-                const earned = getUnitEarnedPercentage(rep, u);
+                const earned = getUnitEarnedPercentage(rep, u, ds);
                 moduleSums[u.id] += (earned / Math.max(0.1, u.weight)) * 100;
             });
             const rd = rep.runningData || {};

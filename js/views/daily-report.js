@@ -119,7 +119,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
     const fireStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(dateStr) : 0;
     const domScope = isModal ? 'modal' : 'page';
 
-    const activeSchema = getActiveMandateSchema();
+    const activeSchema = getActiveMandateSchema(dateStr);
     const isLocked = isPastDateLocked(dateStr);
     const isFutureDate = dateStr > TODAY_STR;
     const screenWin = (typeof getScreenTimeWindowInfo === 'function')
@@ -340,7 +340,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
     html += `<div class="admin-section-label" style="margin:6px 0 8px 2px;">Supplementary Module (1) — 15% (Mandatory)</div>`;
 
     activeSchema.forEach(unit => {
-        const earned = getUnitEarnedPercentage(report, unit);
+        const earned = getUnitEarnedPercentage(report, unit, dateStr);
         const isFull = Math.abs(earned - unit.weight) < 0.02;
         const unitTopicVal = (report.unitNotes && report.unitNotes[unit.id]) ? report.unitNotes[unit.id] : '';
 
@@ -639,7 +639,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 </div>
             </div>
 
-            <div class="admin-section-label" style="margin:14px 0 8px 2px;">Study Modules (1 to 5) — 85% (Pure Study ~11 hrs 50 min • Min Pass: 40%)</div>`;
+            <div class="admin-section-label" style="margin:14px 0 8px 2px;">Study Modules (1 to 5) — 85% (Pure Study ${typeof SCHEMA_V8_EFFECTIVE_DATE === 'string' && dateStr < SCHEMA_V8_EFFECTIVE_DATE ? '~9 hrs 45 min' : '~11 hrs 50 min'} • Min Pass: 40%)</div>`;
         }
 
         // STRUCTURED MULTI-SECTION STUDY MODULES (01 English & Newspaper, 02 StudyIQ P2I, 04 Deep Self-Study)
@@ -1547,8 +1547,8 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
         boxSubTextEl.textContent = report.boxingMinutes !== '' ? `${report.boxingMinutes} Min (${boxInfo.weight}%${boxInfo.silverStar ? ' + Silver Star 🥈' : ''})` : 'Click to enter Boxing minutes (20 Min = 5% Full)';
     }
 
-    getActiveMandateSchema().forEach(unit => {
-        const earned = getUnitEarnedPercentage(report, unit);
+    getActiveMandateSchema(dateStr).forEach(unit => {
+        const earned = getUnitEarnedPercentage(report, unit, dateStr);
         const isFull = Math.abs(earned - unit.weight) < 0.02;
 
         const cardEl = document.getElementById(`unit-card-${domScope}-${unit.id}`);

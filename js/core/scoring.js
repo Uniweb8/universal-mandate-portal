@@ -137,8 +137,13 @@ function getMathAptitudeEarnedPercentage(rep, maCfg) {
     return Math.min(maxW, Math.round(bestGroup * 100) / 100);
 }
 
-function getUnitEarnedPercentage(report, unit) {
+function getUnitEarnedPercentage(report, unit, dateStr) {
     if (!report || !unit) return 0;
+    if (dateStr && typeof SCHEMA_V8_EFFECTIVE_DATE === 'string' && dateStr < SCHEMA_V8_EFFECTIVE_DATE) {
+        const legacySchema = getActiveMandateSchema(dateStr);
+        const legacyMatch = legacySchema.find(u => u.id === unit.id);
+        if (legacyMatch) unit = legacyMatch;
+    }
     const rep = ensureReportStructure(report);
 
     if (unit.group === 'study' && rep.rewardBypasses && rep.rewardBypasses.studyUnitId === unit.id) {
@@ -254,8 +259,8 @@ function calculateRawReportPercentage(dateStr) {
     const rep = ensureReportStructure(report);
 
     let total = 0;
-    getActiveMandateSchema().forEach(unit => {
-        total += getUnitEarnedPercentage(rep, unit);
+    getActiveMandateSchema(dateStr).forEach(unit => {
+        total += getUnitEarnedPercentage(rep, unit, dateStr);
     });
     return Math.min(100, Math.round(total * 100) / 100);
 }
@@ -275,7 +280,7 @@ function calculateReportPercentage(dateStr) {
 function evaluateMandatoryCompliance(dateStr) {
     const scorePct = calculateReportPercentage(dateStr);
     const rep = portalDB.reports[dateStr] ? ensureReportStructure(portalDB.reports[dateStr]) : createBlankReport('');
-    const schema = getActiveMandateSchema();
+    const schema = getActiveMandateSchema(dateStr);
     const minThreshold = typeof MINIMUM_PASSING_SCORE === 'number' ? MINIMUM_PASSING_SCORE : 40;
     const minExWeight = typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10.0;
 
@@ -284,7 +289,7 @@ function evaluateMandatoryCompliance(dateStr) {
     // 1. Mandatory Exercise & Health (Min 10% out of 15%, including Mandatory Boxing 5% & Self Control 1%)
     const exUnit = schema.find(u => u.type === 'exercise_complex');
     if (exUnit) {
-        const exEarned = getUnitEarnedPercentage(rep, exUnit);
+        const exEarned = getUnitEarnedPercentage(rep, exUnit, dateStr);
         const exReq = typeof exUnit.mandatoryMinWeight === 'number' ? exUnit.mandatoryMinWeight : minExWeight;
         const boxEarned = getExerciseSubItemEarnedWeight(rep, { id: 'ex_boxing', weight: 5.0 });
         const boxBypassed = Boolean(rep.rewardBypasses && rep.rewardBypasses.exerciseSubId === 'ex_boxing');
@@ -309,9 +314,9 @@ function evaluateMandatoryCompliance(dateStr) {
         });
     }
 
-    // 2. Mandatory Study Modules (StudyIQ P2I Class 25%)
+    // 2. Mandatory Study Modules (CSE Foundation Class / Legacy StudyIQ P2I Class 25%)
     schema.filter(u => u.mandatory && u.type !== 'exercise_complex').forEach(u => {
-        const earned = getUnitEarnedPercentage(rep, u);
+        const earned = getUnitEarnedPercentage(rep, u, dateStr);
         const done = earned >= (u.weight - 0.02);
         unitStatuses.push({
             id: u.id,
@@ -571,7 +576,7 @@ function getWeakestUnitAdvisory() {
             const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
             const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             const rep = portalDB.reports[ds];
-            const earned = getUnitEarnedPercentage(rep, u);
+            const earned = getUnitEarnedPercentage(rep, u, ds);
             sum += (earned / Math.max(0.1, u.weight)) * 100;
         }
         const avg = sum / 7;

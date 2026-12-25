@@ -205,7 +205,7 @@ async function renderWeeklyReport(container) {
                             let pctSum = 0;
                             weekDays.forEach(w => {
                                 const rep = portalDB.reports[w.dateStr];
-                                const earned = getUnitEarnedPercentage(rep, u);
+                                const earned = getUnitEarnedPercentage(rep, u, w.dateStr);
                                 if (earned >= u.weight - 0.02) daysDone++;
                                 pctSum += (earned / Math.max(0.1, u.weight)) * 100;
                             });

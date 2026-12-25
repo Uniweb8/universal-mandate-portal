@@ -1,6 +1,9 @@
 # Project Handoff — Universal Mandate Portal
 
-- **Done:** Completed **v8.1** deep polish across Daily Report, pure Black & White **Subject Code of Conduct**, **Satyamev Plus** Light-Theme Interactive Quiz & Speaking/Personality Arena, and **Goals & Revision Synchronization**.
+- **Done:** Completed **v8.2** (Date-Versioned Schema Fix + v8.1 deep polish across Daily Report, pure Black & White **Subject Code of Conduct**, **Satyamev Plus** Light-Theme Interactive Quiz & Speaking/Personality Arena, and **Goals & Revision Synchronization**).
+  - **Historical Percentage Preservation (`v8.2` — `SCHEMA_V8_EFFECTIVE_DATE = '2026-12-25'`):**
+    - Added `MANDATE_SCHEMA_LEGACY_PRE_2026_12_25` and made `getActiveMandateSchema(dateStr)` + `getUnitEarnedPercentage(report, unit, dateStr)` date-aware across `schema.js`, `scoring.js`, `daily-report.js`, `weekly-report.js`, `daily-report-analytics.js`, `customizer-reportcard.js`, and `audio-tts.js`.
+    - All dates strictly **before 25 December 2026** calculate and render using the **exact pre-v8 weights & structure** (`English 7/3/5 = 15%`, `Answer Writing + Interview 10/5 = 15%`), restoring every historical Monthly Grid percentage with zero drift. All dates **from 25 December 2026 onwards** apply the new v8 structure (`English Speaking 2%`, `Personality Development 3%`, reordered modules & updated estimated times).
   - **Daily Report (`js/config/schema.js`, `js/core/scoring.js`, `js/views/daily-report.js`):**
     - Updated exact sequence, names, and estimated times (`EX` 1h10m + `01` English & Editorial Analysis 2h10m incl. English Speaking Module + `02` CSE Foundation Class 4h10m Mandatory + `03` Deep Self-Study 2h + `04` Answer Writing + Interview Practice 1h30m incl. Personality Development + `05` Mathematical Aptitude & Science 2h = 100%).
     - Added live **⚡ War Mode (Opposite Reaction Protocol)** activation button & Light-Theme banner persisted per day, plus an embedded **Active Synchronized Goals** progress strip directly inside Today's Daily Report.
