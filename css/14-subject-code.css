@@ -184,16 +184,96 @@
     background: #FAFAFA;
 }
 
-/* Category Columns / Stack */
+/* Category Columns / Branch Flowchart View (Pure B&W Tree matching Handwritten Sheets) */
 .sc-bw-categories {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
+.sc-bw-tree-root {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.sc-bw-tree-box {
+    border: 1.5px solid #000000;
+    padding: 6px 16px;
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: #000000;
+    background: #FFFFFF;
+    text-align: center;
+}
+
+.sc-bw-tree-stem {
+    width: 1.5px;
+    height: 14px;
+    background: #000000;
+}
+
+.sc-bw-branch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0;
+    border-top: 1.5px solid #000000;
+    padding-top: 0;
+}
+
+.sc-bw-branch-col {
+    position: relative;
+    padding: 14px 10px 8px 10px;
+    border-right: 1px dashed #CBD5E1;
+}
+.sc-bw-branch-col:last-child {
+    border-right: none;
+}
+.sc-bw-branch-col::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1.5px;
+    height: 12px;
+    background: #000000;
+}
+
+.sc-bw-branch-head {
+    text-align: center;
+    padding-bottom: 6px;
+}
+
+.sc-bw-branch-arrow {
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #000000;
+    line-height: 1;
+    margin: 2px 0 8px 0;
+}
+
 .sc-bw-cat-block {
     padding-left: 12px;
     border-left: 2px solid #111111;
+}
+
+.sc-bw-step-del-btn {
+    background: #FFFFFF;
+    border: 1px solid #999999;
+    color: #111111;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0 5px;
+    margin-left: 6px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+.sc-bw-step-del-btn:hover {
+    background: #111111;
+    color: #FFFFFF;
 }
 
 .sc-bw-cat-top {

@@ -138,6 +138,11 @@ function createBlankReport(instructionText = '') {
             tomorrowFix: '',
             sealed: false
         },
+        warMode: {
+            active: false,
+            trigger: '',
+            activatedAt: ''
+        },
         itemTimestamps: {},
         activityLog: [],
         rewardBypasses: {
@@ -203,6 +208,9 @@ function ensureReportStructure(rep) {
     }
     if (!rep.nightClosure || typeof rep.nightClosure !== 'object') {
         rep.nightClosure = { todayWin: '', tomorrowFix: '', sealed: false };
+    }
+    if (!rep.warMode || typeof rep.warMode !== 'object') {
+        rep.warMode = { active: false, trigger: '', activatedAt: '' };
     }
     if (!rep.answerWriting || typeof rep.answerWriting !== 'object') {
         rep.answerWriting = { completed: false, topic: '', questionCount: 0, questions: [] };

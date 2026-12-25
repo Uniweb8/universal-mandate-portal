@@ -219,6 +219,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     ${dateStr !== TODAY_STR ? `<button type="button" class="btn btn-gold btn-sm" onclick="changeActiveReportDate('${TODAY_STR}', ${isModal})">Today</button>` : ''}
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn ${report.warMode && report.warMode.active ? 'btn-gold' : 'btn-outline'} btn-sm" ${isLocked ? 'disabled' : ''} onclick="toggleWarModeForDate('${dateStr}', ${isModal})" title="General Rule: Opposite Reaction &amp; Ego Energy Divert to War Mode (100% Focus)">
+                        <span class="material-symbols-outlined">bolt</span>
+                        <span>${report.warMode && report.warMode.active ? 'WAR MODE ACTIVE ⚡' : 'War Mode'}</span>
+                    </button>
                     <button type="button" class="btn ${isFrozen ? 'btn-soft-indigo' : 'btn-outline'} btn-sm" onclick="toggleStreakFreezeForDate('${dateStr}', ${isModal})" title="Protect active streak during genuine illness or travel (Max 2/month)">
                         <span class="material-symbols-outlined">shield</span>
                         <span>${isFrozen ? 'Shield Active ✓' : `Sick Shield (${2 - monthFreezesUsed}/2)`}</span>
@@ -236,6 +240,22 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 placeholder="Daily Focus Summary / Note (optional)..."
                 oninput="updateDayInstruction('${dateStr}', this.value)">
         </div>
+
+        ${report.warMode && report.warMode.active ? `
+        <div class="surface-card" style="margin-bottom:14px; padding:13px 16px; background:linear-gradient(135deg, #FFFBEB 0%, #EFF6FF 100%); border:1.5px solid #F59E0B; border-left:5px solid #D97706;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                    <span class="mono-pill pill-gold" style="font-size:0.65rem;">⚡ WAR MODE ENGAGED • OPPOSITE REACTION PROTOCOL</span>
+                    <div style="font-size:0.88rem; font-weight:800; color:var(--navy); margin-top:4px;">
+                        Ego Energy Diverted to 100% Daily Report Execution — Zero Conflict, Unstoppable Output
+                    </div>
+                    <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:2px;">
+                        Trigger Logged: <strong>${escHtml(report.warMode.trigger || 'High-Intensity Focus Surge')}</strong> • Activated ${escHtml(report.warMode.activatedAt || '')}
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm no-print" onclick="renderTab('subject_code')">View Code Rule</button>
+            </div>
+        </div>` : ''}
 
         <!-- MANDATORY ACTIVITIES VERIFICATION PANEL -->
         <div class="mandatory-status-panel ${comp.isDayPassed ? 'msp-passed' : (comp.missingUnits.length > 0 ? 'msp-alert' : '')}" id="mandatory-panel-${domScope}">
@@ -272,6 +292,43 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                 oninput="updateMorningPlanItem('${dateStr}', ${idx}, 'text', this.value)">
                         </div>
                     `).join('')}
+                </div>
+            </div>`;
+        })()}
+
+        <!-- SYNCHRONIZED ACTIVE GOALS STRIP (LINKED TO GOALS & REVISION HUB) -->
+        ${(() => {
+            const gs = (portalDB && portalDB.goalsSync) ? portalDB.goalsSync : { shortTerm: [], longTerm: [] };
+            const activeShort = (gs.shortTerm || []).filter(g => (Number(g.progressPct) || 0) < 100).slice(0, 3);
+            const activeLong = (gs.longTerm || []).filter(g => (Number(g.progressPct) || 0) < 100).slice(0, 2);
+            const combined = [...activeShort.map(g => ({ ...g, horizon: 'Short-Term' })), ...activeLong.map(g => ({ ...g, horizon: 'Long-Term' }))];
+            if (combined.length === 0) {
+                return `
+                <div class="surface-card no-print" style="margin-bottom:14px; padding:9px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#F8FBFF;">
+                    <span style="font-size:0.77rem; font-weight:700; color:var(--text-secondary);">🎯 Synchronize Short-Term &amp; Long-Term Syllabus Goals with Today's Daily Report</span>
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:3px 10px; font-size:0.73rem;" onclick="renderTab('goals_revision')">+ Open Goals &amp; Revision Sync</button>
+                </div>`;
+            }
+            return `
+            <div class="surface-card" style="margin-bottom:14px; padding:11px 14px; border-left:3px solid #059669;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                    <span class="field-label" style="margin:0; color:var(--navy);">🎯 Synchronized Active Goals (${combined.length})</span>
+                    <button type="button" class="btn btn-outline btn-sm no-print" style="padding:2px 9px; font-size:0.71rem;" onclick="renderTab('goals_revision')">Manage Goals &amp; Revisions →</button>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+                    ${combined.map(g => {
+                        const pct = Math.max(0, Math.min(100, Number(g.progressPct) || 0));
+                        return `
+                        <div style="border:1px solid var(--border-light); border-radius:9px; padding:7px 10px; background:var(--bg-subtle);">
+                            <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800; color:var(--navy);">
+                                <span>${escHtml(g.title)}</span>
+                                <span style="color:#059669;">${pct}%</span>
+                            </div>
+                            <div style="height:5px; background:#E2E8F0; border-radius:999px; overflow:hidden; margin-top:5px;">
+                                <div style="width:${pct}%; height:100%; background:#059669;"></div>
+                            </div>
+                        </div>`;
+                    }).join('')}
                 </div>
             </div>`;
         })()}
@@ -1354,6 +1411,43 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             </div>`;
         })()}
 
+        <!-- SYNCHRONIZED ACTIVE GOALS STRIP (LINKED TO GOALS & REVISION HUB) -->
+        ${(() => {
+            const gs = (portalDB && portalDB.goalsSync) ? portalDB.goalsSync : { shortTerm: [], longTerm: [] };
+            const activeShort = (gs.shortTerm || []).filter(g => (Number(g.progressPct) || 0) < 100).slice(0, 3);
+            const activeLong = (gs.longTerm || []).filter(g => (Number(g.progressPct) || 0) < 100).slice(0, 2);
+            const combined = [...activeShort.map(g => ({ ...g, horizon: 'Short-Term' })), ...activeLong.map(g => ({ ...g, horizon: 'Long-Term' }))];
+            if (combined.length === 0) {
+                return `
+                <div class="surface-card no-print" style="margin-bottom:14px; padding:9px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#F8FBFF;">
+                    <span style="font-size:0.77rem; font-weight:700; color:var(--text-secondary);">🎯 Synchronize Short-Term &amp; Long-Term Syllabus Goals with Today's Daily Report</span>
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:3px 10px; font-size:0.73rem;" onclick="renderTab('goals_revision')">+ Open Goals &amp; Revision Sync</button>
+                </div>`;
+            }
+            return `
+            <div class="surface-card" style="margin-bottom:14px; padding:11px 14px; border-left:3px solid #059669;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                    <span class="field-label" style="margin:0; color:var(--navy);">🎯 Synchronized Active Goals (${combined.length})</span>
+                    <button type="button" class="btn btn-outline btn-sm no-print" style="padding:2px 9px; font-size:0.71rem;" onclick="renderTab('goals_revision')">Manage Goals &amp; Revisions →</button>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+                    ${combined.map(g => {
+                        const pct = Math.max(0, Math.min(100, Number(g.progressPct) || 0));
+                        return `
+                        <div style="border:1px solid var(--border-light); border-radius:9px; padding:7px 10px; background:var(--bg-subtle);">
+                            <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800; color:var(--navy);">
+                                <span>${escHtml(g.title)}</span>
+                                <span style="color:#059669;">${pct}%</span>
+                            </div>
+                            <div style="height:5px; background:#E2E8F0; border-radius:999px; overflow:hidden; margin-top:5px;">
+                                <div style="width:${pct}%; height:100%; background:#059669;"></div>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>`;
+        })()}
+
         </div><!-- /.locked-report-body -->
 
         <button type="button" class="btn btn-primary btn-block" style="margin-top:16px;" ${isLocked ? 'disabled' : ''} onclick="submitAndConfirmReport('${dateStr}', ${isModal})">
@@ -2093,6 +2187,42 @@ function deleteDayReport(dateStr, isModal) {
 
 function unlockPastDateWithReason(dateStr, isModal) {
     showToast('Fixed 24-Hour Rule: Past & Future dates are permanently sealed and cannot be unlocked.');
+}
+
+function toggleWarModeForDate(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    if (rep.warMode && rep.warMode.active) {
+        if (!window.confirm('Deactivate War Mode banner for today?')) return;
+        rep.warMode = { active: false, trigger: '', activatedAt: '' };
+        saveDB(false);
+        renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
+        showToast('War Mode Deactivated');
+        return;
+    }
+    const trig = window.prompt(
+        'ACTIVATE WAR MODE (Opposite Reaction & Ego Energy Divert):\nChoose or enter Trigger (1: Hostile Enemy Look | 2: Shrinking/Suspicious Environment | 3: Gossip/Demeaning Talk | 4: Neighbour Conflict | or custom):',
+        'Opposite Reaction — 100% Daily Report Focus'
+    );
+    if (trig === null) return;
+    const map = {
+        '1': 'Hostile Enemy Presence / Provocative Look',
+        '2': 'Shrinking / Suspicious Environment',
+        '3': 'Gossip & Demeaning Talk',
+        '4': 'Neighbour / Adversary Preparing for Conflict'
+    };
+    const label = map[trig.trim()] || trig.trim() || 'High-Intensity Focus Surge';
+    rep.warMode = {
+        active: true,
+        trigger: label,
+        activatedAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
+    };
+    rep.updatedAt = new Date().toISOString();
+    if (typeof playTacticalSound === 'function') playTacticalSound('fanfare');
+    saveDB(false);
+    renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal);
+    showToast('⚡ WAR MODE ACTIVATED — Channel 100% Energy into Today\'s Daily Report!');
 }
 
 function toggleStreakFreezeForDate(dateStr, isModal) {

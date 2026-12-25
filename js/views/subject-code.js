@@ -5,6 +5,7 @@
 
 let scAmendmentPanelOpen = false;
 let scEditModuleIndex = null;
+let scLayoutMode = 'flowchart'; // 'flowchart' | 'list'
 
 function buildDefaultSubjectCodeData() {
     return {
@@ -356,6 +357,34 @@ function toggleSubjectCodeAmendmentPanel() {
     if (mount) renderSubjectCodeDocument(mount);
 }
 
+function setSubjectCodeLayout(mode) {
+    scLayoutMode = mode;
+    const mount = document.getElementById('subject-code-mount');
+    if (mount) renderSubjectCodeDocument(mount);
+}
+
+function deleteSubjectCodeStep(modIdx, catIdx, stepIdx) {
+    const data = getSubjectCodeData();
+    const mod = data.modules && data.modules[modIdx];
+    const cat = mod && mod.categories && mod.categories[catIdx];
+    if (!cat || !Array.isArray(cat.steps)) return;
+    const removed = cat.steps[stepIdx];
+    if (!window.confirm(`Remove step "${removed}" from ${mod.code}. ${mod.title} → ${cat.name}?`)) return;
+    cat.steps.splice(stepIdx, 1);
+    const nextNum = (data.amendments ? data.amendments.length : 0) + 1;
+    data.amendments.push({
+        id: `AMD-${String(nextNum).padStart(2, '0')}`,
+        date: formatDisplayDate(getRealTodayStr()),
+        section: `${mod.code}. ${mod.title} → ${cat.name}`,
+        summary: `Removed step: "${removed}"`
+    });
+    data.version = `v2.${nextNum}`;
+    saveDB(false);
+    const mount = document.getElementById('subject-code-mount');
+    if (mount) renderSubjectCodeDocument(mount);
+    showToast(`Step removed & logged in Amendment Register (${data.version}) ✓`);
+}
+
 function renderSubjectCodeDocument(mount) {
     const data = getSubjectCodeData();
 
@@ -375,6 +404,10 @@ function renderSubjectCodeDocument(mount) {
                     </button>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <div class="chip-row" style="margin:0;">
+                        <button type="button" class="select-chip ${scLayoutMode === 'flowchart' ? 'active' : ''}" onclick="setSubjectCodeLayout('flowchart')">Branch Flowchart</button>
+                        <button type="button" class="select-chip ${scLayoutMode === 'list' ? 'active' : ''}" onclick="setSubjectCodeLayout('list')">Compact List</button>
+                    </div>
                     <button type="button" class="btn ${scAmendmentPanelOpen ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="toggleSubjectCodeAmendmentPanel()">
                         <span class="material-symbols-outlined">edit_document</span> ${scAmendmentPanelOpen ? 'Close Amendment Editor' : 'Amend / Edit Code'}
                     </button>
@@ -455,48 +488,96 @@ function renderSubjectCodeDocument(mount) {
                 <!-- PART II: DETAILED MODULE-BY-MODULE EXECUTION CODE -->
                 <section class="sc-bw-section" id="sc-part-2">
                     <h2 class="sc-bw-part-heading">Part II — Module-by-Module Execution Code (Detailed SOP)</h2>
-                    ${data.modules.map(m => `
+                    ${data.modules.map((m, mIdx) => `
                         <div class="sc-bw-module">
-                            <div class="sc-bw-module-head">
-                                <h3 class="sc-bw-module-title">${escHtml(m.code)}. ${escHtml(m.title)}</h3>
-                                <span class="sc-bw-module-meta">${escHtml(m.weight)} &nbsp;|&nbsp; Est. Time: ${escHtml(m.estTime)}</span>
-                            </div>
-                            <div class="sc-bw-categories">
-                                ${(m.categories || []).map(cat => `
-                                    <div class="sc-bw-cat-block">
-                                        <div class="sc-bw-cat-top">
-                                            <span class="sc-bw-cat-name">${escHtml(cat.name)}</span>
-                                            <span class="sc-bw-cat-time">[ ${escHtml(cat.time)} ]</span>
-                                        </div>
-                                        <div class="sc-bw-arrow-divider">
-                                            <span class="sc-bw-arrow-glyph">↓</span>
-                                            <span>EXECUTION PROTOCOL</span>
-                                        </div>
-                                        ${Array.isArray(cat.steps) && cat.steps.length > 0 ? `
-                                            <ul class="sc-bw-steps-list">
-                                                ${cat.steps.map((st, idx) => `
-                                                    <li><span class="sc-bw-roman">(${toRomanLower(idx + 1)})</span>${escHtml(st)}</li>
-                                                `).join('')}
-                                            </ul>
-                                        ` : ''}
-                                        ${Array.isArray(cat.dayBlocks) && cat.dayBlocks.length > 0 ? cat.dayBlocks.map(db => `
-                                            <div class="sc-bw-day-group">
-                                                <div class="sc-bw-day-label">${escHtml(db.label)}</div>
-                                                <ul class="sc-bw-steps-list">
-                                                    ${(db.steps || []).map((st, idx) => `
-                                                        <li><span class="sc-bw-roman">(${toRomanLower(idx + 1)})</span>${escHtml(st)}</li>
+                            ${scLayoutMode === 'flowchart' ? `
+                                <div class="sc-bw-tree-root">
+                                    <div class="sc-bw-tree-box">
+                                        ${escHtml(m.code)}. ${escHtml(m.title)} &nbsp;|&nbsp; ${escHtml(m.weight)} &nbsp;|&nbsp; ${escHtml(m.estTime)}
+                                    </div>
+                                    <div class="sc-bw-tree-stem"></div>
+                                </div>
+                                <div class="sc-bw-branch-grid">
+                                    ${(m.categories || []).map((cat, cIdx) => `
+                                        <div class="sc-bw-branch-col">
+                                            <div class="sc-bw-branch-head">
+                                                <div class="sc-bw-cat-name">${escHtml(cat.name)}</div>
+                                                <div class="sc-bw-cat-time">[ ${escHtml(cat.time)} ]</div>
+                                            </div>
+                                            <div class="sc-bw-branch-arrow">↓</div>
+                                            ${Array.isArray(cat.steps) && cat.steps.length > 0 ? `
+                                                <ul class="sc-bw-steps-list" style="padding-left:2px;">
+                                                    ${cat.steps.map((st, idx) => `
+                                                        <li>
+                                                            <span class="sc-bw-roman">(${toRomanLower(idx + 1)})</span>${escHtml(st)}
+                                                            ${scAmendmentPanelOpen ? `<button type="button" class="sc-bw-step-del-btn no-print" onclick="deleteSubjectCodeStep(${mIdx}, ${cIdx}, ${idx})" title="Remove step">×</button>` : ''}
+                                                        </li>
                                                     `).join('')}
                                                 </ul>
-                                                ${Array.isArray(db.subBranches) && db.subBranches.length > 0 ? `
-                                                    <div class="sc-bw-subbranch">
-                                                        ${db.subBranches.map(sb => `<div>↳ ${escHtml(sb)}</div>`).join('')}
-                                                    </div>
-                                                ` : ''}
+                                            ` : ''}
+                                            ${Array.isArray(cat.dayBlocks) && cat.dayBlocks.length > 0 ? cat.dayBlocks.map(db => `
+                                                <div class="sc-bw-day-group">
+                                                    <div class="sc-bw-day-label">${escHtml(db.label)}</div>
+                                                    <ul class="sc-bw-steps-list" style="padding-left:2px;">
+                                                        ${(db.steps || []).map((st, idx) => `
+                                                            <li><span class="sc-bw-roman">(${toRomanLower(idx + 1)})</span>${escHtml(st)}</li>
+                                                        `).join('')}
+                                                    </ul>
+                                                    ${Array.isArray(db.subBranches) && db.subBranches.length > 0 ? `
+                                                        <div class="sc-bw-subbranch" style="margin-left:10px;">
+                                                            ${db.subBranches.map(sb => `<div>↳ ${escHtml(sb)}</div>`).join('')}
+                                                        </div>
+                                                    ` : ''}
+                                                </div>
+                                            `).join('') : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <div class="sc-bw-module-head">
+                                    <h3 class="sc-bw-module-title">${escHtml(m.code)}. ${escHtml(m.title)}</h3>
+                                    <span class="sc-bw-module-meta">${escHtml(m.weight)} &nbsp;|&nbsp; Est. Time: ${escHtml(m.estTime)}</span>
+                                </div>
+                                <div class="sc-bw-categories">
+                                    ${(m.categories || []).map((cat, cIdx) => `
+                                        <div class="sc-bw-cat-block">
+                                            <div class="sc-bw-cat-top">
+                                                <span class="sc-bw-cat-name">${escHtml(cat.name)}</span>
+                                                <span class="sc-bw-cat-time">[ ${escHtml(cat.time)} ]</span>
                                             </div>
-                                        `).join('') : ''}
-                                    </div>
-                                `).join('')}
-                            </div>
+                                            <div class="sc-bw-arrow-divider">
+                                                <span class="sc-bw-arrow-glyph">↓</span>
+                                                <span>EXECUTION PROTOCOL</span>
+                                            </div>
+                                            ${Array.isArray(cat.steps) && cat.steps.length > 0 ? `
+                                                <ul class="sc-bw-steps-list">
+                                                    ${cat.steps.map((st, idx) => `
+                                                        <li>
+                                                            <span class="sc-bw-roman">(${toRomanLower(idx + 1)})</span>${escHtml(st)}
+                                                            ${scAmendmentPanelOpen ? `<button type="button" class="sc-bw-step-del-btn no-print" onclick="deleteSubjectCodeStep(${mIdx}, ${cIdx}, ${idx})" title="Remove step">×</button>` : ''}
+                                                        </li>
+                                                    `).join('')}
+                                                </ul>
+                                            ` : ''}
+                                            ${Array.isArray(cat.dayBlocks) && cat.dayBlocks.length > 0 ? cat.dayBlocks.map(db => `
+                                                <div class="sc-bw-day-group">
+                                                    <div class="sc-bw-day-label">${escHtml(db.label)}</div>
+                                                    <ul class="sc-bw-steps-list">
+                                                        ${(db.steps || []).map((st, idx) => `
+                                                            <li><span class="sc-bw-roman">(${toRomanLower(idx + 1)})</span>${escHtml(st)}</li>
+                                                        `).join('')}
+                                                    </ul>
+                                                    ${Array.isArray(db.subBranches) && db.subBranches.length > 0 ? `
+                                                        <div class="sc-bw-subbranch">
+                                                            ${db.subBranches.map(sb => `<div>↳ ${escHtml(sb)}</div>`).join('')}
+                                                        </div>
+                                                    ` : ''}
+                                                </div>
+                                            `).join('') : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `}
                         </div>
                     `).join('')}
                 </section>

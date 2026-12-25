@@ -20,6 +20,10 @@ let spState = {
 };
 
 let spTimerInterval = null;
+let spSpeakingTimerInterval = null;
+let spSpeakingActiveId = null;
+let spSpeakingSecLeft = 120;
+let spShowRuleBox = false;
 
 function ensureSatyamevDB() {
     if (!portalDB.satyamevPlus || typeof portalDB.satyamevPlus !== 'object') {
@@ -65,6 +69,63 @@ function stopSatyamevTimer() {
         clearInterval(spTimerInterval);
         spTimerInterval = null;
     }
+    if (spSpeakingTimerInterval) {
+        clearInterval(spSpeakingTimerInterval);
+        spSpeakingTimerInterval = null;
+    }
+}
+
+function getSpGradeBadgeHtml(pct) {
+    if (pct >= 85) return `<span class="sp-grade-badge sp-grade-a">A+ Sovereign</span>`;
+    if (pct >= 70) return `<span class="sp-grade-badge sp-grade-b">A Strong</span>`;
+    if (pct >= 50) return `<span class="sp-grade-badge sp-grade-c">B Solid</span>`;
+    return `<span class="sp-grade-badge sp-grade-d">C Revise</span>`;
+}
+
+function buildSpAnimatedRingSvg(pct, color = '#0B5ED7') {
+    const r = 21, circ = 2 * Math.PI * r;
+    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    const offset = circ - (clamped / 100) * circ;
+    return `
+        <svg class="sp-ring-svg" viewBox="0 0 52 52" aria-label="${clamped}% mastery">
+            <circle cx="26" cy="26" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="5"></circle>
+            <circle class="sp-ring-progress" cx="26" cy="26" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+                stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+                transform="rotate(-90 26 26)"></circle>
+            <text x="26" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#0F233C">${clamped}%</text>
+        </svg>
+    `;
+}
+
+function buildSpWeeklyVolumeSvg(attempts, accentColor = '#0B5ED7') {
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+        const ds = getDateOffsetStr(TODAY_STR, -i);
+        const qs = (attempts || []).filter(a => a.dateStr === ds).reduce((s, r) => s + (r.totalQuestions || 0), 0);
+        days.push({ ds, label: ds.slice(8), qs });
+    }
+    const maxQ = Math.max(15, ...days.map(d => d.qs));
+    const w = 360, h = 135, padL = 28, padB = 22, padT = 16, padR = 10;
+    const plotH = h - padT - padB;
+    const barW = (w - padL - padR) / 7;
+
+    return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" aria-label="7-Day Question Volume">
+            ${days.map((d, i) => {
+                const bh = d.qs > 0 ? Math.max(6, (d.qs / maxQ) * plotH) : 3;
+                const x = padL + i * barW + 8;
+                const y = padT + plotH - bh;
+                const fill = d.ds === TODAY_STR ? '#059669' : (d.qs > 0 ? accentColor : '#E2E8F0');
+                return `
+                    <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(barW - 16).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${fill}">
+                        <title>${d.ds}: ${d.qs} Qs</title>
+                    </rect>
+                    ${d.qs > 0 ? `<text x="${(x + (barW - 16) / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#0F233C">${d.qs}</text>` : ''}
+                    <text x="${(x + (barW - 16) / 2).toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${d.ds === TODAY_STR ? '#059669' : '#64748B'}">${d.label}</text>
+                `;
+            }).join('')}
+        </svg>
+    `;
 }
 
 async function renderSatyamevPlusView(container, initialSubjectId = null) {
@@ -288,7 +349,7 @@ function renderSatyamevHub(mount) {
                             </div>
                             <div class="sp-sc-stats-row">
                                 <span>📚 ${subSets.length} Set(s)${todayReady ? ` • <strong style="color:${sub.accent};">${todayReady} Today</strong>` : ''}</span>
-                                <span>${avgAcc !== null ? `🎯 ${avgAcc}% Avg` : 'Ready to Start'}</span>
+                                ${avgAcc !== null ? buildSpAnimatedRingSvg(avgAcc, sub.accent) : `<span style="font-size:0.72rem; color:var(--text-muted);">Ready to Start</span>`}
                                 <span class="sp-sc-enter">Open <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></span>
                             </div>
                         </div>
@@ -301,14 +362,21 @@ function renderSatyamevHub(mount) {
                 <div class="sp-chart-card">
                     <div class="sp-chart-head">
                         <h3>Overall Accuracy Trajectory</h3>
-                        <span class="mono-pill">Last 12 Practice Runs</span>
+                        <span class="mono-pill">Last 12 Runs • Target 75%</span>
                     </div>
                     ${buildSpAccuracyLineSvg(allReg, '#0B5ED7')}
                 </div>
                 <div class="sp-chart-card">
                     <div class="sp-chart-head">
+                        <h3>Last 7-Day Question Volume</h3>
+                        <span class="mono-pill pill-emerald">Daily Quiz Activity</span>
+                    </div>
+                    ${buildSpWeeklyVolumeSvg(allReg, '#0B5ED7')}
+                </div>
+                <div class="sp-chart-card">
+                    <div class="sp-chart-head">
                         <h3>Subject-Wise Mastery &amp; Readiness</h3>
-                        <span class="mono-pill">6 Tagged Subjects</span>
+                        <span class="mono-pill">${subjects.length} Tagged Subjects</span>
                     </div>
                     ${buildSpSubjectBarSvg()}
                 </div>
@@ -378,6 +446,9 @@ function renderSatyamevSubjectDashboard(mount) {
                     </button>
                 </div>
                 <div class="toolbar-actions">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="spShowRuleBox=!spShowRuleBox; renderSatyamevCurrentScreen();">
+                        <span class="material-symbols-outlined">gavel</span> ${spShowRuleBox ? 'Hide Subject Rule' : 'Subject Code Rule'}
+                    </button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="spNavigate('register')">
                         <span class="material-symbols-outlined">table_chart</span> Master Register
                     </button>
@@ -422,6 +493,16 @@ function renderSatyamevSubjectDashboard(mount) {
                     </div>
                 </div>
             </div>
+
+            ${spShowRuleBox ? `
+                <div class="sp-rule-ribbon">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
+                        <strong>📜 Subject Code Execution Protocol — ${escHtml(sub.name)} (${escHtml(sub.moduleTag)})</strong>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.7rem;" onclick="renderTab('subject_code')">Open Full B&amp;W Subject Code →</button>
+                    </div>
+                    <div><strong>Daily Quota:</strong> ${escHtml(sub.dailyQuota)} &nbsp;|&nbsp; ${escHtml(sub.quotaRule)}</div>
+                </div>
+            ` : ''}
 
             ${spState.importOpen ? buildSpImportDrawerHtml(sub.id) : ''}
 
@@ -478,7 +559,27 @@ function renderSatyamevSubjectDashboard(mount) {
                         </button>
                     `).join('')}
                 </div>
+
+                ${(() => {
+                    const daysInM = new Date(spState.year, spState.month + 1, 0).getDate();
+                    const setDateSet = new Set(allSubSets.filter(s => (s.date || '').startsWith(ymKey)).map(s => s.date));
+                    const pracDateSet = new Set(subRegs.filter(r => (r.dateStr || '').startsWith(ymKey)).map(r => r.dateStr));
+                    let strip = `<div class="sp-mini-cal-strip">`;
+                    for (let d = 1; d <= daysInM; d++) {
+                        const ds = `${ymKey}-${String(d).padStart(2, '0')}`;
+                        const hasS = setDateSet.has(ds);
+                        const isP = pracDateSet.has(ds);
+                        const isT = ds === TODAY_STR;
+                        strip += `<button type="button" class="sp-cal-day-pill ${hasS ? 'has-set' : ''} ${isP ? 'practiced' : ''} ${isT ? 'is-today' : ''}"
+                            ${hasS ? `onclick="scrollSpToDateGroup('${ds}')"` : 'disabled'}
+                            title="${formatDisplayDate(ds)}${hasS ? ' • Practice Set Available' : ''}${isP ? ' • Practiced ✓' : ''}">${d}</button>`;
+                    }
+                    strip += `</div>`;
+                    return strip;
+                })()}
             </div>
+
+            ${sub.id === 'speaking_personality' ? buildSpSpeakingStudioHtml() : ''}
 
             <!-- CURRENT DATE SPOTLIGHT + DATE-WISE PRACTICE SETS -->
             ${sortedDates.length === 0 ? `
@@ -494,7 +595,7 @@ function renderSatyamevSubjectDashboard(mount) {
                 const isToday = ds === TODAY_STR;
                 const sets = dateGroupsMap[ds];
                 return `
-                    <div class="sp-date-group ${isToday ? 'is-today' : ''}">
+                    <div class="sp-date-group ${isToday ? 'is-today' : ''}" id="sp-date-group-${ds}">
                         <div class="sp-date-head">
                             <div class="sp-date-label">
                                 <span class="material-symbols-outlined" style="color:${isToday ? 'var(--blue)' : 'var(--text-muted)'}; font-size:19px;">calendar_today</span>
@@ -1030,7 +1131,10 @@ function buildSpRegisterTableHtml(rows, showSubjectCol = true) {
                             <td><strong>${r.totalQuestions}</strong></td>
                             <td><span style="color:#059669; font-weight:700;">${r.correct} ✓</span> / <span style="color:#DC2626; font-weight:700;">${r.wrong} ✗</span></td>
                             <td><strong>${r.marksObtained} / ${r.maxMarks}</strong></td>
-                            <td><span class="mono-pill ${r.accuracyPct >= 75 ? 'pill-emerald' : (r.accuracyPct >= 50 ? 'pill-gold' : 'pill-crimson')}">${r.accuracyPct}%</span></td>
+                            <td>
+                                <span class="mono-pill ${r.accuracyPct >= 75 ? 'pill-emerald' : (r.accuracyPct >= 50 ? 'pill-gold' : 'pill-crimson')}">${r.accuracyPct}%</span>
+                                ${getSpGradeBadgeHtml(r.accuracyPct)}
+                            </td>
                             <td>${formatSpSeconds(r.durationSec || 0)}</td>
                             <td class="no-print">
                                 <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:0.72rem;" onclick="startSatyamevQuiz('${escHtml(r.setId)}')">Re-Take</button>
@@ -1191,3 +1295,157 @@ function saveImportedSatyamevQuizSet() {
     renderSatyamevCurrentScreen();
     showToast(`Added "${topic}" (${validQs.length} Qs) to Satyamev Plus ✓`);
 }
+
+function scrollSpToDateGroup(ds) {
+    const el = document.getElementById(`sp-date-group-${ds}`);
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.style.boxShadow = '0 0 0 3px rgba(11, 94, 215, 0.28)';
+        setTimeout(() => { el.style.boxShadow = ''; }, 1400);
+    }
+}
+
+/* ==========================================================================
+   ENGLISH SPEAKING & HARD-WORD PRONUNCIATION INTERACTIVE STUDIO
+   ========================================================================== */
+function buildSpSpeakingStudioHtml() {
+    const drills = (typeof SATYAMEV_SPEAKING_DRILLS !== 'undefined' && Array.isArray(SATYAMEV_SPEAKING_DRILLS))
+        ? SATYAMEV_SPEAKING_DRILLS : [];
+    if (drills.length === 0) return '';
+
+    return `
+        <div style="margin-bottom:18px;">
+            <div class="section-bar" style="margin-bottom:10px;">
+                <h2 class="section-heading">🎙️ Antigravity English Speaking &amp; Hard-Word Pronunciation Drills</h2>
+                <span class="mono-pill" style="background:#FFF1F2; color:#E11D48; border-color:#FECDD3;">Module 01 • Speaking + 5 Hard Word Pronunciation</span>
+            </div>
+            ${drills.map(dr => {
+                const isRunning = spSpeakingActiveId === dr.id;
+                const timeShow = isRunning ? formatSpSeconds(spSpeakingSecLeft) : formatSpSeconds(dr.durationSec || 120);
+                return `
+                    <div class="sp-speaking-card">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+                            <div>
+                                <span class="mono-pill" style="font-size:0.64rem; background:#F0F9FF; color:#0369A1; border-color:#BAE6FD;">${escHtml(dr.category)} • ${formatDisplayDate(dr.date)}</span>
+                                <h3 style="margin:5px 0 0 0; font-size:0.95rem; color:var(--navy); line-height:1.35;">${escHtml(dr.topic)}</h3>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                                <span class="mono-pill" style="font-size:0.76rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">
+                                    ⏱ <strong id="sp-spk-time-${dr.id}">${timeShow}</strong>
+                                </span>
+                                <button type="button" class="btn ${isRunning ? 'btn-gold' : 'btn-primary'} btn-sm" onclick="toggleSpSpeakingTimer('${dr.id}', ${dr.durationSec || 120})">
+                                    <span class="material-symbols-outlined">${isRunning ? 'stop' : 'mic'}</span>
+                                    ${isRunning ? 'Stop Timer' : 'Start 2m Speech'}
+                                </button>
+                                <button type="button" class="btn btn-emerald btn-sm" onclick="logSpSpeakingSession('${dr.id}')">
+                                    <span class="material-symbols-outlined">task_alt</span> Log Drill ✓
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+                            <strong style="color:var(--navy);">Structured PREP Speaking Points:</strong>
+                            <ul style="margin:4px 0 0 0; padding-left:18px; line-height:1.5;">
+                                ${(dr.prepPoints || []).map(pt => `<li>${escHtml(pt)}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <div style="font-size:0.74rem; font-weight:800; color:#0369A1; margin-bottom:6px;">Hard Words Pronunciation Drill (Click 🔊 to Hear Exact Pronunciation):</div>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px;">
+                            ${(dr.hardWords || []).map(hw => `
+                                <div class="sp-hardword-chip">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                        <div>
+                                            <strong>${escHtml(hw.word)}</strong>
+                                            <span class="sp-hardword-ipa">${escHtml(hw.pronunciation || '')}</span>
+                                        </div>
+                                        <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px; font-size:0.7rem;"
+                                            onclick="speakSpHardWord('${escHtml(hw.word).replace(/'/g, "\\'")}')" title="Listen Pronunciation">🔊</button>
+                                    </div>
+                                    <div style="font-size:0.72rem; color:var(--text-secondary); margin-top:3px;">${escHtml(hw.meaning || '')}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+}
+
+function toggleSpSpeakingTimer(drillId, totalSec = 120) {
+    if (spSpeakingActiveId === drillId) {
+        if (spSpeakingTimerInterval) clearInterval(spSpeakingTimerInterval);
+        spSpeakingTimerInterval = null;
+        spSpeakingActiveId = null;
+        renderSatyamevCurrentScreen();
+        return;
+    }
+    if (spSpeakingTimerInterval) clearInterval(spSpeakingTimerInterval);
+    spSpeakingActiveId = drillId;
+    spSpeakingSecLeft = totalSec;
+    renderSatyamevCurrentScreen();
+    spSpeakingTimerInterval = setInterval(() => {
+        spSpeakingSecLeft--;
+        const el = document.getElementById(`sp-spk-time-${drillId}`);
+        if (el) el.textContent = formatSpSeconds(Math.max(0, spSpeakingSecLeft));
+        if (spSpeakingSecLeft <= 0) {
+            clearInterval(spSpeakingTimerInterval);
+            spSpeakingTimerInterval = null;
+            spSpeakingActiveId = null;
+            if (typeof playTacticalSound === 'function') playTacticalSound('fanfare');
+            showToast('🎙️ 2-Minute Speaking Drill Complete! Click "Log Drill ✓" to record.');
+            renderSatyamevCurrentScreen();
+        }
+    }, 1000);
+}
+
+function speakSpHardWord(word) {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(word);
+            utter.lang = 'en-IN';
+            utter.rate = 0.88;
+            window.speechSynthesis.speak(utter);
+            showToast(`🔊 Pronouncing: "${word}"`);
+            return;
+        } catch (e) {}
+    }
+    showToast(`Pronunciation: ${word}`);
+}
+
+function logSpSpeakingSession(drillId) {
+    const drills = (typeof SATYAMEV_SPEAKING_DRILLS !== 'undefined') ? SATYAMEV_SPEAKING_DRILLS : [];
+    const dr = drills.find(d => d.id === drillId);
+    if (!dr) return;
+    const scoreStr = window.prompt(`Self-Rate your English Speaking delivery for "${dr.topic.slice(0, 48)}..." (Fluency + Clarity + Pronunciation out of 10):`, '8');
+    if (scoreStr === null) return;
+    const score = Math.max(1, Math.min(10, parseInt(scoreStr, 10) || 8));
+    const db = ensureSatyamevDB();
+    db.register.unshift({
+        id: 'sp_reg_' + Date.now(),
+        setId: dr.id,
+        subjectId: 'speaking_personality',
+        subjectName: 'Speaking & Personality Lab',
+        moduleTag: 'Modules 01 & 04 • Speaking + Personality Devl.',
+        topic: `Speaking Drill: ${dr.topic.slice(0, 58)}`,
+        dateStr: getRealTodayStr(),
+        timeStr: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+        totalQuestions: 10,
+        attempted: 10,
+        correct: score,
+        wrong: 10 - score,
+        skipped: 0,
+        marksObtained: score,
+        maxMarks: 10,
+        accuracyPct: score * 10,
+        durationSec: dr.durationSec || 120,
+        timestamp: Date.now()
+    });
+    saveDB(false);
+    if (typeof playTacticalSound === 'function') playTacticalSound('fanfare');
+    renderSatyamevCurrentScreen();
+    showToast(`🎙️ Speaking Drill Logged to Practice Register (${score}/10 • ${score * 10}%) ✓`);
+}
+

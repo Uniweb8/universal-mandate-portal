@@ -96,6 +96,126 @@ const SATYAMEV_SUBJECTS = [
         accent: '#0D9488',
         softBg: '#F0FDFA',
         border: '#99F6E4'
+    },
+    {
+        id: 'speaking_personality',
+        name: 'Speaking & Personality Lab',
+        shortTitle: 'English Speaking & Personality',
+        moduleCode: '01 & 04',
+        moduleTag: 'Modules 01 & 04 • Speaking + Personality Devl.',
+        dailyQuota: 'Daily Drills + Scenarios',
+        quotaRule: 'Antigravity English Speaking Impromptu Drills (2m Timer + 5 Hard Word Pronunciations) & Officer Personality Development MCQs.',
+        icon: 'record_voice_over',
+        accent: '#E11D48',
+        softBg: '#FFF1F2',
+        border: '#FECDD3'
+    }
+];
+
+const SATYAMEV_SPEAKING_DRILLS = [
+    {
+        id: 'spk_1',
+        date: '2026-12-25',
+        topic: 'Should India prioritise manufacturing-led growth or high-value services to absorb its demographic dividend?',
+        category: 'Editorial Opinion',
+        durationSec: 120,
+        prepPoints: [
+            'Contrast large-scale job absorption in labour-intensive manufacturing with export resilience of IT, GCCs, and high-value services.',
+            'Highlight structural bottlenecks in manufacturing—logistics costs, MSME credit access, and skilling gaps—alongside PLI incentives.',
+            'Conclude with a balanced dual-engine strategy linking domestic manufacturing value chains with digital/design-led service exports.'
+        ],
+        hardWords: [
+            { word: 'demographic dividend', pronunciation: '/ˌdɛm.əˈɡræf.ɪk ˈdɪv.ɪ.dɛnd/', meaning: 'Economic growth potential from a rising working-age population share' },
+            { word: 'deindustrialisation', pronunciation: '/ˌdiː.ɪnˌdʌs.tri.ə.laɪˈzeɪ.ʃən/', meaning: 'Decline in the share of manufacturing output and employment' },
+            { word: 'ancillary', pronunciation: '/ænˈsɪl.ər.i/', meaning: 'Providing necessary support to primary industrial operations' },
+            { word: 'remuneration', pronunciation: '/rɪˌmjuː.nəˈreɪ.ʃən/', meaning: 'Formal financial compensation paid for work or service' },
+            { word: 'synergistic', pronunciation: '/ˌsɪn.əˈdʒɪs.tɪk/', meaning: 'Combined interaction producing greater impact than the sum of parts' }
+        ]
+    },
+    {
+        id: 'spk_2',
+        date: '2026-12-25',
+        topic: 'How can District Collectors balance rapid infrastructure delivery with meaningful Gram Sabha consultation?',
+        category: 'DAF & Governance',
+        durationSec: 120,
+        prepPoints: [
+            'Ground the approach in the 73rd Amendment & PESA mandate, viewing consultation as democratic legitimacy rather than delay.',
+            'Use early vernacular blueprint disclosure, fixed consultation calendars, and transparent social-impact hearings.',
+            'Show how upfront community buy-in prevents litigation, land disputes, and execution cost overruns.'
+        ],
+        hardWords: [
+            { word: 'subsidiarity', pronunciation: '/səbˌsɪd.iˈær.ə.ti/', meaning: 'Principle that decisions belong at the most local competent level' },
+            { word: 'acquiescence', pronunciation: '/ˌæk.wiˈɛs.əns/', meaning: 'Reluctant acceptance without protest rather than genuine consent' },
+            { word: 'expedite', pronunciation: '/ˈɛk.spə.daɪt/', meaning: 'Make an administrative process happen faster and smoothly' }
+        ]
+    },
+    {
+        id: 'spk_3',
+        date: '2026-12-25',
+        topic: 'As SDM, you find a flood-relief contractor linked to a local MLA supplying substandard tarpaulins during a monsoon emergency.',
+        category: 'Ethical Dilemma',
+        durationSec: 120,
+        prepPoints: [
+            'Prioritise immediate humanitarian relief by rejecting defective stock while triggering emergency parallel procurement.',
+            'Document quality failures objectively, invoke blacklisting/penalty clauses, and brief the District Magistrate in writing.',
+            'Maintain calm impartiality under political pressure, anchoring every step in statutory accountability.'
+        ],
+        hardWords: [
+            { word: 'probity', pronunciation: '/ˈprəʊ.bɪ.ti/', meaning: 'Strong moral principles, honesty, and integrity in public office' },
+            { word: 'complicity', pronunciation: '/kəmˈplɪs.ɪ.ti/', meaning: 'Involvement with others in an unlawful or unethical act' },
+            { word: 'indemnify', pronunciation: '/ɪnˈdɛm.nɪ.faɪ/', meaning: 'Compensate for harm/loss or secure against legal liability' }
+        ]
+    },
+    {
+        id: 'spk_4',
+        date: '2026-12-24',
+        topic: 'Does algorithmic governance in welfare delivery enhance transparency or deepen exclusion of the digitally marginalised?',
+        category: 'Editorial Opinion',
+        durationSec: 120,
+        prepPoints: [
+            'Acknowledge measurable DBT and digital-registry gains in curbing ghost beneficiaries and leakages.',
+            'Examine exclusion errors from biometric mismatches, connectivity gaps, and opaque automated scoring.',
+            'Advocate mandatory offline fallbacks, human-in-the-loop grievance redressal, and periodic social audits.'
+        ],
+        hardWords: [
+            { word: 'opacity', pronunciation: '/əʊˈpæs.ɪ.ti/', meaning: 'Lack of transparency or clarity in decision-making' },
+            { word: 'disenfranchise', pronunciation: '/ˌdɪs.ɪnˈfræn.tʃaɪz/', meaning: 'Deprive someone of a right or access to public entitlements' },
+            { word: 'redressal', pronunciation: '/rɪˈdrɛs.əl/', meaning: 'Act of remedying or setting right a grievance' }
+        ]
+    },
+    {
+        id: 'spk_5',
+        date: '2026-12-24',
+        topic: 'How would you leverage your academic background and hobbies from your DAF to improve public service delivery in a backward district?',
+        category: 'DAF & Governance',
+        durationSec: 120,
+        prepPoints: [
+            'Connect analytical rigor from your degree to concrete district outcomes like health/education dashboards.',
+            'Demonstrate how hobbies (sports, debating, writing) mobilise youth participation and awareness drives.',
+            'Pair technical/personal strengths with humility and grass-roots listening.'
+        ],
+        hardWords: [
+            { word: 'pedagogy', pronunciation: '/ˈpɛd.ə.ɡɒdʒ.i/', meaning: 'Structured method and practice of teaching or capacity building' },
+            { word: 'pragmatism', pronunciation: '/ˈpræɡ.mə.tɪ.zəm/', meaning: 'Practical, results-oriented approach over pure theory' },
+            { word: 'galvanise', pronunciation: '/ˈɡæl.və.naɪz/', meaning: 'Inspire and mobilise people into purposeful collective action' }
+        ]
+    },
+    {
+        id: 'spk_6',
+        date: '2026-12-23',
+        topic: 'When a rigid procedural rule prevents immediate aid to a destitute elderly citizen lacking documents, how should an officer respond?',
+        category: 'Ethical Dilemma',
+        durationSec: 120,
+        prepPoints: [
+            'Distinguish welfare intent of law from mechanical formalism; provide immediate survival aid via discretionary relief funds.',
+            'Record a reasoned written order to preserve full audit transparency and accountability.',
+            'Direct field staff to process formal identity documentation in parallel for sustained long-term entitlements.'
+        ],
+        hardWords: [
+            { word: 'positivism', pronunciation: '/ˈpɒz.ɪ.tɪ.vɪ.zəm/', meaning: 'Strict mechanical adherence to written rules regardless of context' },
+            { word: 'equity', pronunciation: '/ˈɛk.wɪ.ti/', meaning: 'Substantive fairness achieved by adapting rigid rules to human need' },
+            { word: 'culpability', pronunciation: '/ˌkʌl.pəˈbɪl.ɪ.ti/', meaning: 'Responsibility for a fault, error, or breach of duty' }
+        ]
     }
 ];
 
@@ -1099,6 +1219,167 @@ const SATYAMEV_QUIZ_SETS = [
                 explanation: "All four wetland/biosphere reserve pairs are accurately matched.",
                 subtag: "Indian Geography"
             }
+        ]
+    },
+    {
+        id: 'sp_english_20261223_tenses_voice',
+        subjectId: 'english',
+        date: '2026-12-23',
+        topic: 'Tenses, Conditionals, Active-Passive Voice & Editorial Usage',
+        subtitle: 'Module 01 Daily 15-Question Grammar & Editorial Practice Set',
+        difficulty: 'Standard',
+        recommendedMin: 12,
+        questions: [
+            { q: "Choose the option that correctly completes the conditional sentence: 'Had the regulatory authority intervened earlier, the financial crisis ______ averted.'", options: ["will have been", "would be", "would have been", "had been"], answer: 2, explanation: "Inverted third conditional ('Had + subject + V3') takes 'would have been' in the main clause.", subtag: "Tenses & Conditionals" },
+            { q: "Identify the segment with a grammatical error: 'It is high time that the municipal corporation (A) / takes decisive action against (B) / illegal encroachments along (C) / the stormwater drains. (D)'", options: ["It is high time that the municipal corporation", "takes decisive action against", "illegal encroachments along", "the stormwater drains."], answer: 1, explanation: "'It is high time + subject' requires the simple past subjunctive ('took'), not 'takes'.", subtag: "Tenses & Conditionals" },
+            { q: "Improve the bracketed part: 'If she [would have studied] the policy draft carefully, she would not have missed the crucial proviso.'", options: ["had studied", "would study", "studied", "No improvement"], answer: 0, explanation: "In a third conditional, the 'if'-clause takes past perfect ('had studied'), never 'would have'.", subtag: "Tenses & Conditionals" },
+            { q: "Fill in the blank: 'By the time the relief convoy reaches the landslide-hit valley tomorrow, the stranded villagers ______ without power for seventy-two hours.'", options: ["will be", "have been", "would have been", "will have been"], answer: 3, explanation: "Duration measured up to a specified future point ('By the time... tomorrow') requires future perfect ('will have been').", subtag: "Tenses & Conditionals" },
+            { q: "Select the grammatically accurate sentence:", options: ["If the committee recommends a fiscal stimulus, inflation might have resurfaced.", "Were the committee to recommend a fiscal stimulus, inflation might resurface.", "Should the committee recommended a fiscal stimulus, inflation would resurface.", "Had the committee recommended a fiscal stimulus, inflation will resurface."], answer: 1, explanation: "'Were + subject + to-infinitive' is a formal inverted second conditional properly paired with 'might resurface'.", subtag: "Tenses & Conditionals" },
+            { q: "Convert into Passive Voice: 'Someone has tampered with the sealed electronic voting machines.'", options: ["The sealed electronic voting machines has been tampered with.", "The sealed electronic voting machines were tampered.", "The sealed electronic voting machines have been tampered with.", "The sealed electronic voting machines have been tampered."], answer: 2, explanation: "Prepositional verbs ('tamper with') keep their preposition in passive voice, and plural 'machines' takes 'have been'.", subtag: "Active-Passive Voice" },
+            { q: "Convert into Passive Voice: 'Who drafted the preliminary framework of the constitutional amendment?'", options: ["By whom was the preliminary framework of the constitutional amendment drafted?", "By who was the preliminary framework of the constitutional amendment drafted?", "Who was the preliminary framework of the constitutional amendment drafted?", "By whom the preliminary framework of the constitutional amendment was drafted?"], answer: 0, explanation: "'Who' in active simple past converts to 'By whom + was + subject + V3?' with auxiliary inversion.", subtag: "Active-Passive Voice" },
+            { q: "Select the correct Active Voice of: 'The whistle-blower's identity must not be divulged under any circumstances.'", options: ["One should not have divulged the whistle-blower's identity under any circumstances.", "The whistle-blower must not divulge his identity under any circumstances.", "Nobody should be divulging the whistle-blower's identity under any circumstances.", "One must not divulge the whistle-blower's identity under any circumstances."], answer: 3, explanation: "'must not be + V3' with general agent converts to 'One must not divulge'.", subtag: "Active-Passive Voice" },
+            { q: "Convert into Passive Voice: 'The panel's unexpected findings surprised the veteran economists.'", options: ["The veteran economists were surprised by the panel's unexpected findings.", "The veteran economists were surprised at the panel's unexpected findings.", "The veteran economists are surprised with the panel's unexpected findings.", "The veteran economists had been surprised by the panel's unexpected findings."], answer: 1, explanation: "In standard grammar, 'surprised' takes the preposition 'at' when referring to a fact or finding.", subtag: "Active-Passive Voice" },
+            { q: "Convert the imperative into Passive Voice: 'Ensure strict compliance with the environmental clearance norms.'", options: ["Strict compliance with the environmental clearance norms should be ensuring.", "Let strict compliance with the environmental clearance norms ensured.", "Let strict compliance with the environmental clearance norms be ensured.", "You are requested to be ensured strict compliance with the environmental clearance norms."], answer: 2, explanation: "Imperative commands convert via 'Let + object + be + past participle'.", subtag: "Active-Passive Voice" },
+            { q: "Editorial excerpt: 'While fiscal consolidation remains imperative to anchor sovereign bond yields, an abrupt withdrawal of capital expenditure risks choking off the nascent private investment cycle.' What is the author's primary argument?", options: ["Debt reduction should be balanced carefully so as not to stall emerging private-sector investment.", "Sovereign bond yields are unrelated to government capital expenditure.", "Private investment has already reached full capacity.", "Governments must immediately halt all capital spending."], answer: 0, explanation: "The author advocates calibrated fiscal consolidation that protects nascent private investment.", subtag: "Editorial Usage" },
+            { q: "Fill in the blank: 'Rather than adopting a ______ approach that penalises minor procedural lapses, the regulator should foster a culture of voluntary compliance.'", options: ["conciliatory", "draconian", "ephemeral", "magnanimous"], answer: 1, explanation: "'Draconian' (excessively harsh) contrasts directly with fostering voluntary compliance.", subtag: "Editorial Usage" },
+            { q: "What does 'a tightrope walk' mean in: 'Holding rates steady was a tightrope walk between taming sticky inflation and preserving growth momentum'?", options: ["A reckless gamble without data", "A complete reversal of policy", "An easy bureaucratic formality", "A delicate situation requiring careful balance between two competing risks"], answer: 3, explanation: "'Tightrope walk' signifies delicately balancing two opposing risks.", subtag: "Editorial Usage" },
+            { q: "Choose the grammatically and idiomatically correct editorial sentence:", options: ["The proposed legislation aims at bridge the digital divide, thereby empowering rural entrepreneurs.", "The proposed legislation aims to bridging the digital divide, thereby empowering rural entrepreneurs.", "The proposed legislation aims to bridge the digital divide, thereby empowering rural entrepreneurs.", "The proposed legislation is aimed to bridging the digital divide, thereby empowering rural entrepreneurs."], answer: 2, explanation: "'Aim' takes either 'to + base verb' ('aims to bridge') or 'at + gerund' ('aims at bridging').", subtag: "Editorial Usage" },
+            { q: "Editorial excerpt: 'Judicial pendency cannot be remedied merely by increasing sanctioned judge strength; without process re-engineering and robust case-management protocols, additional benches will simply inherit the same systemic bottlenecks.' Which assumption underlies this claim?", options: ["Increasing judges worsens legal verdict quality.", "Procedural inefficiencies, rather than judicial shortages alone, drive case backlogs.", "Case-management software has failed everywhere.", "Sanctioned judge strength should be reduced."], answer: 1, explanation: "Claiming new benches inherit the same bottlenecks assumes procedural inefficiency is a core driver of pendency.", subtag: "Editorial Usage" }
+        ]
+    },
+    {
+        id: 'sp_science_20261223_elec_acids_nutr',
+        subjectId: 'science',
+        date: '2026-12-23',
+        topic: 'Electricity, Magnetism, Acids-Bases & Human Nutrition',
+        subtitle: 'Module 05 Science 15-Question Revision Sprint (Physics • Chemistry • Biology)',
+        difficulty: 'Standard',
+        recommendedMin: 14,
+        questions: [
+            { q: "Which set of properties is essential for an electric fuse wire?", options: ["Low resistance and high melting point", "High resistance and low melting point", "Low resistance and low melting point", "High resistance and high melting point"], answer: 1, explanation: "High resistance generates heat quickly (H=I²Rt) and low melting point breaks the circuit safely.", subtag: "Physics: Electricity & Magnetism" },
+            { q: "Inside a long current-carrying straight solenoid, the magnetic field lines are:", options: ["Concentric circles centered on the axis", "Diverging radially outward", "Parallel straight lines, indicating a uniform magnetic field", "Zero along the central axis"], answer: 2, explanation: "Parallel, equidistant lines indicate a uniform magnetic field inside a long solenoid.", subtag: "Physics: Electricity & Magnetism" },
+            { q: "A metallic wire of resistance R is stretched uniformly to double its original length at constant volume. What is its new resistance?", options: ["4R", "2R", "R/2", "R/4"], answer: 0, explanation: "Doubling length halves area (volume constant), so R' = ρ(2L)/(A/2) = 4R.", subtag: "Physics: Electricity & Magnetism" },
+            { q: "One kilowatt-hour (1 kWh) of electrical energy is equivalent to:", options: ["3.6 × 10⁵ Joules", "3.6 × 10⁶ Joules", "3.6 × 10⁴ Joules", "1.0 × 10⁶ Joules"], answer: 1, explanation: "1 kWh = 1000 W × 3600 s = 3.6 × 10⁶ Joules.", subtag: "Physics: Electricity & Magnetism" },
+            { q: "Which material is most suitable for making the core of an electromagnet?", options: ["Hard steel", "Copper", "Alnico", "Soft iron"], answer: 3, explanation: "Soft iron has high permeability and low retentivity, magnetizing and demagnetizing rapidly.", subtag: "Physics: Electricity & Magnetism" },
+            { q: "Which organic acid is predominantly present in tamarind and unripe grapes?", options: ["Tartaric acid", "Oxalic acid", "Citric acid", "Malic acid"], answer: 0, explanation: "Tamarind and unripe grapes naturally contain tartaric acid.", subtag: "Chemistry: Acids & Bases" },
+            { q: "Which compound is commonly known as 'Milk of Magnesia' and used as an antacid?", options: ["Magnesium carbonate", "Calcium hydroxide", "Magnesium hydroxide", "Sodium carbonate"], answer: 2, explanation: "Milk of Magnesia is Mg(OH)₂, a mild base neutralizing excess stomach HCl.", subtag: "Chemistry: Acids & Bases" },
+            { q: "Electrolysis of aqueous sodium chloride (brine) in the chlor-alkali process forms:", options: ["Sodium oxide, chlorine, and oxygen", "Sodium hydroxide, chlorine, and hydrogen", "Sodium carbonate, hydrogen, and oxygen", "Sodium bicarbonate and HCl"], answer: 1, explanation: "2NaCl + 2H₂O → 2NaOH + Cl₂ + H₂.", subtag: "Chemistry: Acids & Bases" },
+            { q: "Tooth enamel (calcium hydroxyapatite) starts corroding when mouth pH falls below:", options: ["7.0", "6.5", "6.0", "5.5"], answer: 3, explanation: "Below pH 5.5, bacterial acids begin dissolving calcium hydroxyapatite.", subtag: "Chemistry: Acids & Bases" },
+            { q: "Aqua regia consists of concentrated HCl and concentrated HNO₃ in the volume ratio:", options: ["3 : 1", "1 : 3", "2 : 1", "1 : 2"], answer: 0, explanation: "Aqua regia is freshly prepared in a 3:1 ratio of conc. HCl to conc. HNO₃.", subtag: "Chemistry: Acids & Bases" },
+            { q: "Which vitamin–deficiency pair is INCORRECTLY matched?", options: ["Vitamin A — Xerophthalmia", "Vitamin B1 — Beriberi", "Vitamin D — Osteomalacia", "Vitamin K — Pernicious anaemia"], answer: 3, explanation: "Pernicious anaemia is caused by Vitamin B12 deficiency; Vitamin K deficiency causes impaired clotting.", subtag: "Biology: Nutrition" },
+            { q: "Which metal atom lies at the center of the Vitamin B12 (cobalamin) molecule?", options: ["Iron", "Magnesium", "Cobalt", "Zinc"], answer: 2, explanation: "Vitamin B12 contains a central cobalt (Co) atom.", subtag: "Biology: Nutrition" },
+            { q: "Which enzyme in human saliva starts starch digestion into maltose?", options: ["Ptyalin (Salivary amylase)", "Pepsin", "Trypsin", "Lipase"], answer: 0, explanation: "Salivary amylase (ptyalin) initiates starch breakdown in the mouth.", subtag: "Biology: Nutrition" },
+            { q: "What is the primary role of bile juice in human digestion?", options: ["Digesting proteins into amino acids", "Emulsifying large fat globules and making chyme alkaline for pancreatic enzymes", "Converting glucose to glycogen in the stomach", "Secreting HCl in the small intestine"], answer: 1, explanation: "Bile salts emulsify fats and bicarbonate creates an alkaline medium for pancreatic enzymes.", subtag: "Biology: Nutrition" },
+            { q: "Kwashiorkor in young children is primarily caused by severe deficiency of:", options: ["Dietary fibre", "Iodine", "Proteins", "Vitamin C"], answer: 2, explanation: "Kwashiorkor results from severe protein malnutrition.", subtag: "Biology: Nutrition" }
+        ]
+    },
+    {
+        id: 'sp_math_20261222_time_work_pipes',
+        subjectId: 'mathematics',
+        date: '2026-12-22',
+        topic: 'Time & Work, Efficiency & Pipes-Cisterns',
+        subtitle: 'Day-2 Practice Set: 15 Just Previous Class + 5 Combined Topic Questions',
+        difficulty: 'CSAT / SSC',
+        recommendedMin: 25,
+        questions: [
+            { q: "A can complete a work in 12 days and B in 18 days. If they work together for 4 days, what fraction of work is left?", options: ["5/9", "1/3", "4/9", "2/9"], answer: 2, explanation: "Total=36; A=3, B=2; 4 days = 20 units; Left = 16/36 = 4/9.", subtag: "Previous Class (15 Qs)" },
+            { q: "A+B finish a work in 10 days, B+C in 15 days, C+A in 20 days. In how many days can C alone finish it?", options: ["60 days", "120 days", "90 days", "80 days"], answer: 1, explanation: "Total=60; A+B=6, B+C=4, C+A=3 ⇒ A+B+C=6.5 ⇒ C=0.5/day ⇒ 60/0.5 = 120 days.", subtag: "Previous Class (15 Qs)" },
+            { q: "A, B, C finish a task in 15, 20, 30 days. All start together; A leaves after 1 day and B leaves 3 days before completion. Total days taken?", options: ["13 days", "12 days", "14 days", "15 days"], answer: 0, explanation: "Total=60 (A=4,B=3,C=2). 4(1)+3(T-3)+2T=60 ⇒ 5T=65 ⇒ T=13 days.", subtag: "Previous Class (15 Qs)" },
+            { q: "A finishes a job in 16 days and B in 24 days. Working on alternate days starting with A, in how many days is it finished?", options: ["18 days", "19.5 days", "20 days", "19 days"], answer: 3, explanation: "Total=48 (A=3,B=2). 2-day cycle=5. 9 cycles (18d)=45 units. Day 19: A does remaining 3 units ⇒ 19 days.", subtag: "Previous Class (15 Qs)" },
+            { q: "A is 50% more efficient than B, and C is 20% less efficient than A. If A and B together finish in 12 days, how many days will C alone take?", options: ["20 days", "25 days", "24 days", "30 days"], answer: 1, explanation: "B=10, A=15, C=12. Total = 25×12 = 300. C alone = 300/12 = 25 days.", subtag: "Previous Class (15 Qs)" },
+            { q: "A is thrice as good a workman as B and finishes a job in 40 days less than B. Working together, how many days will they take?", options: ["12 days", "18 days", "15 days", "20 days"], answer: 2, explanation: "Time ratio 1:3 ⇒ diff 2 parts=40 ⇒ A=20d, B=60d. Together = (20×60)/80 = 15 days.", subtag: "Previous Class (15 Qs)" },
+            { q: "If 18 men working 8 hrs/day build a 120m wall in 10 days, how many men are needed to build a 180m wall in 12 days working 6 hrs/day?", options: ["30 men", "24 men", "27 men", "36 men"], answer: 0, explanation: "(18×10×8)/120 = (M×12×6)/180 ⇒ 12 = 0.4M ⇒ M = 30 men.", subtag: "Previous Class (15 Qs)" },
+            { q: "4 men or 6 women complete a work in 24 days. In how many days will 2 men and 9 women complete it?", options: ["10 days", "15 days", "16 days", "12 days"], answer: 3, explanation: "2M = 3W ⇒ 2M+9W = 12W (double of 6W) ⇒ 24/2 = 12 days.", subtag: "Previous Class (15 Qs)" },
+            { q: "4 men and 3 women finish a work in 20 days; 2 men and 3 women in 30 days. Days for 6 men and 3 women?", options: ["12 days", "15 days", "16 days", "18 days"], answer: 1, explanation: "20(4M+3W)=30(2M+3W) ⇒ M:W=3:2. Total=360. Rate(6M+3W)=24 ⇒ 360/24 = 15 days.", subtag: "Previous Class (15 Qs)" },
+            { q: "A contractor hires 50 men for a 60-day road project. After 40 days only half is done. How many extra men are needed to finish on time?", options: ["40 men", "60 men", "50 men", "100 men"], answer: 2, explanation: "Half work = 2000 man-days. Remaining 2000 man-days / 20 days = 100 men ⇒ 50 extra men.", subtag: "Previous Class (15 Qs)" },
+            { q: "Pipe A fills in 15h, B in 20h, waste pipe C empties in 30h. All opened together fill the tank in:", options: ["12 hours", "10 hours", "15 hours", "14 hours"], answer: 0, explanation: "Cap=60; Net = 4+3-2 = 5/hr ⇒ 60/5 = 12 hours.", subtag: "Previous Class (15 Qs)" },
+            { q: "A tap fills a cistern in 8h, but with a leak it takes 12h. In how many hours will the leak alone empty a full cistern?", options: ["16 hours", "20 hours", "18 hours", "24 hours"], answer: 3, explanation: "Cap=24; Tap=+3, Net=+2 ⇒ Leak=-1/hr ⇒ 24 hours.", subtag: "Previous Class (15 Qs)" },
+            { q: "Pipes A and B fill a tank in 24 min and 32 min. Both opened together; after how many minutes should B close so the tank fills in 18 min?", options: ["6 minutes", "8 minutes", "10 minutes", "12 minutes"], answer: 1, explanation: "Cap=96 (A=4,B=3). A runs 18 min = 72 units; B fills 24 units in 24/3 = 8 min.", subtag: "Previous Class (15 Qs)" },
+            { q: "Pipe A fills in 5h, B empties in 15h. Opened alternately for 1h each starting with A, when is the tank first full?", options: ["13 hours", "14 hours", "15 hours", "12 hours"], answer: 0, explanation: "Cap=15 (A=+3, B=-1). 6 cycles (12h)=12 units; 13th hr A adds 3 ⇒ 15 units in 13 hours.", subtag: "Previous Class (15 Qs)" },
+            { q: "Pipes A & B fill in 20 & 30 min; waste pipe C empties 10 L/min. Together all three fill in 24 min. Tank capacity?", options: ["180 litres", "200 litres", "240 litres", "300 litres"], answer: 2, explanation: "Cap=120 units (A=6, B=4, Net=5 ⇒ C=-5 units/min = 10 L/min ⇒ 1u=2L ⇒ 240 L).", subtag: "Previous Class (15 Qs)" },
+            { q: "A finishes in 15d, B in 20d. With C they finish in 6d for Rs. 4,800 total wage. What is C's share?", options: ["Rs. 1,200", "Rs. 1,600", "Rs. 1,920", "Rs. 1,440"], answer: 3, explanation: "Total=60 (A=4, B=3, A+B+C=10 ⇒ C=3). Share ratio 4:3:3 ⇒ C = (3/10)×4800 = Rs. 1,440.", subtag: "Combined Topic (5 Qs)" },
+            { q: "A (10d) and B (15d) take a Rs. 6,000 job. A works 4d, B works 3d, C finishes remainder in 4d. Difference between B's and C's share?", options: ["Rs. 900", "Rs. 1,200", "Rs. 1,500", "Rs. 1,800"], answer: 1, explanation: "Total=30 (A=3,B=2). Work: A=12, B=6, C=12 (2:1:2). B=1200, C=2400 ⇒ Diff = Rs. 1,200.", subtag: "Combined Topic (5 Qs)" },
+            { q: "Daily efficiency ratio Man:Woman:Child = 5:4:2. 4M, 5W, 10C earn Rs. 18,000 in 12 days. Daily wage of 1 woman?", options: ["Rs. 100", "Rs. 125", "Rs. 75", "Rs. 150"], answer: 0, explanation: "Group eff = 20+20+20 = 60/day. Daily wage = 18000/12 = 1500 ⇒ 1 eff unit = Rs. 25 ⇒ Woman (4) = Rs. 100.", subtag: "Combined Topic (5 Qs)" },
+            { q: "Flow rate ∝ diameter². Two pipes have diameters 2:3. If pipe A alone fills in 52 min, both together take:", options: ["18 minutes", "20 minutes", "16 minutes", "14 minutes"], answer: 2, explanation: "Rate ratio 4:9. Cap = 4×52 = 208. Combined rate = 13 ⇒ 208/13 = 16 min.", subtag: "Combined Topic (5 Qs)" },
+            { q: "6 skilled workers fill a reservoir in 16h; 8 apprentices in 24h. An electric pump equals 4 skilled + 4 apprentices. Hours for pump to fill 75%?", options: ["9 hours", "10 hours", "14 hours", "12 hours"], answer: 3, explanation: "96S=192A ⇒ S=2A. Cap=192. Pump=4(2)+4(1)=12/hr. 75% of 192 = 144 ⇒ 144/12 = 12 hours.", subtag: "Combined Topic (5 Qs)" }
+        ]
+    },
+    {
+        id: 'sp_personality_20261225_officer_eq',
+        subjectId: 'speaking_personality',
+        date: '2026-12-25',
+        topic: 'Officer Personality, Emotional Composure & Ethical Leadership',
+        subtitle: 'Module 04 Antigravity Personality Development 10-Question Scenario Assessment',
+        difficulty: 'UPSC Interview',
+        recommendedMin: 12,
+        questions: [
+            { q: "During a UPSC Personality Test, a board member abruptly interrupts your answer and calls it 'completely detached from rural reality.' What shows highest composure?", options: ["Raise your voice and cite five statistics to prove them wrong.", "Pause briefly, acknowledge their emphasis on ground realities calmly, and illustrate your point with one concise practical field example.", "Abandon your position immediately and agree completely to avoid confrontation.", "Stay silent and ask the chairperson to change the topic."], answer: 1, explanation: "Poise under stress combines calm acknowledgment with grounded reasoning—neither defensive nor sycophantic.", subtag: "Emotional Composure" },
+            { q: "As a probationary BDO, your senior routinely delays signing beneficiary cheques unless middlemen 'follow up.' Best ethical action?", options: ["Leak files anonymously to journalists.", "Ignore it to protect your annual appraisal.", "Maintain transparent digital file tracking, clear files strictly on merit within your authority, and formally escalate documented delays via vigilance channels.", "Confront the senior angrily in a public meeting."], answer: 2, explanation: "Ethical leadership pairs moral courage with institutional discipline and documented formal escalation.", subtag: "Ethical Leadership" },
+            { q: "Briefing angry commuters after a sudden metro shutdown during peak hours, what reflects officer-like demeanor?", options: ["Maintain open posture, state the exact reason clearly, outline shuttle alternatives immediately, and give a realistic restoration timeline.", "Use heavy technical jargon so commuters stop asking questions.", "Promise restoration in 10 minutes despite a 1-hour estimate just to disperse the crowd.", "Avoid eye contact and delegate announcements to a junior guard."], answer: 0, explanation: "Credible crisis communication relies on honesty, empathy, actionable alternatives, and realistic timelines.", subtag: "Communication & Demeanor" },
+            { q: "Leading an election control room when two false EVM malfunction rumours go viral and party agents call anxiously, how should you respond?", options: ["Switch off your phone for an hour.", "Threaten callers with arrest before verifying facts.", "Halt voting across all booths immediately.", "Delegate rapid booth verification to sector magistrates, stay calm on calls, and issue factual verified updates."], answer: 3, explanation: "High EQ combines self-regulation with rapid factual verification and steady authority.", subtag: "Emotional Composure" },
+            { q: "A close college friend asks for non-public land-acquisition alignment details so his family can buy adjacent plots. How should you respond?", options: ["Share general verbal hints with no paper trail.", "Refuse firmly, explain official confidentiality and insider-abuse rules, and recuse yourself if any conflict of interest arises.", "Tell him after drafting if he promises secrecy.", "Ask him to route the request through another colleague."], answer: 1, explanation: "Public office is a fiduciary trust; refusing confidential leaks and recusing from conflicts uphold integrity.", subtag: "Ethical Leadership" },
+            { q: "In a review meeting, a soft-spoken junior colleague is repeatedly talked over by louder peers while trying to share a critical safety observation. Mature leadership action?", options: ["Wait until after the meeting to ask her to email privately.", "Harshly reprimand the louder peers in front of everyone.", "Politely pause crosstalk, invite the junior colleague by name to finish her observation, and integrate it into the decision.", "Interrupt everyone and guess what she meant."], answer: 2, explanation: "Inclusive leadership creates psychological safety respectfully without humiliating others.", subtag: "Communication & Demeanor" },
+            { q: "A welfare scheme misses its quarterly target by 12% because field staff refused to skip genuine verification checks. Senior leadership is displeased. Right stance?", options: ["Own the 12% shortfall transparently, present genuine verification bottlenecks, and propose corrective outreach camps rather than fudging numbers.", "Tell operators to mark pending applications complete.", "Blame junior clerks in your review note.", "Waive all eligibility checks for a week."], answer: 0, explanation: "Accountability means owning outcomes honestly, protecting ethical staff, and fixing bottlenecks.", subtag: "Ethical Leadership" },
+            { q: "After a harsh performance review despite months of overtime, you feel angry and humiliated. Most emotionally intelligent first step?", options: ["Send an immediate angry rebuttal email.", "Vent openly to subordinates for sympathy.", "Thank the superior for feedback, request a brief follow-up after 24 hours to cool down, and ask for specific observable examples to act upon.", "Silently withdraw effort next month."], answer: 2, explanation: "Pausing before reacting prevents defensive escalation and converts tough feedback into growth.", subtag: "Emotional Composure" },
+            { q: "Asked in an interview about an obscure bilateral treaty's exact year which you do not recall, what shows optimal candour?", options: ["Guess a plausible year confidently and talk fast around it.", "Claim the treaty is outdated and irrelevant.", "Apologise profusely three times while looking down.", "State politely and directly that you don't recall the exact year, share broader context if certain, and offer to read up on it."], answer: 3, explanation: "Calm intellectual honesty without bluffing or fluster is prized in officer selection.", subtag: "Communication & Demeanor" },
+            { q: "Inspecting a government hospital, you see an elderly labourer turned away from emergency triage for lacking address proof despite a free emergency-stabilisation rule. First action?", options: ["Order a 30-day inquiry committee before acting.", "Ensure the patient receives immediate emergency medical attention first, then counsel duty staff on the statutory mandate and audit triage compliance.", "Advise him to visit a private clinic.", "Fine the clerk on the spot without checking SOP clarity."], answer: 1, explanation: "Compassionate public leadership secures immediate life-saving care first, then enforces compliance.", subtag: "Ethical Leadership" }
+        ]
+    },
+    {
+        id: 'sp_reasoning_20261223_blood_dir_seat',
+        subjectId: 'reasoning',
+        date: '2026-12-23',
+        topic: 'Blood Relations, Direction Sense & Seating Arrangement',
+        subtitle: 'Day-2 Practice Set: 15 Just Previous Class + 5 Combined Topic Questions',
+        difficulty: 'CSAT / SSC',
+        recommendedMin: 22,
+        questions: [
+            { q: "Pointing to a photograph of a man, Ananya said, 'His mother's only daughter is my mother.' How is the man related to Ananya?", options: ["Father", "Brother", "Maternal Uncle", "Cousin"], answer: 2, explanation: "His mother's only daughter is his sister = Ananya's mother ⇒ The man is Ananya's Maternal Uncle.", subtag: "Previous Class (15 Qs)" },
+            { q: "If A+B = A is father of B, A-B = sister, A×B = husband, A÷B = mother, which expression shows 'P is the maternal grandmother of S'?", options: ["P ÷ Q + R - S", "P ÷ Q ÷ R - S", "P + Q ÷ R - S", "P ÷ Q × R ÷ S"], answer: 1, explanation: "P ÷ Q (P mother of Q), Q ÷ R (Q mother of R), R - S (R sister of S) ⇒ Q is S's mother, so P is maternal grandmother of S.", subtag: "Previous Class (15 Qs)" },
+            { q: "In a family of 6 (A–F) with 2 married couples: D is grandmother of A & mother of B; C is wife of B & mother of F; A is brother of F; F is granddaughter of E. How is E related to B?", options: ["Father", "Brother", "Father-in-law", "Uncle"], answer: 0, explanation: "B & C are couple 1 with children A, F. Remaining D (female, B's mother) & E form couple 2 ⇒ E is B's Father.", subtag: "Previous Class (15 Qs)" },
+            { q: "Introducing a boy, Rajesh said, 'He is the son of the only daughter of my father's mother.' How is the boy related to Rajesh?", options: ["Brother", "Nephew", "Cousin", "Son"], answer: 2, explanation: "Only daughter of Rajesh's paternal grandmother = Rajesh's paternal aunt. Her son is Rajesh's Cousin.", subtag: "Previous Class (15 Qs)" },
+            { q: "Family of 6 (A–F): C is sister of F, E is mother of C, B is brother of E's husband, D is father of A and grandfather of F. There are 2 fathers, 3 brothers, 1 mother. How is F related to B?", options: ["Son", "Nephew", "Brother", "Cousin"], answer: 1, explanation: "D is father of A; A is E's husband & father of C, F. B is A's brother. To have 3 brothers (A, B, F), F is male ⇒ F is B's Nephew.", subtag: "Previous Class (15 Qs)" },
+            { q: "If P×Q = brother, P+Q = mother, P-Q = sister, P÷Q = father, how is M related to Q in 'M ÷ N × O - P + Q'?", options: ["Paternal Grandfather", "Maternal Grandfather", "Father", "Maternal Uncle"], answer: 1, explanation: "M is father of N, O, P; P is mother of Q ⇒ M is Maternal Grandfather of Q.", subtag: "Previous Class (15 Qs)" },
+            { q: "Seven members (P–V): P is son of Q (not mother); R & Q married; S is brother of Q; T is daughter of R; U is brother of P; V is daughter of S. How many females?", options: ["2", "3", "4", "Cannot be determined"], answer: 1, explanation: "Females are R, T, V (3); males are Q, P, S, U (4).", subtag: "Previous Class (15 Qs)" },
+            { q: "Pointing to a portrait, Vikram said, 'She is the daughter-in-law of the paternal grandmother of my father's only son.' If Vikram's father has no brothers, who is she to Vikram?", options: ["Sister", "Aunt", "Mother", "Wife"], answer: 2, explanation: "Father's only son = Vikram; his paternal grandmother's daughter-in-law (with no uncles) = Vikram's Mother.", subtag: "Previous Class (15 Qs)" },
+            { q: "A man walks 12 km North, then 8 km South, then 3 km East. Distance & direction from start?", options: ["5 km, North-East", "7 km, North-East", "5 km, South-East", "11 km, North-West"], answer: 0, explanation: "Net 4 km North & 3 km East ⇒ √(3²+4²) = 5 km North-East.", subtag: "Previous Class (15 Qs)" },
+            { q: "Priya walks 15 m West from A, turns right 10 m, turns left 5 m, turns left 10 m to B. Distance AB & direction of A from B?", options: ["20 m, West", "20 m, East", "10 m, East", "25 m, West"], answer: 1, explanation: "B is at (-20, 0) from A(0, 0). Distance = 20 m, and A is East of B.", subtag: "Previous Class (15 Qs)" },
+            { q: "One morning after sunrise, Amit and Bharat face each other. Bharat's shadow falls exactly to his left. Which direction is Amit facing?", options: ["North", "South", "East", "West"], answer: 1, explanation: "Morning shadow falls West. West is to Bharat's left ⇒ Bharat faces North ⇒ Amit faces South.", subtag: "Previous Class (15 Qs)" },
+            { q: "Rohan faces North-West, turns 90° clockwise, then 180° anticlockwise, then 45° clockwise. Now facing?", options: ["South-West", "West", "South", "North-East"], answer: 1, explanation: "Net = +90 - 180 + 45 = -45° (45° anticlockwise from NW) = West.", subtag: "Previous Class (15 Qs)" },
+            { q: "At 12 noon, a clock's minute hand points North-East. Where does its hour hand point at 1:30 PM?", options: ["North", "East", "South-East", "South"], answer: 1, explanation: "Clock rotated +45° CW. At 1:30 PM, hour hand is 45° CW from 12 ⇒ 45° + 45° = 90° = East.", subtag: "Previous Class (15 Qs)" },
+            { q: "P is 8m East of Q; R is 6m North of P; S is 4m West of R; T is 9m South of S. Shortest distance QT?", options: ["5 m", "6 m", "7 m", "8 m"], answer: 0, explanation: "Q(0,0) → P(8,0) → R(8,6) → S(4,6) → T(4,-3). QT = √(4²+(-3)²) = 5 m.", subtag: "Previous Class (15 Qs)" },
+            { q: "If South-East becomes North and North-East becomes West, what will West become?", options: ["North-East", "South-East", "North-West", "South-West"], answer: 1, explanation: "Each direction shifts 135° anticlockwise: West (270°) - 135° = 135° = South-East.", subtag: "Previous Class (15 Qs)" },
+            { q: "Six friends A–F sit in a row facing North: C is between A and E; D is not at any end; B is immediate right of E; D is 3rd left of E; F is at an end. Who sits immediately right of D?", options: ["A", "C", "F", "E"], answer: 0, explanation: "Order left-to-right: F, D, A, C, E, B ⇒ A sits immediately right of D.", subtag: "Combined Topic (5 Qs)" },
+            { q: "Six persons P–U sit around a circle facing centre: P opposite T; Q immediate right of P; S 2nd right of T; R not adjacent to Q. Who sits immediate left of R?", options: ["T", "S", "U", "P"], answer: 0, explanation: "Clock positions: T(12), U(2), Q(4), P(6), S(8), R(10). Immediate left (CW) of R(10) is T(12).", subtag: "Combined Topic (5 Qs)" },
+            { q: "In a row facing North, Rahul is 14th from left and Mohit is 19th from right. After interchanging, Rahul becomes 23rd from left. Total students & Mohit's new rank from right?", options: ["41 students; 28th from right", "42 students; 28th from right", "41 students; 27th from right", "40 students; 29th from right"], answer: 0, explanation: "Total = 23+19-1 = 41. Mohit takes 14th from left = 41-14+1 = 28th from right.", subtag: "Combined Topic (5 Qs)" },
+            { q: "Five friends A–E scored different marks. B scored more than only E. D scored more than A, but less than C. Who scored second highest?", options: ["A", "C", "D", "B"], answer: 2, explanation: "Order: C > D > A > B > E ⇒ Second highest is D.", subtag: "Combined Topic (5 Qs)" },
+            { q: "Two parallel rows of 4 facing each other: Row 1 (A,B,C,D facing South), Row 2 (P,Q,R,S facing North). C is at extreme right of Row 1; A is 2nd left of D; person facing A sits immediate right of P; Q is at an end with S immediate right of Q. Who faces B?", options: ["P", "Q", "R", "S"], answer: 0, explanation: "West-to-East: Row 1 = C, D, B, A; Row 2 = Q, S, P, R ⇒ P faces B.", subtag: "Combined Topic (5 Qs)" }
+        ]
+    },
+    {
+        id: 'sp_cse_cap_20261224_economy_rbi',
+        subjectId: 'cse_cap',
+        date: '2026-12-24',
+        topic: 'Indian Economy, RBI Monetary Policy, Budget & Global Bodies',
+        subtitle: 'Module 02 CSE Foundation & CAP 15-Question UPSC Prelims Economy Set',
+        difficulty: 'UPSC Prelims',
+        recommendedMin: 18,
+        questions: [
+            { q: "Regarding the Monetary Policy Committee (MPC) in India:\n1. Statutory body under the RBI Act, 1934.\n2. Six-member committee where RBI Governor holds a casting vote.\n3. Decisions are binding on RBI and it must meet at least 4 times a year.\nWhich statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], answer: 3, explanation: "All three statements accurately reflect Sections 45ZB & 45ZI of the RBI Act, 1934.", subtag: "Monetary Policy" },
+            { q: "Regarding the Standing Deposit Facility (SDF):\n1. Requires no government securities collateral from RBI.\n2. Eligible for CRR maintenance by scheduled commercial banks.\n3. Serves as the floor of the LAF corridor.\nWhich statements are correct?", options: ["1 and 2 only", "1 and 3 only", "2 and 3 only", "1, 2 and 3"], answer: 1, explanation: "SDF balances qualify for SLR maintenance, NOT CRR. Statements 1 & 3 are correct.", subtag: "Monetary Policy" },
+            { q: "Under Flexible Inflation Targeting (FIT), RBI fails its inflation target if:", options: ["WPI exceeds 6% for 2 quarters.", "Average CPI-Combined stays above 6% or below 2% for any 3 consecutive quarters.", "Core inflation exceeds 4% for 4 quarters.", "CPI deviates from 4% in any single year."], answer: 1, explanation: "Under Section 45ZN, breach of 4% ± 2% CPI-Combined for 3 consecutive quarters constitutes failure.", subtag: "Monetary Policy" },
+            { q: "Which factor leads to an INCREASE in the money multiplier?\n1. Increase in CRR\n2. Increase in banking habits & digital payments\n3. Increase in SLR\n4. Increase in currency-to-deposit ratio", options: ["1 and 3 only", "2 only", "2 and 4 only", "1, 2 and 4 only"], answer: 1, explanation: "Wider banking & digital payments lower the currency-to-deposit ratio (c), raising the money multiplier m=(1+c)/(c+r).", subtag: "Monetary Policy" },
+            { q: "Regarding External Benchmark Lending Rate (EBLR):\n1. New floating retail & MSE loans must link to an external benchmark.\n2. Banks can use RBI Repo Rate or 3M/6M GoI T-Bill yields.\n3. Interest rate under EBLR must be reset only once a year.\nWhich statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], answer: 0, explanation: "Under EBLR, interest rates must be reset at least once every 3 months (not once a year). Statements 1 & 2 are correct.", subtag: "Monetary Policy" },
+            { q: "Regarding Union Budget fiscal indicators:\n1. Primary Deficit = Fiscal Deficit minus Interest Payments.\n2. Effective Revenue Deficit = Revenue Deficit minus grants to States for creating capital assets.\n3. Zero Primary Deficit means borrowing solely covers past interest payments.\nWhich statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], answer: 3, explanation: "All three fiscal definitions are accurate.", subtag: "Fiscal Policy & Budget" },
+            { q: "Regarding the FRBM Act, 2003 (as amended):\n1. Escape clause allows deviation for national security, war, calamity, or severe agricultural collapse.\n2. N.K. Singh Committee capped escape-clause deviation at 0.5% of GDP per year.\n3. Government must lay Macro-economic Framework, Medium-Term Fiscal Policy & Fiscal Policy Strategy Statements before Parliament.\nWhich statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], answer: 3, explanation: "All three statements accurately state FRBM Act Sections 3 & 4.", subtag: "Fiscal Policy & Budget" },
+            { q: "Which are classified as 'Capital Receipts' in the Union Budget?\n1. Recoveries of loans & advances\n2. Disinvestment proceeds from CPSEs\n3. Grants from foreign governments\n4. Market borrowings via G-Secs & T-Bills", options: ["1 and 2 only", "1, 2 and 4 only", "2, 3 and 4 only", "1, 2, 3 and 4"], answer: 1, explanation: "Foreign grants are Non-Tax Revenue Receipts; items 1, 2, and 4 are Capital Receipts.", subtag: "Fiscal Policy & Budget" },
+            { q: "Regarding the GST Council:\n1. Constitutional body under Article 279A.\n2. Centre has 1/3rd voting weightage and States combined have 2/3rd.\n3. Decisions require a two-thirds majority of weighted votes cast.\nWhich statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], answer: 0, explanation: "GST Council decisions require a three-fourths (75%) majority, not two-thirds. Statements 1 & 2 are correct.", subtag: "Fiscal Policy & Budget" },
+            { q: "Regarding Ways and Means Advances (WMA):\n1. Temporary RBI liquidity facility bridging government cash-flow mismatches.\n2. Subject to pre-agreed limits at interest linked to Repo Rate.\n3. State Special Drawing Facility (SDF) is backed by GoI securities/T-Bills collateral.\nWhich statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], answer: 3, explanation: "All three statements accurately describe WMA and State SDF.", subtag: "Fiscal Policy & Budget" },
+            { q: "Regarding IMF Special Drawing Rights (SDRs):\n1. International reserve asset, not a currency or claim on IMF.\n2. Basket of 5 currencies: USD, EUR, CNY, JPY, GBP.\n3. General allocations follow member IMF quotas.\nWhich statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], answer: 3, explanation: "All three statements about IMF SDRs are correct.", subtag: "International Institutions" },
+            { q: "Of the 5 World Bank Group institutions (1. IBRD, 2. IDA, 3. IFC, 4. MIGA, 5. ICSID), India is a member of:", options: ["1, 2 and 3 only", "1, 2, 3 and 4 only", "1, 3, 4 and 5 only", "1, 2, 3, 4 and 5"], answer: 1, explanation: "India is a member of IBRD, IDA, IFC, and MIGA, but NOT ICSID.", subtag: "International Institutions" },
+            { q: "WTO Agreement on Agriculture subsidy boxes:\n1. Amber Box : Trade-distorting support subject to reduction\n2. Blue Box : Production-limiting programmes exempt from caps\n3. Green Box : Non/minimally trade-distorting (R&D, pest control)\nHow many pairs are correctly matched?", options: ["Only one", "Only two", "All three", "None"], answer: 2, explanation: "All three WTO agricultural subsidy boxes are accurately matched.", subtag: "International Institutions" },
+            { q: "Regarding AIIB and NDB:\n1. India is a founding member of both and 2nd largest shareholder in AIIB.\n2. NDB founding members hold equal voting shares, unlike AIIB's capital-weighted voting.\n3. Both restrict membership solely to Asian nations.\nWhich statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], answer: 0, explanation: "Both AIIB and NDB include non-Asian members. Statements 1 & 2 are correct.", subtag: "International Institutions" },
+            { q: "Regarding BIS and Basel III in India:\n1. RBI is a member of BIS.\n2. RBI mandates 9% minimum CRAR (excluding CCB) vs. 8% global Basel III floor.\n3. BCBS has supranational legal power to fine commercial banks directly.\nWhich statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], answer: 0, explanation: "BCBS issues standards implemented by national regulators and has no supranational fining authority. Statements 1 & 2 are correct.", subtag: "International Institutions" }
         ]
     }
 ];
