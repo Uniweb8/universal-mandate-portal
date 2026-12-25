@@ -1,0 +1,407 @@
+/* ==========================================================================
+   14-subject-code.css — Pure Minimalist Black & White Printable PDF Document
+   for Subject Code of Conduct (Zero Flashy Colors Inside the Code Document)
+   ========================================================================== */
+
+.sc-doc-shell {
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+.sc-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.sc-index-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+}
+
+.sc-index-btn {
+    background: #FFFFFF;
+    color: #111111;
+    border: 1px solid #94A3B8;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+.sc-index-btn:hover {
+    background: #F1F5F9;
+    border-color: #111111;
+}
+
+/* PURE BLACK & WHITE A4 PDF DOCUMENT SHEET */
+.sc-bw-paper {
+    background: #FFFFFF;
+    color: #111111;
+    border: 1.5px solid #111111;
+    border-radius: 2px;
+    padding: 36px 40px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    font-family: var(--font-sans);
+    line-height: 1.58;
+}
+
+.sc-bw-header {
+    text-align: center;
+    border-bottom: 2px solid #111111;
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+}
+
+.sc-bw-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #333333;
+    margin-bottom: 4px;
+}
+
+.sc-bw-title {
+    font-size: 1.52rem;
+    font-weight: 800;
+    color: #000000;
+    letter-spacing: 0.02em;
+    margin: 0;
+}
+
+.sc-bw-subtitle {
+    font-size: 0.84rem;
+    color: #333333;
+    margin-top: 6px;
+    font-weight: 500;
+}
+
+.sc-bw-meta-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 0.74rem;
+    color: #222222;
+    font-weight: 600;
+}
+
+.sc-bw-section {
+    margin-bottom: 26px;
+    page-break-inside: auto;
+}
+
+.sc-bw-part-heading {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #000000;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1.5px solid #111111;
+    padding-bottom: 5px;
+    margin: 0 0 14px 0;
+}
+
+/* B&W Summary Table */
+.sc-bw-table-wrap {
+    overflow-x: auto;
+    margin-bottom: 10px;
+}
+
+.sc-bw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    color: #111111;
+}
+
+.sc-bw-table th,
+.sc-bw-table td {
+    border: 1px solid #222222;
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.sc-bw-table th {
+    background: #F4F4F5;
+    font-weight: 800;
+    color: #000000;
+}
+
+.sc-bw-table tfoot td {
+    background: #FAFAFA;
+    font-weight: 800;
+}
+
+/* Module Block */
+.sc-bw-module {
+    border: 1px solid #222222;
+    margin-bottom: 18px;
+    padding: 16px 18px;
+    background: #FFFFFF;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.sc-bw-module-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid #111111;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+
+.sc-bw-module-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #000000;
+    margin: 0;
+}
+
+.sc-bw-module-meta {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #222222;
+    border: 1px solid #222222;
+    padding: 2px 8px;
+    background: #FAFAFA;
+}
+
+/* Category Columns / Stack */
+.sc-bw-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sc-bw-cat-block {
+    padding-left: 12px;
+    border-left: 2px solid #111111;
+}
+
+.sc-bw-cat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sc-bw-cat-name {
+    font-size: 0.89rem;
+    font-weight: 800;
+    color: #000000;
+}
+
+.sc-bw-cat-time {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #333333;
+}
+
+.sc-bw-arrow-divider {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 5px 0 6px 2px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #222222;
+    letter-spacing: 0.02em;
+}
+
+.sc-bw-arrow-glyph {
+    font-size: 0.95rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.sc-bw-steps-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 12px;
+}
+
+.sc-bw-steps-list li {
+    font-size: 0.83rem;
+    color: #1A1A1A;
+    margin-bottom: 3px;
+}
+
+.sc-bw-roman {
+    display: inline-block;
+    min-width: 28px;
+    font-weight: 700;
+    color: #000000;
+}
+
+.sc-bw-subbranch {
+    margin: 4px 0 4px 28px;
+    padding-left: 10px;
+    border-left: 1px dashed #444444;
+    font-size: 0.8rem;
+    color: #222222;
+}
+
+.sc-bw-day-group {
+    margin-top: 6px;
+    padding: 7px 10px;
+    border: 1px solid #CCCCCC;
+    background: #FCFCFC;
+}
+
+.sc-bw-day-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #000000;
+    margin-bottom: 4px;
+    text-decoration: underline;
+}
+
+/* Revision & Goal Boxes (Strict B&W) */
+.sc-bw-rule-box {
+    border: 1.5px solid #111111;
+    padding: 15px 18px;
+    margin-bottom: 12px;
+    background: #FFFFFF;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.sc-bw-rule-box h4 {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #000000;
+    margin: 0 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.sc-bw-rule-box p {
+    font-size: 0.84rem;
+    color: #1A1A1A;
+    margin: 0 0 8px 0;
+}
+
+.sc-bw-rule-box ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.83rem;
+    color: #1A1A1A;
+}
+
+.sc-bw-rule-box li {
+    margin-bottom: 4px;
+}
+
+.sc-bw-war-banner {
+    border: 2px solid #000000;
+    padding: 18px 20px;
+    background: #FFFFFF;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.sc-bw-war-title {
+    font-size: 1rem;
+    font-weight: 900;
+    color: #000000;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1.5px solid #000000;
+    padding-bottom: 6px;
+    margin: 0 0 10px 0;
+}
+
+.sc-bw-trigger-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0 12px 0;
+}
+
+.sc-bw-trigger-item {
+    border: 1px solid #222222;
+    padding: 8px 10px;
+    font-size: 0.81rem;
+    color: #111111;
+    background: #FAFAFA;
+}
+
+.sc-bw-doc-footer {
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1.5px solid #111111;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.74rem;
+    color: #333333;
+}
+
+/* Inline Amendment / Editor Panel (Hidden on Print) */
+.sc-amend-drawer {
+    background: #FFFFFF;
+    border: 1.5px solid #111111;
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+}
+
+.sc-amend-drawer h3 {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #111111;
+    margin: 0 0 6px 0;
+}
+
+.sc-amend-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+    .sc-bw-paper {
+        padding: 20px 16px;
+    }
+    .sc-bw-trigger-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    .sc-doc-shell {
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+    .sc-bw-paper {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+    .sc-toolbar,
+    .sc-index-bar,
+    .sc-amend-drawer {
+        display: none !important;
+    }
+}

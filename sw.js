@@ -4,7 +4,7 @@
    seamless offline fallback when internet is unavailable).
    ========================================================================== */
 
-const CACHE_NAME = 'universal-mandate-pwa-v7.9.6';
+const CACHE_NAME = 'universal-mandate-pwa-v8.0';
 const CORE_ASSETS = [
     './',
     './index.html',
@@ -23,7 +23,9 @@ const CORE_ASSETS = [
     './css/10-financial-discipline.css',
     './css/11-auth-security.css',
     './css/12-admin-register-bank.css',
-    './css/13-supreme-constitution.css'
+    './css/13-supreme-constitution.css',
+    './css/14-subject-code.css',
+    './css/15-satyamev-plus.css'
 ];
 
 self.addEventListener('install', event => {

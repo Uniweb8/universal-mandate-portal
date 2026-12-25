@@ -142,6 +142,12 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 <span class="material-symbols-outlined">arrow_back</span> Home
             </button>
             <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('subject_code')" title="Open Printable Subject Code of Conduct">
+                    <span class="material-symbols-outlined">menu_book</span> Subject Code
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('goals_revision')" title="Synchronized Short/Long-Term Goals & Revision Modules">
+                    <span class="material-symbols-outlined">track_changes</span> Goals &amp; Revision
+                </button>
                 <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openDailyReportAnalyticsPage('${dateStr}')">
                     <span class="material-symbols-outlined">analytics</span> Daily Report Analytics
                 </button>
@@ -576,7 +582,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 </div>
             </div>
 
-            <div class="admin-section-label" style="margin:14px 0 8px 2px;">Study Modules (1 to 5) — 85% (Pure Study ~9 hrs 45 min • Min Pass: 40%)</div>`;
+            <div class="admin-section-label" style="margin:14px 0 8px 2px;">Study Modules (1 to 5) — 85% (Pure Study ~11 hrs 50 min • Min Pass: 40%)</div>`;
         }
 
         // STRUCTURED MULTI-SECTION STUDY MODULES (01 English & Newspaper, 02 StudyIQ P2I, 04 Deep Self-Study)
@@ -1016,7 +1022,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         return `
                         ${missingPapersCount > 0 ? `
                         <div style="margin-bottom:8px; padding:7px 11px; border-radius:8px; background:var(--crimson-soft); border:1px solid var(--crimson-border); font-size:0.75rem; font-weight:700; color:var(--crimson); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                            <span>⚠ Paper Selection Mandatory: Choose UPSC Paper (or Custom Paper) for ${missingPapersCount} question(s) to credit Answer Writing (+10%).</span>
+                            <span>⚠ Paper Selection Mandatory: Choose UPSC Paper (or Custom Paper) for ${missingPapersCount} question(s) to credit Answer Writing (+8%).</span>
                         </div>` : ''}
                         <div class="data-table-wrap" style="margin-bottom:10px;">
                             <table class="clean-data-table">
@@ -1763,15 +1769,17 @@ function toggleAnswerWritingUnit(dateStr, unitId, isModal) {
     const writingOn = turnOn && papersOk;
     rep.checks['aw_writing'] = writingOn;
     rep.checks['aw_interview'] = turnOn;
+    rep.checks['aw_personality'] = turnOn;
     rep.checks[unitId] = writingOn && turnOn;
     rep.answerWriting.completed = writingOn;
     if (typeof recordActivityTimestamp === 'function') {
-        recordActivityTimestamp(rep, 'aw_writing', unitId, unit ? unit.title : 'Answer Writing', 'Answer Writing (Own English Words)', writingOn ? 10 : 0, writingOn);
-        recordActivityTimestamp(rep, 'aw_interview', unitId, unit ? unit.title : 'Answer Writing', 'Interview Spoken / Opinion Diary', turnOn ? 5 : 0, turnOn);
+        recordActivityTimestamp(rep, 'aw_writing', unitId, unit ? unit.title : 'Answer Writing + Interview Practice', 'Answer Writing', writingOn ? 8 : 0, writingOn);
+        recordActivityTimestamp(rep, 'aw_interview', unitId, unit ? unit.title : 'Answer Writing + Interview Practice', 'Interview Practice', turnOn ? 4 : 0, turnOn);
+        recordActivityTimestamp(rep, 'aw_personality', unitId, unit ? unit.title : 'Answer Writing + Interview Practice', 'Personality Development', turnOn ? 3 : 0, turnOn);
     }
     saveDB(false);
     if (turnOn && !papersOk) {
-        showToast('Select mandatory UPSC Paper (or Custom Paper) for each question to credit Answer Writing (+10%)!');
+        showToast('Select mandatory UPSC Paper (or Custom Paper) for each question to credit Answer Writing (+8%)!');
         renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
         return;
     }
@@ -1826,7 +1834,7 @@ function toggleCheckItem(dateStr, checkId, isModal) {
                 rep.checks['aw_writing'] = false;
                 rep.answerWriting.completed = false;
                 saveDB(false);
-                showToast('Select mandatory UPSC Paper for Q1 to complete Answer Writing (+10%)!');
+                showToast('Select mandatory UPSC Paper for Q1 to complete Answer Writing (+8%)!');
                 renderDailyReportPage(getActiveReportContainer(isModal), dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
                 return;
             }
@@ -2023,10 +2031,12 @@ function markAllUnits(dateStr, state, isModal) {
             rep.checks[unit.id] = state;
             rep.checks['aw_writing'] = state;
             rep.checks['aw_interview'] = state;
+            rep.checks['aw_personality'] = state;
             rep.answerWriting.completed = state;
             if (typeof recordActivityTimestamp === 'function') {
-                recordActivityTimestamp(rep, 'aw_writing', unit.id, unit.title, 'Answer Writing', 10, state);
-                recordActivityTimestamp(rep, 'aw_interview', unit.id, unit.title, 'Interview Spoken / Opinion Diary', 5, state);
+                recordActivityTimestamp(rep, 'aw_writing', unit.id, unit.title, 'Answer Writing', 8, state);
+                recordActivityTimestamp(rep, 'aw_interview', unit.id, unit.title, 'Interview Practice', 4, state);
+                recordActivityTimestamp(rep, 'aw_personality', unit.id, unit.title, 'Personality Development', 3, state);
             }
             if (state && rep.answerWriting.questionCount === 0) ensureAnswerWritingQuestionsCount(rep.answerWriting, 1);
         } else if (unit.subItems) {

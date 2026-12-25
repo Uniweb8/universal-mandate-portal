@@ -65,6 +65,12 @@
             <span class="material-symbols-outlined">analytics</span> Telemetry &amp; Boards
         </span>
         <div class="quick-tools-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="renderTab('subject_code')" title="Open Printable B&amp;W Subject Code of Conduct">
+                <span class="material-symbols-outlined">menu_book</span> Subject Code
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="renderTab('goals_revision')" title="Short/Long-Term Goals &amp; Weekly/Monthly Revision Sync">
+                <span class="material-symbols-outlined">track_changes</span> Goals &amp; Revision
+            </button>
             <button type="button" class="btn btn-soft-indigo btn-sm" onclick="openDailyReportAnalyticsPage(TODAY_STR)">
                 <span class="material-symbols-outlined">analytics</span> Daily Report Analytics
             </button>
@@ -129,5 +135,25 @@
             <span class="material-symbols-outlined inst-big-icon">satellite_alt</span>
             <span class="inst-btn-label">IIRS Portal</span>
         </button>
+    </div>
+
+    <!-- BOTTOM DEDICATED QUIZ PORTAL LAUNCHER: SATYAMEV PLUS (LIGHT THEME) -->
+    <div class="home-satyamev-launcher" onclick="renderTab('satyamev_plus')" role="button" tabindex="0"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();renderTab('satyamev_plus');}"
+         title="Open Satyamev Plus — Subject-Tagged Practice Quizzes, Graphs &amp; Practice Register">
+        <div class="hsl-left">
+            <div class="hsl-badge-icon">
+                <span class="material-symbols-outlined">quiz</span>
+            </div>
+            <div>
+                <span class="mono-pill" style="background:#DBEAFE; color:#1D4ED8; border-color:#93C5FD; font-size:0.65rem;">PRACTICE QUIZ ARENA • LINKED TO SUBJECT CODE</span>
+                <h2 class="hsl-title">Satyamev Plus</h2>
+                <p class="hsl-desc">Subject-wise Quiz Dashboards (English, Science, Mathematics, Reasoning, CSE CAP &amp; PYQs) • Auto-Opening Current Month • Live Accuracy Graphs &amp; Practice Register</p>
+            </div>
+        </div>
+        <div class="hsl-cta">
+            <span>Enter Satyamev Plus</span>
+            <span class="material-symbols-outlined">arrow_forward</span>
+        </div>
     </div>
 </section>

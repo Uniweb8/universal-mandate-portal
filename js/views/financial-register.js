@@ -11,7 +11,7 @@ const FIN_REGISTER_PARTS = [
     {
         part: 'Part A',
         unitId: 'unit_8_p2i',
-        title: 'StudyIQ P2I Class',
+        title: 'CSE Foundation Class',
         reward: 4000,
         targetDays: 25,
         accent: '#7C3AED',
@@ -20,7 +20,7 @@ const FIN_REGISTER_PARTS = [
     {
         part: 'Part B',
         unitId: 'unit_math_science',
-        title: 'Mathematical Aptitude and General Science',
+        title: 'Mathematical Aptitude & Science',
         reward: 4000,
         targetDays: 25,
         accent: '#0B5ED7',

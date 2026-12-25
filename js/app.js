@@ -82,6 +82,9 @@ function openTodayDailyReport() {
 }
 
 async function renderTab(tab, preserveScroll = false) {
+    if (tab !== 'satyamev_plus' && typeof stopSatyamevTimer === 'function') {
+        stopSatyamevTimer();
+    }
     currentTab = tab;
     const adminChildTabs = ['admin', 'constitution', 'governance', 'financial', 'iirs', 'features', 'other_features', 'financial_register', 'academic_bank'];
     const highlightTab = adminChildTabs.includes(tab) ? 'admin' : (tab === 'daily_analytics' ? 'daily' : (tab === 'rules_terms' ? 'monthly' : tab));
@@ -106,6 +109,12 @@ async function renderTab(tab, preserveScroll = false) {
         await renderMonthlyReport(main);
     } else if (tab === 'rules_terms') {
         await renderRulesTermsView(main);
+    } else if (tab === 'subject_code') {
+        await renderSubjectCodeView(main);
+    } else if (tab === 'satyamev_plus') {
+        await renderSatyamevPlusView(main);
+    } else if (tab === 'goals_revision') {
+        await renderGoalsRevisionView(main);
     } else if (tab === 'admin') {
         await mountViewTemplate(main, 'admin-unit.html');
         if (typeof hydrateAdminUnitPulseBadges === 'function') hydrateAdminUnitPulseBadges();

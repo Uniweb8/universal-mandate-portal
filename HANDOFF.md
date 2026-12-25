@@ -1,24 +1,52 @@
 # Project Handoff — Universal Mandate Portal
 
-- **Done:** Implemented the complete **Badges & Stars Usage** currency/bypass engine, **Carry Forward Badges & Star Reward** vault, upgraded **Monthly Grid** Stars & Badges KPI card, and the visual Revision-Notes **Rules & Regulation of This Website** (`General Terms`) page (`v7.9.6`).
-  - **Fire Badges (`🔥`):** 6 Fire Badges bypass 1 Exercise & Health subcategory (`Running`, `Boxing`, `Meditation`, or `Self Control`) with full weightage & mandatory compliance, restricted to **8:00 PM – 12:00 AM**, with **5-day cooldown** and **max 3/month**.
-  - **Golden Stars (`★`) & Silver Medals (`🥈`):** **10 ★** bypasses a normal Study Module (01, 03, 04, 05); **10 ★ + 2 🥈** bypasses Mandatory `02. StudyIQ P2I Class` (25%), with **5-day cooldown** and **max 3/month**.
-  - **Carry Forward Vault:** Unspent past-month badges/stars accumulate in `Carry Forward Badges & Star Reward`. Transferring to This Month's Ledger uses a **3-step confirmation** → **2-hour cooling period** → **72-hour active usage window** → auto-dismissal with a **1x Time Extended Request (+48 hours)**.
-  - **Monthly Grid & Rules Handbook:** Added compact bottom-right `Badges & Stars Usage` (with Statistics & Rules + Emergency-Only Disclaimer) and `Carry Forward Badges & Star Reward` buttons, plus a small bottom-left `i` button opening the visual Revision-Notes `Rules & Regulation of This Website` page (Donut chart, tables, timeline, category filters).
+- **Done:** Implemented **v8.0** covering Daily Report sequence/name/time updates, printable Black & White **Subject Code of Conduct**, **Satyamev Plus** Light-Theme Interactive Quiz & Practice Portal, and **Goals & Revision Synchronization**.
+  - **Daily Report Updates (`js/config/schema.js`, `js/core/scoring.js`, `js/views/daily-report.js`):**
+    - Updated exact sequence, names & estimated times (keeping all underlying IDs 100% backward-compatible):
+      - `EX. Exercise & Health` (~1 hr 10 min • 15% • Min 10% Mandatory)
+      - `01. English & Editorial Analysis` (~2 hrs 10 min • 15%: English Lecture 6%, Article / Editorial Reading 3%, Without Seeing Summary Writing 4%, **English Speaking Module 2%**)
+      - `02. CSE Foundation Class` (~4 hrs 10 min • 25% Mandatory: Class Lecture 10%, Class English Notes 5%, Immediate Revision 5%, CAP 5%)
+      - `03. Deep Self-Study` (~2 hrs • 15%: 1 NCERT + Standard Book 10%, PT & Mains PYQs 5%)
+      - `04. Answer Writing + Interview Practice` (~1 hr 30 min • 15%: Answer Writing 8%, Interview Practice 4%, **Personality Development 3%**)
+      - `05. Mathematical Aptitude & Science` (~2 hrs • 15%: Mathematical Aptitude 8% + Science 7%)
+  - **Subject Code of Conduct (`views/subject-code.html`, `js/views/subject-code.js`, `css/14-subject-code.css`):**
+    - Accessible from Home, Daily Report, Monthly Grid & Sidebar.
+    - Pure Black & White printable A4 PDF-style document with Part I Daily Sequence table, Part II Detailed Module-by-Module SOPs below `↓` arrows (including Day-1/Day-2 Math & Reasoning splits and quiz quotas), Part III Daily/Weekly/Monthly Revision Modules, Part IV Goals Synchronization Charter, Part V General Rule (*Opposite Reaction & Ego Energy Divert to War Mode* with all 4 trigger conditions & action protocol), and Part VI Official Amendment Register.
+    - Includes **Print / Save B&W PDF** button and live **Amend / Edit Code** drawer persisted to Firebase.
+  - **Satyamev Plus Interactive Quiz Portal (`views/satyamev-plus.html`, `js/views/satyamev-plus.js`, `js/config/satyamev-quizzes.js`, `css/15-satyamev-plus.css`):**
+    - Dedicated bottom launcher on Home Page (plus sidebar & Subject Code links), strictly Light Theme with smooth animations.
+    - 6 Study-Module-tagged Subject Dashboards (**English 15 Qs**, **Science 30 Qs**, **Mathematics 20 Qs [15 Prev + 5 Combined]**, **Reasoning 20 Qs [15 Prev + 5 Combined]**, **CSE Foundation & CAP 15 Qs**, **Deep Self-Study PYQs 15 Qs** — 115 starter MCQs pre-seeded!).
+    - Auto-opening Current Month selector, Today's Date spotlight, Date-Wise topic quiz set buttons, live SVG Accuracy Trend & Outcome Donut charts, full Interactive Quiz Runner (Exam/Instant modes, timer, palette, explanations, wrong-questions drill), auto-logged **Practice Register** (CSV & PDF export), and **Antigravity / Gemini JSON Quiz Set Importer** synced to Firebase.
+  - **Goals & Revision Synchronization (`views/goals-revision.html`, `js/views/goals-revision.js`):**
+    - Short-Term & Long-Term Goals tagged to Modules 01–05 + auto-compiled Weekly (7d) & Monthly (30d) Revision Checklists pulled from Daily Report topic notes.
 - **Changed Files:**
-  - `js/core/reward-system.js` (new)
-  - `js/views/reward-views.js` (new)
-  - `js/views/rules-terms.js` (new)
-  - `views/rules-terms.html` (new)
-  - `js/core/storage-firebase.js`
+  - `js/config/schema.js`
+  - `js/config/satyamev-quizzes.js` (new)
   - `js/core/scoring.js`
+  - `js/core/storage-firebase.js`
+  - `js/core/apk-tech.js`
+  - `js/core/template-loader.js`
+  - `js/core/templates-fallback.js`
   - `js/views/daily-report.js`
-  - `js/views/monthly-grid.js`
+  - `js/views/home.js`
+  - `js/views/rules-terms.js`
+  - `js/views/financial-register.js`
+  - `js/views/reward-views.js`
+  - `js/views/tools-hub.js`
+  - `js/views/subject-code.js` (new)
+  - `js/views/satyamev-plus.js` (new)
+  - `js/views/goals-revision.js` (new)
+  - `views/home.html`
   - `views/monthly-grid.html`
-  - `views/modals.html`
-  - `css/06-analytics-monthly.css`
+  - `views/admin-unit.html`
+  - `views/tools-hub.html`
+  - `views/subject-code.html` (new)
+  - `views/satyamev-plus.html` (new)
+  - `views/goals-revision.html` (new)
+  - `css/14-subject-code.css` (new)
+  - `css/15-satyamev-plus.css` (new)
   - `js/app.js`
   - `index.html`
   - `sw.js`
   - `HANDOFF.md`
-- **Next Step:** All changes are verified in the live browser preview (`http://127.0.0.1:8099/`) and pushed to `origin/main`.
+- **Next Step:** Local preview is live at `http://127.0.0.1:8099/` (unlockable with Sovereign Security Key) and all v8.0 changes are pushed to `origin/main`. Ready to append custom Short/Long-Term Goals, English Speaking / Personality Development routines, and daily Satyamev Plus topic quiz sets on request.

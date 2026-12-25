@@ -2,7 +2,7 @@
    js/config/schema.js — Locked 1 Supplementary (15%) + 5 Study Modules (85%)
    Total = 100.00% | Minimum Passing Score = 40%
    Mandatory: Exercise & Health (Min 10% incl. Boxing 5% & Self Control 1%),
-              StudyIQ P2I Class (25%)
+              CSE Foundation Class (25%)
    ========================================================================== */
 
 const MINIMUM_PASSING_SCORE = 40;
@@ -74,7 +74,8 @@ const MANDATE_SCHEMA = [
         mandatory: true,
         mandatoryMinWeight: 10.0,
         mandatorySlot: 'Min 10% Mandatory (Incl. Boxing 5% & Self Control 1% Mandatory)',
-        subtitle: 'Running 3 KM (5% • ~25m) • Boxing 20m Mandatory (5%) • Meditation 20m (4%) • Self Control Mandatory (1%) — ~1 hr 5 min',
+        timeTarget: '~1 hr 10 min',
+        subtitle: 'Running 3 KM (5%) • Boxing 20m Mandatory (5%) • Meditation 20m (4%) • Self Control Mandatory (1%) — ~1 hr 10 min',
         subItems: [
             { id: 'ex_running',      name: 'Running 3 KM (~25 min)',        weight: 5.0, isRunningSpecial: true },
             { id: 'ex_boxing',       name: 'Boxing (20 min • Mandatory)',   weight: 5.0, isBoxingSpecial: true, mandatory: true, mandatoryMin: 20 },
@@ -84,111 +85,113 @@ const MANDATE_SCHEMA = [
     },
 
     /* ======================================================================
-       STUDY MODULE 1: ENGLISH & NEWSPAPER (15% — 3 Sections)
+       STUDY MODULE 1: ENGLISH & EDITORIAL ANALYSIS (15% — 4 Sections)
        ====================================================================== */
     {
         id: 'unit_6_english',
         number: 1,
         codeLabel: '01',
         group: 'study',
-        title: 'English & Newspaper',
+        title: 'English & Editorial Analysis',
         weight: 15.0,
         type: 'subitems_checklist',
-        timeTarget: '~1 hr 45 min',
-        subtitle: 'English Lecture (7%) • The Indian Express Reading + 3–5 Hard Words (3%) • Without Seeing Summary Writing (5%)',
-        topicPlaceholder: 'Enter English Lecture, Editorial Topic & Hard Words...',
+        timeTarget: '~2 hrs 10 min',
+        subtitle: 'English Lecture (6%) • Article / Editorial Reading (3%) • Without Seeing Summary Writing (4%) • English Speaking Module (2%)',
+        topicPlaceholder: 'Enter English Lecture, Editorial Topic, Hard Words & Speaking Practice...',
         subItems: [
-            { id: 'eng_lecture',   name: 'English Lecture + Notes + Practice Sheet',      time: '~60 min',    weight: 7.0 },
-            { id: 'eng_newspaper', name: 'The Indian Express Reading + 3–5 Hard Words',   time: '~30 min',    weight: 3.0 },
-            { id: 'eng_summary',   name: 'Without Seeing Summary Writing',                time: '~15–20 min', weight: 5.0 }
+            { id: 'eng_lecture',   name: 'English Lecture',                    time: '~1 hr',      weight: 6.0 },
+            { id: 'eng_newspaper', name: 'Article / Editorial Reading',        time: '~45 min',    weight: 3.0 },
+            { id: 'eng_summary',   name: 'Without Seeing Summary Writing',     time: '~15–30 min', weight: 4.0 },
+            { id: 'eng_speaking',  name: 'English Speaking Module',            time: '~15–20 min', weight: 2.0 }
         ]
     },
 
     /* ======================================================================
-       STUDY MODULE 2: STUDYIQ P2I CLASS (25% — MANDATORY • 4 Sections)
+       STUDY MODULE 2: CSE FOUNDATION CLASS (25% — MANDATORY • 4 Sections)
        ====================================================================== */
     {
         id: 'unit_8_p2i',
         number: 2,
         codeLabel: '02',
         group: 'study',
-        title: 'StudyIQ P2I Class',
+        title: 'CSE Foundation Class',
         weight: 25.0,
         type: 'subitems_checklist',
         mandatory: true,
         mandatoryNum: 2,
-        mandatorySlot: 'Mandatory • Floor Rule (~3 hrs 30 min)',
-        timeTarget: '~3 hrs 30 min',
-        subtitle: 'Class Lecture (10%) • English Notes (5%) • Revision (5%) • Current Affairs Programme (5%)',
-        topicPlaceholder: 'Enter StudyIQ P2I Subject, Lecture & CAP Topic...',
+        mandatorySlot: 'Mandatory • Floor Rule (~4 hrs 10 min)',
+        timeTarget: '~4 hrs 10 min',
+        subtitle: 'Class Lecture (10%) • Class English Notes (5%) • Revision Immediate Post-Class (5%) • Current Affairs Programme CAP (5%)',
+        topicPlaceholder: 'Enter CSE Foundation Subject, Lecture & CAP Topic...',
         subItems: [
-            { id: 'p2i_lecture',  name: 'Class Lecture',                    time: '2.5–3 hrs',  weight: 10.0 },
-            { id: 'p2i_notes',    name: 'English Notes',                    time: 'In-Class',   weight: 5.0 },
-            { id: 'p2i_revision', name: 'Revision (Immediate Post-Class)',  time: '15–20 min',  weight: 5.0 },
-            { id: 'p2i_cap',      name: 'Current Affairs Programme (CAP)',  time: '15–25 min',  weight: 5.0 }
+            { id: 'p2i_lecture',  name: 'Class Lecture',                    time: '~2.5–3 hrs', weight: 10.0 },
+            { id: 'p2i_notes',    name: 'Class English Notes',              time: '~15 min',    weight: 5.0 },
+            { id: 'p2i_revision', name: 'Revision (Immediate Post-Class)',  time: '~15 min',    weight: 5.0 },
+            { id: 'p2i_cap',      name: 'Current Affairs Programme (CAP)',  time: '~1 hr',      weight: 5.0 }
         ]
     },
 
     /* ======================================================================
-       STUDY MODULE 3: ANSWER WRITING + INTERVIEW (15% — 2 Sections)
-       ====================================================================== */
-    {
-        id: 'unit_11_answer',
-        number: 3,
-        codeLabel: '03',
-        group: 'study',
-        title: 'Answer Writing + Interview',
-        weight: 15.0,
-        type: 'answer_writing',
-        timeTarget: '~1 hr',
-        subtitle: 'Answer Writing in Own English Words (10% • 30–35m) • Interview Spoken / Opinion Diary (5% • 30m)',
-        topicPlaceholder: 'Enter Answer Writing Question Topic & Opinion Diary Theme...',
-        subItems: [
-            { id: 'aw_writing',   name: 'Answer Writing (1–2 Answers in Own English Words)',                          time: '30–35 min', weight: 10.0 },
-            { id: 'aw_interview', name: 'Interview Spoken / Opinion Diary (Gemini Live 15m + Balanced Diary 15m)',    time: '30 min',    weight: 5.0 }
-        ]
-    },
-
-    /* ======================================================================
-       STUDY MODULE 4: DEEP SELF-STUDY (15% — 2 Sections)
+       STUDY MODULE 3: DEEP SELF-STUDY (15% — 2 Sections)
        ====================================================================== */
     {
         id: 'unit_deep_study',
-        number: 4,
-        codeLabel: '04',
+        number: 3,
+        codeLabel: '03',
         group: 'study',
         title: 'Deep Self-Study',
         weight: 15.0,
         type: 'subitems_checklist',
         timeTarget: '~2 hrs',
-        subtitle: '1 NCERT / 1 Standard Book of Current Subject (10% • 1.5 hrs) • PT & Mains PYQs (5% • 30 min)',
-        topicPlaceholder: 'Enter NCERT / Standard Book Chapter & PYQ Topic...',
+        subtitle: '1 NCERT + Standard Book of Current Subject (10% • ~1 hr 30 min) • PT & Mains PYQs Same Topic (5% • ~30 min)',
+        topicPlaceholder: 'Enter NCERT + Standard Book Chapter & PYQ Topic...',
         subItems: [
-            { id: 'ds_ncert_book', name: '1 NCERT / 1 Standard Book (Current Subject Only)', time: '1 hr 30 min', weight: 10.0 },
-            { id: 'ds_pyq',        name: 'PT & Mains PYQs (Same Topic)',                     time: '30 min',      weight: 5.0 }
+            { id: 'ds_ncert_book', name: '1 NCERT + Standard Book (Current Subject Only)', time: '~1 hr 30 min', weight: 10.0 },
+            { id: 'ds_pyq',        name: 'PT & Mains PYQs (Same Topic)',                   time: '~30 min',      weight: 5.0 }
         ]
     },
 
     /* ======================================================================
-       STUDY MODULE 5: MATHEMATICAL APTITUDE AND GENERAL SCIENCE (15%)
-       - Mathematical Aptitude (8% — Sun/Mon/Wed/Fri Mathematics 7% + Reasoning HW 1%,
-                                     Tue/Thu/Sat Reasoning 7% + Mathematics HW 1%)
-       - General Science (7% — Lecture / Revision)
+       STUDY MODULE 4: ANSWER WRITING + INTERVIEW PRACTICE (15% — 3 Sections)
+       ====================================================================== */
+    {
+        id: 'unit_11_answer',
+        number: 4,
+        codeLabel: '04',
+        group: 'study',
+        title: 'Answer Writing + Interview Practice',
+        weight: 15.0,
+        type: 'answer_writing',
+        timeTarget: '~1 hr 30 min',
+        subtitle: 'Answer Writing (8% • ~40m) • Interview Practice (4% • ~30m) • Personality Development (3% • ~20m)',
+        topicPlaceholder: 'Enter Answer Writing Topic, Interview Theme & Personality Diary Note...',
+        subItems: [
+            { id: 'aw_writing',     name: 'Answer Writing',          time: '~40 min', weight: 8.0 },
+            { id: 'aw_interview',   name: 'Interview Practice',      time: '~30 min', weight: 4.0 },
+            { id: 'aw_personality', name: 'Personality Development', time: '~20 min', weight: 3.0 }
+        ]
+    },
+
+    /* ======================================================================
+       STUDY MODULE 5: MATHEMATICAL APTITUDE & SCIENCE (15% — ~2 hrs)
+       - Mathematical Aptitude (8% • ~1 hr — Sun/Mon/Wed/Fri Mathematics 7% + Reasoning HW 1%,
+                                             Tue/Thu/Sat Reasoning 7% + Mathematics HW 1%)
+       - Science (7% • ~1 hr — Lecture / Revision)
        ====================================================================== */
     {
         id: 'unit_math_science',
         number: 5,
         codeLabel: '05',
         group: 'study',
-        title: 'Mathematical Aptitude and General Science',
+        title: 'Mathematical Aptitude & Science',
         weight: 15.0,
         type: 'math_science_combo',
-        timeTarget: '~1 hr 30 min – 2 hrs',
-        subtitle: 'Mathematical Aptitude (8%: Sun/Mon/Wed/Fri Mathematics 7% + Reasoning HW 1% • Tue/Thu/Sat Reasoning 7% + Math HW 1%) • General Science (7%)',
-        topicPlaceholder: 'Enter Mathematics / Reasoning & General Science Topic...',
+        timeTarget: '~2 hrs',
+        subtitle: 'Mathematical Aptitude (8% • ~1 hr: Sun/Mon/Wed/Fri Math 7% + Reas HW 1% • Tue/Thu/Sat Reas 7% + Math HW 1%) • Science (7% • ~1 hr)',
+        topicPlaceholder: 'Enter Mathematics / Reasoning & Science Topic...',
         mathAptitude: {
             weight: 8.0,
-            time: '~45–60 min',
+            time: '~1 hr',
             items: [
                 {
                     id: 'ma_math',
@@ -218,8 +221,8 @@ const MANDATE_SCHEMA = [
         },
         scienceItem: {
             id: 'sci_general',
-            name: 'General Science (Lecture / Revision)',
-            time: '~45–60 min (25–30 min revision after course completion)',
+            name: 'Science (Lecture / Revision)',
+            time: '~1 hr',
             weight: 7.0
         }
     }

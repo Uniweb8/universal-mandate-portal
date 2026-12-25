@@ -314,7 +314,7 @@ function buildRewardRulesAndRegulationsHtml() {
                 <h4>3. Study Module Bypass (Golden Stars ★ &amp; Silver Medals 🥈)</h4>
                 <ul>
                     <li><strong>Normal Study Modules (01, 03, 04, 05):</strong> Costs <strong>10 Golden Stars (★)</strong> to skip any 1 module for the day with full weightage.</li>
-                    <li><strong>Mandatory Study Module (02. StudyIQ P2I Class — 25%):</strong> Costs <strong>10 Golden Stars (★) + 2 Silver Medals (🥈)</strong>.</li>
+                    <li><strong>Mandatory Study Module (02. CSE Foundation Class — 25%):</strong> Costs <strong>10 Golden Stars (★) + 2 Silver Medals (🥈)</strong>.</li>
                     <li><strong>Daily Limit:</strong> Maximum <strong>1 Study Module</strong> may be bypassed on a single day.</li>
                 </ul>
             </div>

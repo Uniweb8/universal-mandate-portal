@@ -199,15 +199,15 @@ function getUnitEarnedPercentage(report, unit) {
         const aw = rep.answerWriting || {};
         if (Array.isArray(unit.subItems) && unit.subItems.length > 0) {
             let sum = 0;
-            const writingSub = unit.subItems.find(s => s.id === 'aw_writing');
-            const interviewSub = unit.subItems.find(s => s.id === 'aw_interview');
-            if (writingSub && (rep.checks['aw_writing'] === true || aw.completed === true)) {
-                sum += writingSub.weight;
-            }
-            if (interviewSub && rep.checks['aw_interview'] === true) {
-                sum += interviewSub.weight;
-            }
-            if (sum === 0 && rep.checks[unit.id] === true && rep.checks['aw_writing'] === undefined && rep.checks['aw_interview'] === undefined) {
+            unit.subItems.forEach(s => {
+                if (s.id === 'aw_writing') {
+                    if (rep.checks['aw_writing'] === true || aw.completed === true) sum += s.weight;
+                } else if (rep.checks[s.id] === true) {
+                    sum += s.weight;
+                }
+            });
+            const anySubExplicit = unit.subItems.some(s => rep.checks[s.id] !== undefined);
+            if (sum === 0 && rep.checks[unit.id] === true && !anySubExplicit) {
                 return unit.weight;
             }
             return Math.min(unit.weight, Math.round(sum * 100) / 100);

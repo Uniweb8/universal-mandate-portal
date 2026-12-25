@@ -43,7 +43,7 @@ async function toggleMandatoryNotifications() {
         saveDB(false);
         sendPortalSystemNotification(
             'Mandatory Alerts Active ✓',
-            'Reminders enabled for 08:00 AM Exercise & Health, 06:00 PM StudyIQ P2I Class & 40% Daily Standard.'
+            'Reminders enabled for 08:00 AM Exercise & Health, 06:00 PM CSE Foundation Class & 40% Daily Standard.'
         );
         if (currentTab === 'features') renderToolsHubView();
         updateFloatingFabDOM();
@@ -116,15 +116,15 @@ function checkMandatoryScheduleNotificationsTick() {
         }
     }
 
-    // 06:00 PM Window (17:58 to 18:05) — StudyIQ P2I Class Mandatory (02)
+    // 06:00 PM Window (17:58 to 18:05) — CSE Foundation Class Mandatory (02)
     if ((h === 17 && m >= 58) || (h === 18 && m <= 5)) {
         const key = `${today}_P2I_6PM`;
         const p2i = comp.unitStatuses.find(u => u.id === 'unit_8_p2i');
         if (lastNotifiedSlotKey !== key && p2i && !p2i.done) {
             lastNotifiedSlotKey = key;
             sendPortalSystemNotification(
-                '06:00 PM Mandatory Check: 02. StudyIQ P2I Class',
-                'Complete StudyIQ P2I Class (25% Floor Rule) to qualify today.'
+                '06:00 PM Mandatory Check: 02. CSE Foundation Class',
+                'Complete CSE Foundation Class (25% Floor Rule) to qualify today.'
             );
         }
     }

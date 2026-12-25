@@ -106,7 +106,7 @@ async function renderHome(container) {
                         ${dwMin > 0 ? `<span class="mono-pill pill-emerald">⏱ Study Timer: ${Math.floor(dwMin / 60)}h ${dwMin % 60}m</span>` : ''}
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.72rem; font-weight:700; color:var(--text-secondary);">
-                        <span class="mono-pill" style="cursor:pointer;" onclick="renderTab('financial_register')">P2I: ${p2iDays}/25d • M&amp;S: ${msDays}/25d</span>
+                        <span class="mono-pill" style="cursor:pointer;" onclick="renderTab('financial_register')">CSE: ${p2iDays}/25d • M&amp;S: ${msDays}/25d</span>
                         ${bankTotal > 0 ? `<span class="mono-pill" style="cursor:pointer;" onclick="renderTab('financial')">Banks OK: ${bankCompliant}/${bankTotal}</span>` : ''}
                         <span class="mono-pill" style="cursor:pointer;" onclick="renderTab('governance')">Bills: ${activeBillsCount} Active</span>
                     </div>
@@ -218,7 +218,7 @@ function hydrateAdminUnitPulseBadges() {
     }
     const activeBills = (portalDB.parliamentBills || []).filter(b => b.stage !== 'ENACTED' && b.stage !== 'REJECTED').length;
     const regBtn = document.querySelector('.atb-register .atb-tag');
-    if (regBtn) regBtn.textContent = `ATTENDANCE • P2I: ${p2iDays}/25d • M&S: ${msDays}/25d`;
+    if (regBtn) regBtn.textContent = `ATTENDANCE • CSE: ${p2iDays}/25d • M&S: ${msDays}/25d`;
     const pillarsDesc = document.querySelector('.auc-pillars .auc-body p');
     if (pillarsDesc && activeBills > 0) {
         pillarsDesc.textContent = `Active Bills: ${activeBills} • General Assembly, Special Assembly, Executive & Supreme Court`;

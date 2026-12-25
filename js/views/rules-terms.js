@@ -34,10 +34,10 @@ function renderRulesTermsContent(container) {
     const weightPieHtml = (typeof buildSvgDonutChart === 'function')
         ? buildSvgDonutChart([
             { label: 'EX. Exercise & Health', value: 15, color: '#059669' },
-            { label: '01. English & Newspaper', value: 15, color: '#2563EB' },
-            { label: '02. StudyIQ P2I (Mandatory)', value: 25, color: '#7C3AED' },
-            { label: '03. Answer Writing + Interview', value: 15, color: '#D97706' },
-            { label: '04. Deep Self-Study', value: 15, color: '#0891B2' },
+            { label: '01. English & Editorial Analysis', value: 15, color: '#2563EB' },
+            { label: '02. CSE Foundation Class (Mandatory)', value: 25, color: '#7C3AED' },
+            { label: '03. Deep Self-Study', value: 15, color: '#0891B2' },
+            { label: '04. Answer Writing + Interview Practice', value: 15, color: '#D97706' },
             { label: '05. Math Aptitude & Science', value: 15, color: '#DC2626' }
         ], '100%', 'Daily Mandate', 200)
         : '';
@@ -102,10 +102,10 @@ function renderRulesTermsContent(container) {
                         ${weightPieHtml}
                         <div class="dra-legend-list">
                             <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#059669;"></span><span class="dra-legend-name">EX. Exercise &amp; Health (Min 10% Mandatory)</span><span class="dra-legend-val">15%</span></div>
-                            <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#2563EB;"></span><span class="dra-legend-name">01. English &amp; Newspaper</span><span class="dra-legend-val">15%</span></div>
-                            <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#7C3AED;"></span><span class="dra-legend-name">02. StudyIQ P2I Class (Mandatory)</span><span class="dra-legend-val">25%</span></div>
-                            <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#D97706;"></span><span class="dra-legend-name">03. Answer Writing + Interview</span><span class="dra-legend-val">15%</span></div>
-                            <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#0891B2;"></span><span class="dra-legend-name">04. Deep Self-Study</span><span class="dra-legend-val">15%</span></div>
+                            <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#2563EB;"></span><span class="dra-legend-name">01. English &amp; Editorial Analysis</span><span class="dra-legend-val">15%</span></div>
+                            <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#7C3AED;"></span><span class="dra-legend-name">02. CSE Foundation Class (Mandatory)</span><span class="dra-legend-val">25%</span></div>
+                            <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#0891B2;"></span><span class="dra-legend-name">03. Deep Self-Study</span><span class="dra-legend-val">15%</span></div>
+                            <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#D97706;"></span><span class="dra-legend-name">04. Answer Writing + Interview Practice</span><span class="dra-legend-val">15%</span></div>
                             <div class="dra-legend-row"><span class="dra-legend-dot" style="background:#DC2626;"></span><span class="dra-legend-name">05. Math Aptitude &amp; Science</span><span class="dra-legend-val">15%</span></div>
                         </div>
                     </div>
@@ -115,7 +115,7 @@ function renderRulesTermsContent(container) {
                             <strong>3 Mandatory Passing Gates (All Required for PASSED ✓)</strong>
                             <ul>
                                 <li><strong>Gate 1 — EX. Exercise &amp; Health:</strong> Minimum <strong>10.0%</strong> out of 15% AND must include <strong>Boxing 5% (20m)</strong> + <strong>Self Control 1%</strong>.</li>
-                                <li><strong>Gate 2 — 02. StudyIQ P2I Class:</strong> Full <strong>25.0%</strong> Floor Rule completion required daily.</li>
+                                <li><strong>Gate 2 — 02. CSE Foundation Class:</strong> Full <strong>25.0%</strong> Floor Rule completion required daily.</li>
                                 <li><strong>Gate 3 — Aggregate Score:</strong> Minimum <strong>40.00%</strong> net score (39.99% = FAIL, 40%+ = PASS).</li>
                             </ul>
                         </div>
@@ -202,34 +202,34 @@ function renderRulesTermsContent(container) {
                         </thead>
                         <tbody>
                             <tr>
-                                <td><strong>01. English &amp; Newspaper</strong></td>
-                                <td>Lecture + Notes + Sheet (7%) • Indian Express + 3–5 Hard Words (3%) • Without Seeing Summary (5%)</td>
+                                <td><strong>01. English &amp; Editorial Analysis</strong></td>
+                                <td>English Lecture (6%) • Article / Editorial Reading (3%) • Without Seeing Summary Writing (4%) • English Speaking Module (2%)</td>
                                 <td><strong>15%</strong></td>
-                                <td>Topic note + Revision Queue sync</td>
+                                <td>~2 hrs 10 min • Linked to Satyamev Plus (15 Qs)</td>
                             </tr>
                             <tr>
-                                <td><strong>02. StudyIQ P2I Class</strong></td>
-                                <td>Class Lecture (10%) • English Notes (5%) • Immediate Revision (5%) • CAP (5%)</td>
+                                <td><strong>02. CSE Foundation Class</strong></td>
+                                <td>Class Lecture (10%) • Class English Notes (5%) • Immediate Revision (5%) • CAP (5%)</td>
                                 <td><strong>25%</strong></td>
-                                <td><strong>Mandatory Floor Rule</strong> (Must be 100% for Day Pass)</td>
+                                <td><strong>Mandatory Floor Rule</strong> (~4 hrs 10 min)</td>
                             </tr>
                             <tr>
-                                <td><strong>03. Answer Writing + Interview</strong></td>
-                                <td>Answer Writing in Own English Words (10%) • Interview Spoken / Opinion Diary (5%)</td>
+                                <td><strong>03. Deep Self-Study</strong></td>
+                                <td>1 NCERT + Standard Book of Current Subject (10%) • PT &amp; Mains PYQs (5%)</td>
                                 <td><strong>15%</strong></td>
-                                <td><strong>9 UPSC Papers + Custom Paper</strong> mandatory; <strong>15-Day Obtained Marks Window</strong></td>
+                                <td>~2 hrs • Same-topic PYQ alignment</td>
                             </tr>
                             <tr>
-                                <td><strong>04. Deep Self-Study</strong></td>
-                                <td>1 NCERT / Standard Book of Current Subject (10%) • PT &amp; Mains PYQs (5%)</td>
+                                <td><strong>04. Answer Writing + Interview Practice</strong></td>
+                                <td>Answer Writing (8%) • Interview Practice (4%) • Personality Development (3%)</td>
                                 <td><strong>15%</strong></td>
-                                <td>Same-topic PYQ alignment</td>
+                                <td>~1 hr 30 min • <strong>9 UPSC Papers + Custom</strong>; <strong>15-Day Marks Window</strong></td>
                             </tr>
                             <tr>
-                                <td><strong>05. Math Aptitude &amp; General Science</strong></td>
-                                <td>Math Aptitude (<strong>8% = 7% Main + 1% Alt. HW</strong>) • General Science (<strong>7%</strong>)</td>
+                                <td><strong>05. Mathematical Aptitude &amp; Science</strong></td>
+                                <td>Math Aptitude (<strong>8% = 7% Main + 1% Alt. HW</strong>) • Science (<strong>7%</strong>)</td>
                                 <td><strong>15%</strong></td>
-                                <td><strong>Sun/Mon/Wed/Fri:</strong> Math 7% + Reas HW 1%<br><strong>Tue/Thu/Sat:</strong> Reas 7% + Math HW 1%</td>
+                                <td>~2 hrs • <strong>Sun/Mon/Wed/Fri:</strong> Math 7% + Reas HW 1%<br><strong>Tue/Thu/Sat:</strong> Reas 7% + Math HW 1%</td>
                             </tr>
                         </tbody>
                     </table>
@@ -325,7 +325,7 @@ function renderRulesTermsContent(container) {
                         <ul>
                             <li><strong>Min Reserves:</strong> SBI/UBGB/BOB/UMBI ≥ <strong>₹1,000</strong> • Physical Cash ≥ <strong>₹1,500</strong> • Future ≥ <strong>₹2,000</strong> • Emergency ≥ <strong>₹5,000</strong> • Saving ≥ <strong>₹10,000</strong>.</li>
                             <li><strong>Sanchit Nidhi Rule:</strong> 95% Core Education / 5% Bounded Discretionary.</li>
-                            <li><strong>Financial Register Study:</strong> 25/30 Days monthly attendance in StudyIQ P2I or Math &amp; Science earns reward credits into the <strong>Academic Bank</strong>.</li>
+                            <li><strong>Financial Register Study:</strong> 25/30 Days monthly attendance in CSE Foundation Class or Math &amp; Science earns reward credits into the <strong>Academic Bank</strong>.</li>
                         </ul>
                     </div>
                 </div>
