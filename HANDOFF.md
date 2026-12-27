@@ -1,12 +1,12 @@
 # Project Handoff — Universal Mandate Portal
 
-- **Done:** Implemented **v8.3** — Added **Supplementary Module 2: Project Golden Star** (`PGS`, `0% Weightage`, `~30 min/day`) at the very bottom of Daily Report with a bespoke radiant **White Star Logo** SVG emblem across the entire portal.
+- **Done:** Implemented **v8.3.1** — Added compact 2-line **Supplementary Module 2: Project Golden Star** (`PGS`, `0% Weightage`, `~30 min/day`) at the very bottom of Daily Report with a small crisp **White Star Logo** SVG emblem across the portal.
   - **Project Golden Star (`js/config/schema.js`, `js/core/scoring.js`, `js/core/storage-firebase.js`, `js/views/daily-report.js`, `css/05-daily-report.css`):**
     - Effective from `27 December 2026` (`PROJECT_GOLDEN_STAR_EFFECTIVE_DATE = '2026-12-27'`) with **0% Weightage** so the 100.00% daily score and all historical Monthly Grid percentages remain completely untouched.
-    - Placed at the **very bottom** of Daily Report (right above the Save button), structured into two ~15-minute sprints:
-      - **Morning Sprint (~15 min):** Progress Report Audit & Start Day Loops — checkbox, inline **15:00 live countdown timer**, timestamp, and optional startup loops note.
-      - **Evening Sprint (~15 min):** Full Review, Discussion & Improvement — checkbox, inline **15:00 live countdown timer**, timestamp, and optional reflection/improvement note.
-    - Completing both slots (`30 / 30 min`) awards **1 Radiant White Star Emblem** (+25 Mandate Points) — a custom multi-faceted pure snow-white 5-point star set inside a luminous royal-cobalt/platinum sovereign medallion (`buildWhiteStarLogoSvg`) engineered to pop crisply on the Light Theme with zero dark/black backgrounds.
+    - Rendered as a sleek, low-footprint single box at the **very bottom** of Daily Report containing a compact header (with small `19px` White Star icon) and two simple clickable line buttons:
+      - **Morning (15m):** Check Progress Report & Start Day Loops
+      - **Evening (15m):** Full Review, Discussion & Improvement
+    - Completing both slots (`30 / 30 min`) unlocks the small radiant **White Star Logo** (+25 Mandate Points) on Daily Report, Monthly Grid cells/KPI, Home strip, and Executive Report Card.
   - **System-Wide White Star Integration:**
     - Displayed in **Daily Report** (Hero White Star crest on card + Top Progress Header + Floating Live HUD), **Monthly Calendar Grid** (day cells + Stars & Badges KPI card), **Home Command Strip**, **Monthly Executive A4 Report Card**, **CSV Telemetry Export**, **Subject Code of Conduct** (auto-appended `PGS` section in pure B&W), and **Rules & Regulation of This Website**.
   - **Prior Work Preserved (`v8.0–v8.2`):** Date-versioned Daily Report schema (`< 2026-12-25` legacy weights preserved; `>= 2026-12-25` new sequence & times), B&W printable Subject Code with Branch Flowchart & War Mode, Satyamev Plus Light-Theme Quiz Portal (210 MCQs + 6 Speaking Drills), and Goals & Revision Sync Hub.

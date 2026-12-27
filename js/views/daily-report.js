@@ -2649,153 +2649,50 @@ function buildProjectGoldenStarSectionHtml(dateStr, report, domScope, isModal, i
 }
 
 function buildProjectGoldenStarInnerHtml(dateStr, report, domScope, isModal, isLocked) {
-    const cfg = (typeof PROJECT_GOLDEN_STAR_CONFIG !== 'undefined') ? PROJECT_GOLDEN_STAR_CONFIG : {
-        codeLabel: 'PGS',
-        title: 'Project Golden Star',
-        timeTarget: '~30 min',
-        subtitle: 'Morning 15m (Progress Report Check & Start Day Loops) + Evening 15m (Full Review, Discussion & Improvement) • 0% Weightage • White Star Reward',
-        morning: { title: 'Morning Sprint — Startup & Loops Launch', time: '~15 min', description: 'Check Progress Report, verify priorities, and start the day\'s active execution loops.' },
-        evening: { title: 'Evening Sprint — Review, Discussion & Improvement', time: '~15 min', description: 'Review full day execution, hold discussion/audit, and lock concrete improvements.' }
-    };
     const info = typeof getProjectGoldenStarInfo === 'function' ? getProjectGoldenStarInfo(report) : {
-        morningDone: false, eveningDone: false, morningNote: '', eveningNote: '', morningAt: '', eveningAt: '', completedMinutes: 0, totalMinutes: 30, progressPct: 0, whiteStar: 0
+        morningDone: false, eveningDone: false, morningAt: '', eveningAt: '', completedMinutes: 0, totalMinutes: 30, progressPct: 0, whiteStar: 0
     };
-    const totalWhiteStars = typeof calculateTotalWhiteStars === 'function' ? calculateTotalWhiteStars() : info.whiteStar;
     const isEarned = info.whiteStar === 1;
-    const starHeroSvg = typeof buildWhiteStarLogoSvg === 'function'
-        ? buildWhiteStarLogoSvg(46, isEarned, isEarned ? 'ws-hero-earned' : '')
+    const smallStarSvg = typeof buildWhiteStarLogoSvg === 'function'
+        ? buildWhiteStarLogoSvg(19, isEarned, isEarned ? 'ws-hero-earned' : '')
         : '';
 
-    const isMorningRunning = pgsSprintTimerState.slot === 'morning' && pgsSprintTimerState.dateStr === dateStr;
-    const isEveningRunning = pgsSprintTimerState.slot === 'evening' && pgsSprintTimerState.dateStr === dateStr;
-    const mTimeLabel = isMorningRunning ? formatPgsSeconds(pgsSprintTimerState.secondsLeft) : '15:00';
-    const eTimeLabel = isEveningRunning ? formatPgsSeconds(pgsSprintTimerState.secondsLeft) : '15:00';
-
     return `
-        <div class="pgs-section-divider">
-            <div class="admin-section-label" style="margin:0;">Supplementary Module (2) — Project Golden Star (0% Weightage • White Star Reward)</div>
-            <span class="mono-pill" style="background:#EFF6FF; color:#0B5ED7; border-color:#BFDBFE; font-size:0.66rem;">
-                Total White Stars Earned: <strong>${totalWhiteStars}</strong>
-            </span>
-        </div>
-
-        <div class="pgs-card ${isEarned ? 'pgs-complete' : ''}" id="pgs-card-${domScope}">
-            <div class="pgs-header" onclick="toggleProjectGoldenStarMaster('${dateStr}', ${isModal})">
-                <div class="pgs-head-left">
-                    <div class="pgs-code-badge">${escHtml(cfg.codeLabel)}</div>
-                    <div>
-                        <div class="pgs-title-row">
-                            <h4>${escHtml(cfg.title)}</h4>
-                            <span class="mono-pill" style="font-size:0.63rem; background:#FFFFFF; color:var(--navy); border-color:#CBD5E1;">0% WEIGHTAGE • BONUS EMBLEM</span>
-                            <span class="mono-pill" style="font-size:0.63rem; background:#EFF6FF; color:#0B5ED7; border-color:#BFDBFE;">${escHtml(cfg.timeTarget)} (${info.completedMinutes}/30 min)</span>
-                        </div>
-                        <p class="pgs-subtitle">${escHtml(cfg.subtitle)}</p>
-                    </div>
+        <div class="pgs-compact-box ${isEarned ? 'pgs-complete' : ''}" id="pgs-card-${domScope}">
+            <div class="pgs-compact-head" onclick="toggleProjectGoldenStarMaster('${dateStr}', ${isModal})" title="Click to toggle both Morning &amp; Evening (30 min total)">
+                <div class="pgs-compact-title">
+                    <span class="pgs-mini-tag">PGS</span>
+                    <strong>Project Golden Star</strong>
+                    <span class="pgs-mini-meta">Supplementary • ~30m • 0%</span>
                 </div>
-
-                <div class="pgs-star-emblem-box ${isEarned ? 'earned' : ''}" title="${isEarned ? 'White Star Emblem Earned for completing 30 min (Morning 15m + Evening 15m)!' : 'Complete both Morning (15m) & Evening (15m) = 30 min to unlock the White Star Emblem'}">
-                    ${starHeroSvg}
-                    <div class="pgs-star-meta">
-                        <span class="pgs-star-status">${isEarned ? 'White Star Earned ✓' : (info.completedMinutes === 15 ? '15 / 30 Min Done' : 'White Star Locked')}</span>
-                        <span class="pgs-star-sub">${isEarned ? 'Full 30m Cycle Complete' : 'Need Morning + Evening (30m)'}</span>
-                    </div>
+                <div class="pgs-compact-star-pill ${isEarned ? 'earned' : ''}" title="${isEarned ? 'White Star Earned (30m Complete)' : 'Complete both Morning (15m) &amp; Evening (15m) for White Star'}">
+                    ${smallStarSvg}
+                    <span>${isEarned ? 'White Star ✓' : `${info.completedMinutes}/30m`}</span>
                 </div>
             </div>
 
-            <div class="pgs-body">
-                <div class="pgs-sprints-grid">
-                    <!-- MORNING 15-MIN SPRINT -->
-                    <div class="pgs-sprint-box ${info.morningDone ? 'done' : ''}">
-                        <div class="pgs-sprint-top" onclick="toggleProjectGoldenStarSlot('${dateStr}', 'morning', ${isModal})">
-                            <div class="pgs-sprint-left">
-                                <div class="mandate-checkbox ${info.morningDone ? 'checked' : ''}" id="pgs-cb-morning-${domScope}">
-                                    <span class="material-symbols-outlined">check</span>
-                                </div>
-                                <div>
-                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                        <span class="pgs-sprint-title">🌅 ${escHtml(cfg.morning.title)}</span>
-                                        <span class="mono-pill ${info.morningDone ? 'pill-emerald' : ''}" style="font-size:0.62rem;">15 Min</span>
-                                    </div>
-                                    <div class="pgs-sprint-desc">${escHtml(cfg.morning.description)}</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="pgs-sprint-controls no-print">
-                            <span class="pgs-timer-pill">
-                                <span class="material-symbols-outlined" style="font-size:15px;">timer</span>
-                                <span id="pgs-timer-morning-${domScope}">${mTimeLabel}</span>
-                            </span>
-                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                ${info.morningAt ? `<span style="font-size:0.68rem; font-weight:700; color:var(--emerald);">✓ ${escHtml(info.morningAt)}</span>` : ''}
-                                <button type="button" class="pgs-timer-btn ${isMorningRunning ? 'running' : ''}" ${isLocked ? 'disabled' : ''}
-                                    onclick="event.stopPropagation(); togglePgsSprintTimer('${dateStr}', 'morning', '${domScope}', ${isModal})">
-                                    <span class="material-symbols-outlined" style="font-size:14px;">${isMorningRunning ? 'stop' : 'play_arrow'}</span>
-                                    <span>${isMorningRunning ? 'Stop' : 'Start 15m'}</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <input type="text" class="form-input" style="font-size:0.76rem; padding:6px 10px;" ${isLocked ? 'disabled' : ''}
-                            placeholder="Morning loops started / progress report audit note (optional)..."
-                            value="${escHtml(info.morningNote)}"
-                            oninput="updateProjectGoldenStarNote('${dateStr}', 'morningNote', this.value)">
-                    </div>
-
-                    <!-- EVENING 15-MIN SPRINT -->
-                    <div class="pgs-sprint-box ${info.eveningDone ? 'done' : ''}">
-                        <div class="pgs-sprint-top" onclick="toggleProjectGoldenStarSlot('${dateStr}', 'evening', ${isModal})">
-                            <div class="pgs-sprint-left">
-                                <div class="mandate-checkbox ${info.eveningDone ? 'checked' : ''}" id="pgs-cb-evening-${domScope}">
-                                    <span class="material-symbols-outlined">check</span>
-                                </div>
-                                <div>
-                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                        <span class="pgs-sprint-title">🌆 ${escHtml(cfg.evening.title)}</span>
-                                        <span class="mono-pill ${info.eveningDone ? 'pill-emerald' : ''}" style="font-size:0.62rem;">15 Min</span>
-                                    </div>
-                                    <div class="pgs-sprint-desc">${escHtml(cfg.evening.description)}</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="pgs-sprint-controls no-print">
-                            <span class="pgs-timer-pill">
-                                <span class="material-symbols-outlined" style="font-size:15px;">timer</span>
-                                <span id="pgs-timer-evening-${domScope}">${eTimeLabel}</span>
-                            </span>
-                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                ${info.eveningAt ? `<span style="font-size:0.68rem; font-weight:700; color:var(--emerald);">✓ ${escHtml(info.eveningAt)}</span>` : ''}
-                                <button type="button" class="pgs-timer-btn ${isEveningRunning ? 'running' : ''}" ${isLocked ? 'disabled' : ''}
-                                    onclick="event.stopPropagation(); togglePgsSprintTimer('${dateStr}', 'evening', '${domScope}', ${isModal})">
-                                    <span class="material-symbols-outlined" style="font-size:14px;">${isEveningRunning ? 'stop' : 'play_arrow'}</span>
-                                    <span>${isEveningRunning ? 'Stop' : 'Start 15m'}</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <input type="text" class="form-input" style="font-size:0.76rem; padding:6px 10px;" ${isLocked ? 'disabled' : ''}
-                            placeholder="Evening review, discussion & key improvement note (optional)..."
-                            value="${escHtml(info.eveningNote)}"
-                            oninput="updateProjectGoldenStarNote('${dateStr}', 'eveningNote', this.value)">
-                    </div>
-                </div>
-
-                <!-- LIVE 30-MINUTE COMPLETION TRACK -->
-                <div class="pgs-footer-bar">
-                    <div class="pgs-track-wrap">
-                        <span style="font-size:0.73rem; font-weight:800; color:var(--navy); white-space:nowrap;">30-Min Cycle:</span>
-                        <div class="pgs-track">
-                            <div class="pgs-fill" style="width:${info.progressPct}%;"></div>
-                        </div>
-                        <span style="font-size:0.73rem; font-weight:800; color:${isEarned ? '#0B5ED7' : 'var(--text-secondary)'}; white-space:nowrap;">
-                            ${info.completedMinutes} / 30 Min
+            <div class="pgs-two-lines">
+                <button type="button" class="pgs-line-btn ${info.morningDone ? 'done' : ''}" ${isLocked ? 'disabled' : ''}
+                    onclick="toggleProjectGoldenStarSlot('${dateStr}', 'morning', ${isModal})">
+                    <span class="pgs-line-left">
+                        <span class="mandate-checkbox pgs-sm-cb ${info.morningDone ? 'checked' : ''}" id="pgs-cb-morning-${domScope}">
+                            <span class="material-symbols-outlined">check</span>
                         </span>
-                    </div>
-                    <span class="mono-pill ${isEarned ? 'pill-emerald' : ''}" style="font-size:0.67rem;">
-                        ${isEarned ? '✦ Radiant White Star Unlocked (+25 Mandate Pts)' : 'Complete both 15m slots for White Star Emblem'}
+                        <span class="pgs-line-text"><strong>Morning (15m):</strong> Check Progress Report &amp; Start Day Loops</span>
                     </span>
-                </div>
+                    <span class="pgs-line-right">${info.morningDone ? (info.morningAt ? `✓ ${escHtml(info.morningAt)}` : 'Done ✓') : '15 min'}</span>
+                </button>
+
+                <button type="button" class="pgs-line-btn ${info.eveningDone ? 'done' : ''}" ${isLocked ? 'disabled' : ''}
+                    onclick="toggleProjectGoldenStarSlot('${dateStr}', 'evening', ${isModal})">
+                    <span class="pgs-line-left">
+                        <span class="mandate-checkbox pgs-sm-cb ${info.eveningDone ? 'checked' : ''}" id="pgs-cb-evening-${domScope}">
+                            <span class="material-symbols-outlined">check</span>
+                        </span>
+                        <span class="pgs-line-text"><strong>Evening (15m):</strong> Full Review, Discussion &amp; Improvement</span>
+                    </span>
+                    <span class="pgs-line-right">${info.eveningDone ? (info.eveningAt ? `✓ ${escHtml(info.eveningAt)}` : 'Done ✓') : '15 min'}</span>
+                </button>
             </div>
         </div>
     `;
