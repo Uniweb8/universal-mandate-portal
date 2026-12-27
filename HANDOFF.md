@@ -1,25 +1,28 @@
 # Project Handoff — Universal Mandate Portal
 
-- **Done:** Completed **v8.2** (Date-Versioned Schema Fix + v8.1 deep polish across Daily Report, pure Black & White **Subject Code of Conduct**, **Satyamev Plus** Light-Theme Interactive Quiz & Speaking/Personality Arena, and **Goals & Revision Synchronization**).
-  - **Historical Percentage Preservation (`v8.2` — `SCHEMA_V8_EFFECTIVE_DATE = '2026-12-25'`):**
-    - Added `MANDATE_SCHEMA_LEGACY_PRE_2026_12_25` and made `getActiveMandateSchema(dateStr)` + `getUnitEarnedPercentage(report, unit, dateStr)` date-aware across `schema.js`, `scoring.js`, `daily-report.js`, `weekly-report.js`, `daily-report-analytics.js`, `customizer-reportcard.js`, and `audio-tts.js`.
-    - All dates strictly **before 25 December 2026** calculate and render using the **exact pre-v8 weights & structure** (`English 7/3/5 = 15%`, `Answer Writing + Interview 10/5 = 15%`), restoring every historical Monthly Grid percentage with zero drift. All dates **from 25 December 2026 onwards** apply the new v8 structure (`English Speaking 2%`, `Personality Development 3%`, reordered modules & updated estimated times).
-  - **Daily Report (`js/config/schema.js`, `js/core/scoring.js`, `js/views/daily-report.js`):**
-    - Updated exact sequence, names, and estimated times (`EX` 1h10m + `01` English & Editorial Analysis 2h10m incl. English Speaking Module + `02` CSE Foundation Class 4h10m Mandatory + `03` Deep Self-Study 2h + `04` Answer Writing + Interview Practice 1h30m incl. Personality Development + `05` Mathematical Aptitude & Science 2h = 100%).
-    - Added live **⚡ War Mode (Opposite Reaction Protocol)** activation button & Light-Theme banner persisted per day, plus an embedded **Active Synchronized Goals** progress strip directly inside Today's Daily Report.
-  - **Subject Code of Conduct (`js/views/subject-code.js`, `css/14-subject-code.css`, `views/subject-code.html`):**
-    - Pure Black & White printable A4 PDF manual with toggleable **Branch Flowchart View** (mirroring handwritten tree diagrams with downward `↓` arrows & `(i)–(iv)` steps) and **Compact List View**, complete Daily/Weekly/Monthly Revision Modules, Goals Sync Charter, **War Mode Opposite Reaction Rule** (all 4 triggers), and full **Amendment Editor** (add/remove steps & log Official Amendments to Firebase).
-  - **Satyamev Plus (`js/config/satyamev-quizzes.js`, `js/views/satyamev-plus.js`, `css/15-satyamev-plus.css`):**
-    - Pure Light-Theme portal launched from the bottom of the Home Page & Sidebar.
-    - **7 Study-Module-Tagged Subjects** with **210 verified MCQs across 12 multi-date sets** + **6 Interactive English Speaking & Hard-Word Pronunciation Drills** (2-min countdown timer + Web Speech API 🔊 pronunciation audio + PREP cues + self-rating log) + **10 Officer Personality & Emotional Composure Scenarios**.
-    - Animated SVG mastery rings on Subject Cards, 7-Day Question Volume SVG bar chart, Accuracy Trend SVG line chart, Outcome Donut chart, auto-opening Current Month with clickable Mini-Calendar Day Strip, Subject Code quick-rule ribbon, Practice Register with Grade Badges (`A+ Sovereign`–`C Revise`) & CSV/PDF export, plus Antigravity/Gemini JSON Quiz Importer.
-  - **Goals & Revision Synchronization (`js/views/goals-revision.js`, `views/goals-revision.html`):**
-    - Unified 4-tab hub: **Short & Long-Term Goals**, **Daily Revision Module** (6 subject-embedded daily recall checks + spaced repetitions), **Weekly Revision (7d)**, and **Monthly Revision (30d)** auto-synced from Daily Report topics.
+- **Done:** Implemented **v8.3** — Added **Supplementary Module 2: Project Golden Star** (`PGS`, `0% Weightage`, `~30 min/day`) at the very bottom of Daily Report with a bespoke radiant **White Star Logo** SVG emblem across the entire portal.
+  - **Project Golden Star (`js/config/schema.js`, `js/core/scoring.js`, `js/core/storage-firebase.js`, `js/views/daily-report.js`, `css/05-daily-report.css`):**
+    - Effective from `27 December 2026` (`PROJECT_GOLDEN_STAR_EFFECTIVE_DATE = '2026-12-27'`) with **0% Weightage** so the 100.00% daily score and all historical Monthly Grid percentages remain completely untouched.
+    - Placed at the **very bottom** of Daily Report (right above the Save button), structured into two ~15-minute sprints:
+      - **Morning Sprint (~15 min):** Progress Report Audit & Start Day Loops — checkbox, inline **15:00 live countdown timer**, timestamp, and optional startup loops note.
+      - **Evening Sprint (~15 min):** Full Review, Discussion & Improvement — checkbox, inline **15:00 live countdown timer**, timestamp, and optional reflection/improvement note.
+    - Completing both slots (`30 / 30 min`) awards **1 Radiant White Star Emblem** (+25 Mandate Points) — a custom multi-faceted pure snow-white 5-point star set inside a luminous royal-cobalt/platinum sovereign medallion (`buildWhiteStarLogoSvg`) engineered to pop crisply on the Light Theme with zero dark/black backgrounds.
+  - **System-Wide White Star Integration:**
+    - Displayed in **Daily Report** (Hero White Star crest on card + Top Progress Header + Floating Live HUD), **Monthly Calendar Grid** (day cells + Stars & Badges KPI card), **Home Command Strip**, **Monthly Executive A4 Report Card**, **CSV Telemetry Export**, **Subject Code of Conduct** (auto-appended `PGS` section in pure B&W), and **Rules & Regulation of This Website**.
+  - **Prior Work Preserved (`v8.0–v8.2`):** Date-versioned Daily Report schema (`< 2026-12-25` legacy weights preserved; `>= 2026-12-25` new sequence & times), B&W printable Subject Code with Branch Flowchart & War Mode, Satyamev Plus Light-Theme Quiz Portal (210 MCQs + 6 Speaking Drills), and Goals & Revision Sync Hub.
 - **Changed Files:**
-  - `js/config/schema.js`, `js/config/satyamev-quizzes.js`
-  - `js/core/scoring.js`, `js/core/storage-firebase.js`, `js/core/apk-tech.js`, `js/core/template-loader.js`, `js/core/templates-fallback.js`
-  - `js/views/daily-report.js`, `js/views/home.js`, `js/views/rules-terms.js`, `js/views/financial-register.js`, `js/views/reward-views.js`, `js/views/tools-hub.js`, `js/views/subject-code.js`, `js/views/satyamev-plus.js`, `js/views/goals-revision.js`
-  - `views/home.html`, `views/monthly-grid.html`, `views/admin-unit.html`, `views/tools-hub.html`, `views/subject-code.html`, `views/satyamev-plus.html`, `views/goals-revision.html`
-  - `css/14-subject-code.css`, `css/15-satyamev-plus.css`
-  - `js/app.js`, `index.html`, `sw.js`, `HANDOFF.md`
-- **Next Step:** Live preview is running at `http://127.0.0.1:8099/` and pushed to `origin/main`. Ready for the user to unlock in the browser pane or request custom topic quiz sets & Short/Long-Term Goals anytime.
+  - `js/config/schema.js`
+  - `js/core/scoring.js`
+  - `js/core/storage-firebase.js`
+  - `js/views/daily-report.js`
+  - `js/views/monthly-grid.js`
+  - `js/views/home.js`
+  - `js/views/customizer-reportcard.js`
+  - `js/views/subject-code.js`
+  - `js/views/rules-terms.js`
+  - `css/05-daily-report.css`
+  - `css/06-analytics-monthly.css`
+  - `index.html`
+  - `sw.js`
+  - `HANDOFF.md`
+- **Next Step:** Live local preview server is active at `http://127.0.0.1:8099/` and `v8.3` is pushed to `origin/main`. Hard-refresh (`Ctrl + Shift + R`) in the browser to use Project Golden Star at the bottom of Today's Daily Report.

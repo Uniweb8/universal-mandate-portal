@@ -264,6 +264,32 @@ function buildDefaultSubjectCodeData() {
                         ]
                     }
                 ]
+            },
+            {
+                code: 'PGS',
+                title: 'Project Golden Star (Supplementary Module 2 — Bottom of Daily Report)',
+                weight: '0% (White Star Emblem)',
+                estTime: '~30 min',
+                dailyReportScope: 'Morning Sprint (~15m: Progress Audit & Start Loops) • Evening Sprint (~15m: Full Review, Discussion & Improvement)',
+                categories: [
+                    {
+                        name: 'Morning Sprint — Progress Report Check & Start Day Loops',
+                        time: '~15 Min',
+                        steps: [
+                            'Inspect previous progress report, pending mandatory gates & active synchronized goals',
+                            'Initialize all active execution loops for the day cleanly so work starts without friction'
+                        ]
+                    },
+                    {
+                        name: 'Evening Sprint — Complete Review, Discussion & Improvement',
+                        time: '~15 Min',
+                        steps: [
+                            'Audit every completed & incomplete loop from the day honestly',
+                            'Hold focused self-discussion / reflection and record concrete improvements for the next cycle',
+                            'Completing both Morning (15m) + Evening (15m) = 30 Min awards 1 Radiant White Star Emblem (+25 Mandate Pts)'
+                        ]
+                    }
+                ]
             }
         ],
         revisionProtocol: {
@@ -330,6 +356,9 @@ function buildDefaultSubjectCodeData() {
 function getSubjectCodeData() {
     if (!portalDB.subjectCode || !Array.isArray(portalDB.subjectCode.modules)) {
         portalDB.subjectCode = buildDefaultSubjectCodeData();
+    } else if (!portalDB.subjectCode.modules.some(m => m && m.code === 'PGS')) {
+        const defPgs = buildDefaultSubjectCodeData().modules.find(m => m.code === 'PGS');
+        if (defPgs) portalDB.subjectCode.modules.push(defPgs);
     }
     return portalDB.subjectCode;
 }

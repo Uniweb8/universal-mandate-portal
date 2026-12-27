@@ -14,6 +14,40 @@ const MOBILE_PENALTY_EFFECTIVE_DATE = '2026-12-18';
 const MOBILE_PENALTY_THRESHOLD_MIN = 60;
 const MOBILE_PENALTY_AMOUNT = 5.0;
 const SCHEMA_V8_EFFECTIVE_DATE = '2026-12-25';
+const PROJECT_GOLDEN_STAR_EFFECTIVE_DATE = '2026-12-27';
+
+/* ==========================================================================
+   SUPPLEMENTARY MODULE 2: PROJECT GOLDEN STAR (0% Weightage • ~30 Min/Day)
+   Effective From: 27 December 2026
+   - Morning Sprint (~15 min): Progress Report Check & Start Day Loops
+   - Evening Sprint (~15 min): Full Review, Discussion & Improvement
+   - Reward: 1 Sovereign White Star Logo upon completing full 30 min (both slots)
+   ========================================================================== */
+const PROJECT_GOLDEN_STAR_CONFIG = {
+    id: 'supp_project_golden_star',
+    codeLabel: 'PGS',
+    group: 'supplementary_bonus',
+    title: 'Project Golden Star',
+    weight: 0.0,
+    timeTarget: '~30 min',
+    subtitle: 'Morning 15m (Progress Report Check & Start Day Loops) + Evening 15m (Full Review, Discussion & Improvement) • 0% Weightage • White Star Reward',
+    morning: {
+        id: 'pgs_morning',
+        title: 'Morning Sprint — Startup & Loops Launch',
+        shortLabel: 'Morning (~15 min)',
+        time: '~15 min',
+        minutes: 15,
+        description: 'Review Progress Report, audit priorities, and launch the day\'s active execution loops.'
+    },
+    evening: {
+        id: 'pgs_evening',
+        title: 'Evening Sprint — Review, Discussion & Improvement',
+        shortLabel: 'Evening (~15 min)',
+        time: '~15 min',
+        minutes: 15,
+        description: 'Verify every completed loop, conduct self-discussion/audit, and lock improvements for tomorrow.'
+    }
+};
 
 const UPSC_ANSWER_PAPERS = [
     { value: 'Essay Paper', label: '1. Essay Paper (Paper I)' },

@@ -11,6 +11,7 @@ let meditationDrawerOpenState = {};
 let boxingDrawerOpenState = {};
 let enclosureDrawerOpenState = {};
 let hudDeltaTimer = null;
+let pgsSprintTimerState = { slot: null, dateStr: null, domScope: 'page', secondsLeft: 900, intervalId: null };
 
 async function renderDailyReportView(container, dateStr) {
     await mountViewTemplate(container, 'daily-report.html');
@@ -79,6 +80,10 @@ function buildFloatingHudInnerHtml(dateStr, comp, domScope, deltaVal = 0) {
         ? getMobileScreenPenaltyDetails(dateStr)
         : { active: false, totalMin: 0, genuineMin: 0, wasteMin: 0, penalty: 0, threshold: 60 };
     const mobPenHudTxt = mobPen.penalty > 0 ? `<span class="hud-mand-chip hmc-miss" title="Net Mobile Waste: ${mobPen.wasteMin}m (>60m)">-${mobPen.penalty}% Mob</span>` : '';
+    const whiteStarEarned = (typeof getDayWhiteStar === 'function') ? getDayWhiteStar(dateStr) : 0;
+    const whiteStarHudHtml = (whiteStarEarned && typeof buildWhiteStarLogoSvg === 'function')
+        ? `<span class="hud-mand-chip" style="background:#EFF6FF; color:#0B5ED7; border-color:#93C5FD; display:inline-flex; align-items:center; gap:4px;" title="Project Golden Star Completed (30m) — White Star Earned">${buildWhiteStarLogoSvg(14, true)} White Star</span>`
+        : '';
 
     return `
         <div class="fhud-date">
@@ -92,6 +97,7 @@ function buildFloatingHudInnerHtml(dateStr, comp, domScope, deltaVal = 0) {
         <div class="fhud-mand-row">
             ${pendingChips.join('')}
             ${mobPenHudTxt}
+            ${whiteStarHudHtml}
         </div>
     `;
 }
@@ -117,6 +123,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
     const starsStr = starsCount > 0 ? ' ★'.repeat(starsCount) : '';
     const silverStar = getDayBoxingSilverStar(dateStr);
     const fireStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(dateStr) : 0;
+    const whiteStar = typeof getDayWhiteStar === 'function' ? getDayWhiteStar(dateStr) : 0;
     const domScope = isModal ? 'modal' : 'page';
 
     const activeSchema = getActiveMandateSchema(dateStr);
@@ -174,6 +181,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                     <span id="fg-stars-${domScope}" style="color:#D97706;">${starsStr}</span>
                     <span id="fg-silver-${domScope}">${silverStar ? ' 🥈' : ''}</span>
                     <span id="fg-fire-${domScope}" title="Fire Star Badge (Heavy Workout 50+ Min)">${fireStar ? ' 🔥' : ''}</span>
+                    <span id="fg-white-star-${domScope}" class="fg-white-star-inline" title="White Star Emblem (Project Golden Star — 30 Min Complete)">${(whiteStar && typeof buildWhiteStarLogoSvg === 'function') ? buildWhiteStarLogoSvg(18, true) : ''}</span>
                     ${isFrozen ? '<span class="mono-pill" style="background:#E0F2FE; color:#0284C7; border-color:#7DD3FC; margin-left:6px;">🛡️ Streak Shield</span>' : ''}
                 </div>
                 <div class="fp-date">${formatDisplayDate(dateStr)}${dateStr === TODAY_STR ? ' (Today)' : ''}${dwTodayTxt}</div>
@@ -1448,6 +1456,9 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
             </div>`;
         })()}
 
+        <!-- SUPPLEMENTARY MODULE 2 (BOTTOM): PROJECT GOLDEN STAR (0% Weightage • ~30 Min • White Star Reward) -->
+        ${buildProjectGoldenStarSectionHtml(dateStr, report, domScope, isModal, isLocked)}
+
         </div><!-- /.locked-report-body -->
 
         <button type="button" class="btn btn-primary btn-block" style="margin-top:16px;" ${isLocked ? 'disabled' : ''} onclick="submitAndConfirmReport('${dateStr}', ${isModal})">
@@ -1471,6 +1482,7 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
     const starsStr = starsCount > 0 ? ' ★'.repeat(starsCount) : '';
     const silverStar = getDayBoxingSilverStar(dateStr);
     const fireStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(dateStr) : 0;
+    const whiteStar = typeof getDayWhiteStar === 'function' ? getDayWhiteStar(dateStr) : 0;
     const domScope = isModal ? 'modal' : 'page';
 
     const fillEl = document.getElementById(`fg-bar-fill-${domScope}`);
@@ -1485,6 +1497,11 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
     if (silverEl) silverEl.textContent = silverStar ? ' 🥈' : '';
     const fireEl = document.getElementById(`fg-fire-${domScope}`);
     if (fireEl) fireEl.textContent = fireStar ? ' 🔥' : '';
+    const whiteEl = document.getElementById(`fg-white-star-${domScope}`);
+    if (whiteEl) {
+        whiteEl.innerHTML = (whiteStar && typeof buildWhiteStarLogoSvg === 'function') ? buildWhiteStarLogoSvg(18, true) : '';
+    }
+    refreshProjectGoldenStarCardDOM(dateStr, report, domScope, isModal, isPastDateLocked(dateStr));
 
     const mandSumEl = document.getElementById(`fg-mandatory-summary-${domScope}`);
     if (mandSumEl) {
@@ -2608,4 +2625,300 @@ function submitAndConfirmReport(dateStr, isModal) {
         showToast(`Daily Report Passed & Saved ✓ • Score: ${comp.scorePct}%`);
     }
     if (isModal) closeOverlay('date-editor-overlay');
+}
+
+/* ==========================================================================
+   SUPPLEMENTARY MODULE 2: PROJECT GOLDEN STAR (BOTTOM OF DAILY REPORT)
+   0% Weightage • Morning 15m + Evening 15m = 30m -> Radiant White Star Logo
+   ========================================================================== */
+function formatPgsSeconds(sec) {
+    const s = Math.max(0, parseInt(sec, 10) || 0);
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function buildProjectGoldenStarSectionHtml(dateStr, report, domScope, isModal, isLocked) {
+    const info = typeof getProjectGoldenStarInfo === 'function'
+        ? getProjectGoldenStarInfo(report)
+        : { morningDone: false, eveningDone: false, morningNote: '', eveningNote: '', morningAt: '', eveningAt: '', completedMinutes: 0, totalMinutes: 30, progressPct: 0, whiteStar: 0 };
+
+    const effDate = typeof PROJECT_GOLDEN_STAR_EFFECTIVE_DATE === 'string' ? PROJECT_GOLDEN_STAR_EFFECTIVE_DATE : '2026-12-27';
+    const hasAnyLog = info.morningDone || info.eveningDone || info.morningNote.trim() || info.eveningNote.trim();
+    if (dateStr < effDate && !hasAnyLog) return '';
+
+    return `<div id="pgs-mount-${domScope}">${buildProjectGoldenStarInnerHtml(dateStr, report, domScope, isModal, isLocked)}</div>`;
+}
+
+function buildProjectGoldenStarInnerHtml(dateStr, report, domScope, isModal, isLocked) {
+    const cfg = (typeof PROJECT_GOLDEN_STAR_CONFIG !== 'undefined') ? PROJECT_GOLDEN_STAR_CONFIG : {
+        codeLabel: 'PGS',
+        title: 'Project Golden Star',
+        timeTarget: '~30 min',
+        subtitle: 'Morning 15m (Progress Report Check & Start Day Loops) + Evening 15m (Full Review, Discussion & Improvement) • 0% Weightage • White Star Reward',
+        morning: { title: 'Morning Sprint — Startup & Loops Launch', time: '~15 min', description: 'Check Progress Report, verify priorities, and start the day\'s active execution loops.' },
+        evening: { title: 'Evening Sprint — Review, Discussion & Improvement', time: '~15 min', description: 'Review full day execution, hold discussion/audit, and lock concrete improvements.' }
+    };
+    const info = typeof getProjectGoldenStarInfo === 'function' ? getProjectGoldenStarInfo(report) : {
+        morningDone: false, eveningDone: false, morningNote: '', eveningNote: '', morningAt: '', eveningAt: '', completedMinutes: 0, totalMinutes: 30, progressPct: 0, whiteStar: 0
+    };
+    const totalWhiteStars = typeof calculateTotalWhiteStars === 'function' ? calculateTotalWhiteStars() : info.whiteStar;
+    const isEarned = info.whiteStar === 1;
+    const starHeroSvg = typeof buildWhiteStarLogoSvg === 'function'
+        ? buildWhiteStarLogoSvg(46, isEarned, isEarned ? 'ws-hero-earned' : '')
+        : '';
+
+    const isMorningRunning = pgsSprintTimerState.slot === 'morning' && pgsSprintTimerState.dateStr === dateStr;
+    const isEveningRunning = pgsSprintTimerState.slot === 'evening' && pgsSprintTimerState.dateStr === dateStr;
+    const mTimeLabel = isMorningRunning ? formatPgsSeconds(pgsSprintTimerState.secondsLeft) : '15:00';
+    const eTimeLabel = isEveningRunning ? formatPgsSeconds(pgsSprintTimerState.secondsLeft) : '15:00';
+
+    return `
+        <div class="pgs-section-divider">
+            <div class="admin-section-label" style="margin:0;">Supplementary Module (2) — Project Golden Star (0% Weightage • White Star Reward)</div>
+            <span class="mono-pill" style="background:#EFF6FF; color:#0B5ED7; border-color:#BFDBFE; font-size:0.66rem;">
+                Total White Stars Earned: <strong>${totalWhiteStars}</strong>
+            </span>
+        </div>
+
+        <div class="pgs-card ${isEarned ? 'pgs-complete' : ''}" id="pgs-card-${domScope}">
+            <div class="pgs-header" onclick="toggleProjectGoldenStarMaster('${dateStr}', ${isModal})">
+                <div class="pgs-head-left">
+                    <div class="pgs-code-badge">${escHtml(cfg.codeLabel)}</div>
+                    <div>
+                        <div class="pgs-title-row">
+                            <h4>${escHtml(cfg.title)}</h4>
+                            <span class="mono-pill" style="font-size:0.63rem; background:#FFFFFF; color:var(--navy); border-color:#CBD5E1;">0% WEIGHTAGE • BONUS EMBLEM</span>
+                            <span class="mono-pill" style="font-size:0.63rem; background:#EFF6FF; color:#0B5ED7; border-color:#BFDBFE;">${escHtml(cfg.timeTarget)} (${info.completedMinutes}/30 min)</span>
+                        </div>
+                        <p class="pgs-subtitle">${escHtml(cfg.subtitle)}</p>
+                    </div>
+                </div>
+
+                <div class="pgs-star-emblem-box ${isEarned ? 'earned' : ''}" title="${isEarned ? 'White Star Emblem Earned for completing 30 min (Morning 15m + Evening 15m)!' : 'Complete both Morning (15m) & Evening (15m) = 30 min to unlock the White Star Emblem'}">
+                    ${starHeroSvg}
+                    <div class="pgs-star-meta">
+                        <span class="pgs-star-status">${isEarned ? 'White Star Earned ✓' : (info.completedMinutes === 15 ? '15 / 30 Min Done' : 'White Star Locked')}</span>
+                        <span class="pgs-star-sub">${isEarned ? 'Full 30m Cycle Complete' : 'Need Morning + Evening (30m)'}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pgs-body">
+                <div class="pgs-sprints-grid">
+                    <!-- MORNING 15-MIN SPRINT -->
+                    <div class="pgs-sprint-box ${info.morningDone ? 'done' : ''}">
+                        <div class="pgs-sprint-top" onclick="toggleProjectGoldenStarSlot('${dateStr}', 'morning', ${isModal})">
+                            <div class="pgs-sprint-left">
+                                <div class="mandate-checkbox ${info.morningDone ? 'checked' : ''}" id="pgs-cb-morning-${domScope}">
+                                    <span class="material-symbols-outlined">check</span>
+                                </div>
+                                <div>
+                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                        <span class="pgs-sprint-title">🌅 ${escHtml(cfg.morning.title)}</span>
+                                        <span class="mono-pill ${info.morningDone ? 'pill-emerald' : ''}" style="font-size:0.62rem;">15 Min</span>
+                                    </div>
+                                    <div class="pgs-sprint-desc">${escHtml(cfg.morning.description)}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pgs-sprint-controls no-print">
+                            <span class="pgs-timer-pill">
+                                <span class="material-symbols-outlined" style="font-size:15px;">timer</span>
+                                <span id="pgs-timer-morning-${domScope}">${mTimeLabel}</span>
+                            </span>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                ${info.morningAt ? `<span style="font-size:0.68rem; font-weight:700; color:var(--emerald);">✓ ${escHtml(info.morningAt)}</span>` : ''}
+                                <button type="button" class="pgs-timer-btn ${isMorningRunning ? 'running' : ''}" ${isLocked ? 'disabled' : ''}
+                                    onclick="event.stopPropagation(); togglePgsSprintTimer('${dateStr}', 'morning', '${domScope}', ${isModal})">
+                                    <span class="material-symbols-outlined" style="font-size:14px;">${isMorningRunning ? 'stop' : 'play_arrow'}</span>
+                                    <span>${isMorningRunning ? 'Stop' : 'Start 15m'}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <input type="text" class="form-input" style="font-size:0.76rem; padding:6px 10px;" ${isLocked ? 'disabled' : ''}
+                            placeholder="Morning loops started / progress report audit note (optional)..."
+                            value="${escHtml(info.morningNote)}"
+                            oninput="updateProjectGoldenStarNote('${dateStr}', 'morningNote', this.value)">
+                    </div>
+
+                    <!-- EVENING 15-MIN SPRINT -->
+                    <div class="pgs-sprint-box ${info.eveningDone ? 'done' : ''}">
+                        <div class="pgs-sprint-top" onclick="toggleProjectGoldenStarSlot('${dateStr}', 'evening', ${isModal})">
+                            <div class="pgs-sprint-left">
+                                <div class="mandate-checkbox ${info.eveningDone ? 'checked' : ''}" id="pgs-cb-evening-${domScope}">
+                                    <span class="material-symbols-outlined">check</span>
+                                </div>
+                                <div>
+                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                        <span class="pgs-sprint-title">🌆 ${escHtml(cfg.evening.title)}</span>
+                                        <span class="mono-pill ${info.eveningDone ? 'pill-emerald' : ''}" style="font-size:0.62rem;">15 Min</span>
+                                    </div>
+                                    <div class="pgs-sprint-desc">${escHtml(cfg.evening.description)}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pgs-sprint-controls no-print">
+                            <span class="pgs-timer-pill">
+                                <span class="material-symbols-outlined" style="font-size:15px;">timer</span>
+                                <span id="pgs-timer-evening-${domScope}">${eTimeLabel}</span>
+                            </span>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                ${info.eveningAt ? `<span style="font-size:0.68rem; font-weight:700; color:var(--emerald);">✓ ${escHtml(info.eveningAt)}</span>` : ''}
+                                <button type="button" class="pgs-timer-btn ${isEveningRunning ? 'running' : ''}" ${isLocked ? 'disabled' : ''}
+                                    onclick="event.stopPropagation(); togglePgsSprintTimer('${dateStr}', 'evening', '${domScope}', ${isModal})">
+                                    <span class="material-symbols-outlined" style="font-size:14px;">${isEveningRunning ? 'stop' : 'play_arrow'}</span>
+                                    <span>${isEveningRunning ? 'Stop' : 'Start 15m'}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <input type="text" class="form-input" style="font-size:0.76rem; padding:6px 10px;" ${isLocked ? 'disabled' : ''}
+                            placeholder="Evening review, discussion & key improvement note (optional)..."
+                            value="${escHtml(info.eveningNote)}"
+                            oninput="updateProjectGoldenStarNote('${dateStr}', 'eveningNote', this.value)">
+                    </div>
+                </div>
+
+                <!-- LIVE 30-MINUTE COMPLETION TRACK -->
+                <div class="pgs-footer-bar">
+                    <div class="pgs-track-wrap">
+                        <span style="font-size:0.73rem; font-weight:800; color:var(--navy); white-space:nowrap;">30-Min Cycle:</span>
+                        <div class="pgs-track">
+                            <div class="pgs-fill" style="width:${info.progressPct}%;"></div>
+                        </div>
+                        <span style="font-size:0.73rem; font-weight:800; color:${isEarned ? '#0B5ED7' : 'var(--text-secondary)'}; white-space:nowrap;">
+                            ${info.completedMinutes} / 30 Min
+                        </span>
+                    </div>
+                    <span class="mono-pill ${isEarned ? 'pill-emerald' : ''}" style="font-size:0.67rem;">
+                        ${isEarned ? '✦ Radiant White Star Unlocked (+25 Mandate Pts)' : 'Complete both 15m slots for White Star Emblem'}
+                    </span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function refreshProjectGoldenStarCardDOM(dateStr, report, domScope, isModal, isLocked) {
+    const mount = document.getElementById(`pgs-mount-${domScope}`);
+    if (mount) {
+        mount.innerHTML = buildProjectGoldenStarInnerHtml(dateStr, report, domScope, isModal, isLocked);
+    }
+}
+
+function toggleProjectGoldenStarSlot(dateStr, slot, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const pgs = rep.projectGoldenStar;
+    const prevWhite = getProjectGoldenStarInfo(rep).whiteStar;
+    const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    if (slot === 'morning') {
+        pgs.morningDone = !pgs.morningDone;
+        pgs.morningAt = pgs.morningDone ? nowTime : '';
+        if (typeof recordActivityTimestamp === 'function') {
+            recordActivityTimestamp(rep, 'pgs_morning', 'supp_project_golden_star', 'Project Golden Star', 'Morning Sprint (15m — Progress Audit & Start Loops)', 0, pgs.morningDone);
+        }
+    } else if (slot === 'evening') {
+        pgs.eveningDone = !pgs.eveningDone;
+        pgs.eveningAt = pgs.eveningDone ? nowTime : '';
+        if (typeof recordActivityTimestamp === 'function') {
+            recordActivityTimestamp(rep, 'pgs_evening', 'supp_project_golden_star', 'Project Golden Star', 'Evening Sprint (15m — Review, Discussion & Improvement)', 0, pgs.eveningDone);
+        }
+    }
+
+    const newWhite = getProjectGoldenStarInfo(rep).whiteStar;
+    rep.updatedAt = new Date().toISOString();
+    playTacticalSound(newWhite && !prevWhite ? 'fanfare' : 'tick');
+    saveDB(false);
+    refreshReportDOMSurgically(dateStr, isModal, 0);
+    if (newWhite && !prevWhite) {
+        showToast('✦ Project Golden Star Complete (30 Min) — Radiant White Star Emblem Earned!');
+    }
+}
+
+function toggleProjectGoldenStarMaster(dateStr, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const pgs = rep.projectGoldenStar;
+    const turnOn = !(pgs.morningDone && pgs.eveningDone);
+    const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    pgs.morningDone = turnOn;
+    pgs.eveningDone = turnOn;
+    pgs.morningAt = turnOn ? (pgs.morningAt || nowTime) : '';
+    pgs.eveningAt = turnOn ? (pgs.eveningAt || nowTime) : '';
+    if (typeof recordActivityTimestamp === 'function') {
+        recordActivityTimestamp(rep, 'pgs_morning', 'supp_project_golden_star', 'Project Golden Star', 'Morning Sprint (15m — Progress Audit & Start Loops)', 0, turnOn);
+        recordActivityTimestamp(rep, 'pgs_evening', 'supp_project_golden_star', 'Project Golden Star', 'Evening Sprint (15m — Review, Discussion & Improvement)', 0, turnOn);
+    }
+    rep.updatedAt = new Date().toISOString();
+    playTacticalSound(turnOn ? 'fanfare' : 'tick');
+    saveDB(false);
+    refreshReportDOMSurgically(dateStr, isModal, 0);
+    if (turnOn) {
+        showToast('✦ Project Golden Star Complete (30 Min) — Radiant White Star Emblem Earned!');
+    }
+}
+
+function updateProjectGoldenStarNote(dateStr, field, val) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    rep.projectGoldenStar[field] = val;
+    saveDB(false);
+}
+
+function stopPgsSprintTimer() {
+    if (pgsSprintTimerState.intervalId) {
+        clearInterval(pgsSprintTimerState.intervalId);
+        pgsSprintTimerState.intervalId = null;
+    }
+    pgsSprintTimerState.slot = null;
+    pgsSprintTimerState.dateStr = null;
+    pgsSprintTimerState.secondsLeft = 900;
+}
+
+function togglePgsSprintTimer(dateStr, slot, domScope, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    const wasSame = (pgsSprintTimerState.slot === slot && pgsSprintTimerState.dateStr === dateStr && pgsSprintTimerState.intervalId);
+    stopPgsSprintTimer();
+
+    if (wasSame) {
+        const rep = ensureReportStructure(portalDB.reports[dateStr] || createBlankReport(''));
+        refreshProjectGoldenStarCardDOM(dateStr, rep, domScope, isModal, false);
+        showToast('Project Golden Star 15-Min Sprint Timer Stopped');
+        return;
+    }
+
+    pgsSprintTimerState.slot = slot;
+    pgsSprintTimerState.dateStr = dateStr;
+    pgsSprintTimerState.domScope = domScope;
+    pgsSprintTimerState.secondsLeft = 900; // 15 minutes
+
+    const rep = ensureReportStructure(portalDB.reports[dateStr] || createBlankReport(''));
+    refreshProjectGoldenStarCardDOM(dateStr, rep, domScope, isModal, false);
+    showToast(`⏱ Project Golden Star ${slot === 'morning' ? 'Morning' : 'Evening'} 15-Min Sprint Started!`);
+
+    pgsSprintTimerState.intervalId = setInterval(() => {
+        pgsSprintTimerState.secondsLeft--;
+        const tEl = document.getElementById(`pgs-timer-${slot}-${domScope}`);
+        if (tEl) tEl.textContent = formatPgsSeconds(pgsSprintTimerState.secondsLeft);
+        if (pgsSprintTimerState.secondsLeft <= 0) {
+            stopPgsSprintTimer();
+            const r = ensureReportStructure(portalDB.reports[dateStr] || createBlankReport(''));
+            const doneKey = slot === 'morning' ? 'morningDone' : 'eveningDone';
+            if (!r.projectGoldenStar[doneKey]) {
+                toggleProjectGoldenStarSlot(dateStr, slot, isModal);
+            } else {
+                playTacticalSound('fanfare');
+                refreshProjectGoldenStarCardDOM(dateStr, r, domScope, isModal, false);
+            }
+            showToast(`✦ ${slot === 'morning' ? 'Morning' : 'Evening'} 15-Min Sprint Completed!`);
+        }
+    }, 1000);
 }

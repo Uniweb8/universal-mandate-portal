@@ -143,6 +143,14 @@ function createBlankReport(instructionText = '') {
             trigger: '',
             activatedAt: ''
         },
+        projectGoldenStar: {
+            morningDone: false,
+            eveningDone: false,
+            morningNote: '',
+            eveningNote: '',
+            morningAt: '',
+            eveningAt: ''
+        },
         itemTimestamps: {},
         activityLog: [],
         rewardBypasses: {
@@ -211,6 +219,23 @@ function ensureReportStructure(rep) {
     }
     if (!rep.warMode || typeof rep.warMode !== 'object') {
         rep.warMode = { active: false, trigger: '', activatedAt: '' };
+    }
+    if (!rep.projectGoldenStar || typeof rep.projectGoldenStar !== 'object') {
+        rep.projectGoldenStar = {
+            morningDone: false,
+            eveningDone: false,
+            morningNote: '',
+            eveningNote: '',
+            morningAt: '',
+            eveningAt: ''
+        };
+    } else {
+        rep.projectGoldenStar.morningDone = Boolean(rep.projectGoldenStar.morningDone);
+        rep.projectGoldenStar.eveningDone = Boolean(rep.projectGoldenStar.eveningDone);
+        if (rep.projectGoldenStar.morningNote === undefined) rep.projectGoldenStar.morningNote = '';
+        if (rep.projectGoldenStar.eveningNote === undefined) rep.projectGoldenStar.eveningNote = '';
+        if (rep.projectGoldenStar.morningAt === undefined) rep.projectGoldenStar.morningAt = '';
+        if (rep.projectGoldenStar.eveningAt === undefined) rep.projectGoldenStar.eveningAt = '';
     }
     if (!rep.answerWriting || typeof rep.answerWriting !== 'object') {
         rep.answerWriting = { completed: false, topic: '', questionCount: 0, questions: [] };
@@ -616,7 +641,7 @@ function exportTelemetryToCSV() {
         'Exercise_Mandatory_EX', 'P2I_Mandatory_02',
         'Run_KM', 'Run_Total_Time', 'Run_1.6KM_Time', 'Run_5KM_Time', 'Walk_KM', 'Walk_Time',
         'Heavy_Workout_Comp_Min', 'Fire_Star',
-        'Meditation_Min', 'Boxing_Min', 'Silver_Star',
+        'Meditation_Min', 'Boxing_Min', 'Silver_Star', 'White_Star_PGS',
         'Answer_Writing_Qs', 'Answer_Writing_Marks',
         'Mobile_Screen_Time', 'Tablet_Screen_Time', 'Laptop_Screen_Time', 'Earbuds_Time',
         'Sleep_Hours', 'Sleep_Cycle', 'Self_Control', 'Lust_Control', 'Mood', 'Directive'
@@ -632,6 +657,7 @@ function exportTelemetryToCSV() {
         const comp = evaluateMandatoryCompliance(ds);
         const sStar = getDayBoxingSilverStar(ds);
         const fStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(ds) : 0;
+        const wStar = typeof getDayWhiteStar === 'function' ? getDayWhiteStar(ds) : 0;
         const exStatus = comp.unitStatuses.find(u => u.id === 'unit_1_exercise')?.done ? 'YES' : 'NO';
         const p2iStatus = comp.unitStatuses.find(u => u.id === 'unit_8_p2i')?.done ? 'YES' : 'NO';
         const awObt = (aw.questions || []).reduce((a, q) => a + (parseFloat(q.obtainedMarks) || 0), 0);
@@ -655,6 +681,7 @@ function exportTelemetryToCSV() {
             rep.meditationMinutes || 0,
             rep.boxingMinutes || 0,
             sStar,
+            wStar,
             aw.questionCount || 0,
             `"${awMax > 0 ? awObt + '/' + awMax : '-'}"`,
             `"${bio.mobileHr || 0}h ${bio.mobileMin || 0}m"`,

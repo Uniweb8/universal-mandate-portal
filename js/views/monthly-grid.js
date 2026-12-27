@@ -28,6 +28,7 @@ async function renderMonthlyReport(container) {
     let monthGoldStars = 0;
     let monthSilverStars = 0;
     let monthFireStars = 0;
+    let monthWhiteStars = 0;
     let monthRunKm = 0;
     let failCount = 0, yellowPassCount = 0, greenGoodCount = 0, eliteGreenCount = 0;
 
@@ -105,6 +106,11 @@ async function renderMonthlyReport(container) {
         monthSilverStars += silverStar;
         const fireStar = typeof getDayHeavyWorkoutFireStar === 'function' ? getDayHeavyWorkoutFireStar(dateStr) : 0;
         monthFireStars += fireStar;
+        const whiteStar = typeof getDayWhiteStar === 'function' ? getDayWhiteStar(dateStr) : 0;
+        monthWhiteStars += whiteStar;
+        const whiteStarCellHtml = (whiteStar && typeof buildWhiteStarLogoSvg === 'function')
+            ? `<span class="cell-white-star-dot" title="White Star Emblem — Project Golden Star (30 Min Complete)">${buildWhiteStarLogoSvg(15, true)}</span>`
+            : '';
 
         const extraDots = [];
         if (runKm > 0) extraDots.push(`<span class="cal-meta-dot">${runKm}k</span>`);
@@ -121,6 +127,7 @@ async function renderMonthlyReport(container) {
                         ${starsStr ? `<span class="cell-gold-stars">${starsStr}</span>` : ''}
                         ${silverStar ? `<span class="cell-silver-dot">🥈</span>` : ''}
                         ${fireStar ? `<span class="cell-fire-dot" title="Fire Star Badge (Heavy Workout 50+ Min)">🔥</span>` : ''}
+                        ${whiteStarCellHtml}
                         ${isToday ? `<span class="cell-today-pill">TODAY</span>` : ''}
                     </div>
                 </div>
@@ -175,6 +182,7 @@ async function renderMonthlyReport(container) {
                     <span class="mk-badge-chip mk-gold" title="Golden Stars (90% / 94% / 99%+)">★ ${monthGoldStars}</span>
                     <span class="mk-badge-chip mk-silver" title="Silver Medals (Boxing 40m+)">🥈 ${monthSilverStars}</span>
                     <span class="mk-badge-chip mk-fire" title="Fire Badges (Heavy Workout 50m+)">🔥 ${monthFireStars}</span>
+                    <span class="mk-badge-chip mk-white" title="White Stars (Project Golden Star — 30 Min Daily Cycle)">${typeof buildWhiteStarLogoSvg === 'function' ? buildWhiteStarLogoSvg(14, true) : '✦'} ${monthWhiteStars}</span>
                 </div>
             </div>
             <div class="month-kpi-card">

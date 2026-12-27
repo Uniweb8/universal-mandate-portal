@@ -317,6 +317,11 @@
 }
 .cell-silver-dot { font-size: 0.64rem; }
 .cell-fire-dot { font-size: 0.64rem; }
+.cell-white-star-dot {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
 
 /* Upgraded Stars & Badges Earned KPI Card */
 .month-kpi-stars-card {
@@ -343,6 +348,7 @@
 .mk-gold   { background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; }
 .mk-silver { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
 .mk-fire   { background: #FFEDD5; color: #C2410C; border: 1px solid #FDBA74; }
+.mk-white  { background: #EFF6FF; color: #0B5ED7; border: 1px solid #93C5FD; }
 
 /* Monthly Bottom Compact Controls */
 .monthly-bottom-actions {

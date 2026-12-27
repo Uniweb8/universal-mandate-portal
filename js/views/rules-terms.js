@@ -231,6 +231,12 @@ function renderRulesTermsContent(container) {
                                 <td><strong>15%</strong></td>
                                 <td>~2 hrs • <strong>Sun/Mon/Wed/Fri:</strong> Math 7% + Reas HW 1%<br><strong>Tue/Thu/Sat:</strong> Reas 7% + Math HW 1%</td>
                             </tr>
+                            <tr>
+                                <td><strong>PGS. Project Golden Star</strong> <em>(Supplementary 2)</em></td>
+                                <td>Morning Sprint (<strong>~15m:</strong> Progress Report Check &amp; Start Day Loops) • Evening Sprint (<strong>~15m:</strong> Full Review, Discussion &amp; Improvement)</td>
+                                <td><strong>0%</strong></td>
+                                <td>Bottom of Daily Report (~30m total) • Completing both slots awards <strong>1 Radiant White Star Emblem</strong> (+25 Mandate Pts)</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>

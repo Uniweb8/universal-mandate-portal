@@ -380,6 +380,104 @@ function calculateTotalFireStars() {
     return f;
 }
 
+/* ==========================================================================
+   PROJECT GOLDEN STAR (Supplementary Module 2 • 0% Weightage • ~30 Min)
+   Morning 15m + Evening 15m = 30m Complete -> 1 Radiant White Star Emblem
+   ========================================================================== */
+function getProjectGoldenStarInfo(rep) {
+    const pgs = (rep && rep.projectGoldenStar && typeof rep.projectGoldenStar === 'object')
+        ? rep.projectGoldenStar
+        : {};
+    const morningDone = Boolean(pgs.morningDone);
+    const eveningDone = Boolean(pgs.eveningDone);
+    const completedMinutes = (morningDone ? 15 : 0) + (eveningDone ? 15 : 0);
+    const whiteStar = (morningDone && eveningDone) ? 1 : 0;
+    return {
+        morningDone,
+        eveningDone,
+        morningNote: pgs.morningNote || '',
+        eveningNote: pgs.eveningNote || '',
+        morningAt: pgs.morningAt || '',
+        eveningAt: pgs.eveningAt || '',
+        completedMinutes,
+        totalMinutes: 30,
+        progressPct: Math.round((completedMinutes / 30) * 100),
+        whiteStar
+    };
+}
+
+function getDayWhiteStar(dateStr) {
+    const rep = portalDB && portalDB.reports ? portalDB.reports[dateStr] : null;
+    if (!rep) return 0;
+    return getProjectGoldenStarInfo(rep).whiteStar;
+}
+
+function calculateTotalWhiteStars() {
+    let w = 0;
+    Object.keys(portalDB.reports || {}).forEach(ds => {
+        w += getDayWhiteStar(ds);
+    });
+    return w;
+}
+
+/* Bespoke Radiant White Star Emblem SVG (Designed for Pure Light Theme — Zero Black) */
+let __wsSvgUidCounter = 0;
+function buildWhiteStarLogoSvg(size = 18, earned = true, extraClass = '') {
+    const uid = 'ws' + (++__wsSvgUidCounter);
+    if (!earned) {
+        return `
+            <svg class="white-star-svg ws-pending ${extraClass}" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.2" stroke-dasharray="4 3"/>
+                <circle cx="32" cy="32" r="23.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+                <path d="M32 13.5L36.95 25.15L49.55 26.25L39.95 34.55L42.85 46.85L32 40.3L21.15 46.85L24.05 34.55L14.45 26.25L27.05 25.15L32 13.5Z"
+                      fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>
+        `;
+    }
+    return `
+        <svg class="white-star-svg ws-earned ${extraClass}" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="${uid}_disc" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38BDF8"/>
+                    <stop offset="48%" stop-color="#0B5ED7"/>
+                    <stop offset="100%" stop-color="#1E40AF"/>
+                </linearGradient>
+                <linearGradient id="${uid}_rim" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#E0F2FE"/>
+                    <stop offset="50%" stop-color="#93C5FD"/>
+                    <stop offset="100%" stop-color="#FFFFFF"/>
+                </linearGradient>
+                <linearGradient id="${uid}_star" x1="32" y1="12" x2="32" y2="49" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="72%" stop-color="#F8FAFC"/>
+                    <stop offset="100%" stop-color="#E0F2FE"/>
+                </linearGradient>
+                <radialGradient id="${uid}_glow" cx="50%" cy="46%" r="48%">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+                    <stop offset="65%" stop-color="#BAE6FD" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#0B5ED7" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <!-- Outer Platinum Halo Ring -->
+            <circle cx="32" cy="32" r="30" fill="#EFF6FF" stroke="url(#${uid}_rim)" stroke-width="2.2"/>
+            <!-- Luminous Cobalt Medallion Disc -->
+            <circle cx="32" cy="32" r="26.5" fill="url(#${uid}_disc)"/>
+            <circle cx="32" cy="32" r="24" fill="url(#${uid}_glow)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+            <!-- Subtle Starlight Compass Rays -->
+            <path d="M32 7.5V12.5M32 51.5V56.5M7.5 32H12.5M51.5 32H56.5M14.8 14.8L18.2 18.2M45.8 45.8L49.2 49.2M49.2 14.8L45.8 18.2M18.2 45.8L14.8 49.2"
+                  stroke="rgba(255,255,255,0.42)" stroke-width="1.35" stroke-linecap="round"/>
+            <!-- Pure Radiant Faceted White Star -->
+            <path d="M32 12.2L37.45 24.45L50.8 25.75L40.65 34.55L43.7 47.65L32 40.75L20.3 47.65L23.35 34.55L13.2 25.75L26.55 24.45L32 12.2Z"
+                  fill="url(#${uid}_star)" stroke="#FFFFFF" stroke-width="1.3" stroke-linejoin="round"/>
+            <!-- Faceted Inner Crystal Highlight -->
+            <path d="M32 12.2L32 32.6L37.45 24.45Z" fill="#FFFFFF" opacity="0.95"/>
+            <path d="M32 32.6L50.8 25.75L40.65 34.55Z" fill="#DBEAFE" opacity="0.55"/>
+            <path d="M32 32.6L20.3 47.65L32 40.75Z" fill="#DBEAFE" opacity="0.45"/>
+            <circle cx="32" cy="31.5" r="2.2" fill="#FFFFFF"/>
+        </svg>
+    `;
+}
+
 function hasDayBeenTouched(dateStr) {
     const rep = portalDB.reports[dateStr];
     if (!rep) return false;
@@ -394,7 +492,8 @@ function hasDayBeenTouched(dateStr) {
     const hasAW = rep.answerWriting && (rep.answerWriting.completed || rep.answerWriting.questionCount > 0 || (rep.answerWriting.topic && rep.answerWriting.topic.trim()));
     const hasBio = rep.bioAudit && Object.values(rep.bioAudit).some(v => v && String(v).trim().length > 0);
     const hasBypass = Boolean(rep.rewardBypasses && (rep.rewardBypasses.exerciseSubId || rep.rewardBypasses.studyUnitId));
-    return Boolean(hasChecks || hasInst || hasNotes || hasTopics || hasRun || hasHeavy || hasMed || hasBox || hasAW || hasBio || hasBypass);
+    const hasPgs = Boolean(rep.projectGoldenStar && (rep.projectGoldenStar.morningDone || rep.projectGoldenStar.eveningDone || (rep.projectGoldenStar.morningNote || '').trim() || (rep.projectGoldenStar.eveningNote || '').trim()));
+    return Boolean(hasChecks || hasInst || hasNotes || hasTopics || hasRun || hasHeavy || hasMed || hasBox || hasAW || hasBio || hasBypass || hasPgs);
 }
 
 function getStarsForPercentage(pct, dateStr) {
@@ -436,10 +535,11 @@ function calculateEarnedMandatePoints() {
     const goldPts = calculateTotalStarsEarned() * 50;
     const silverPts = calculateTotalSilverStars() * 25;
     const firePts = calculateTotalFireStars() * 25;
+    const whitePts = calculateTotalWhiteStars() * 25;
     const sessionPts = ((portalDB.studySessions || []).length) * 10;
     const revPts = Object.values(portalDB.spacedRevisionsDone || {}).filter(Boolean).length * 5;
     const winPts = ((portalDB.victoryLedger || []).length) * 10;
-    return goldPts + silverPts + firePts + sessionPts + revPts + winPts;
+    return goldPts + silverPts + firePts + whitePts + sessionPts + revPts + winPts;
 }
 
 function calculateAvailableMandatePoints() {

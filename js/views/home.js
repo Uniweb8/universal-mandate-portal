@@ -47,6 +47,8 @@ async function renderHome(container) {
         const rank = typeof getSovereignRankTitle === 'function' ? getSovereignRankTitle() : 'Sovereign Citizen';
         const dwSec = typeof getDeepWorkStats === 'function' ? (getDeepWorkStats('today', TODAY_STR).totalSec || 0) : 0;
         const dwMin = Math.floor(dwSec / 60);
+        const totalWhiteStars = typeof calculateTotalWhiteStars === 'function' ? calculateTotalWhiteStars() : 0;
+        const todayWhiteStar = typeof getDayWhiteStar === 'function' ? getDayWhiteStar(TODAY_STR) : 0;
 
         // Scan Expiring 15-Day Answer Writing Marks & 5-Day Screen Time (#7)
         let pendingAwMarksCount = 0;
@@ -103,6 +105,9 @@ async function renderHome(container) {
                         </span>
                         <span class="mono-pill pill-gold">🔥 Streak: ${streak}d</span>
                         <span class="mono-pill" style="background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">⭐ ${pts} Pts • ${escHtml(rank)}</span>
+                        <span class="mono-pill" style="background:#EFF6FF; color:#0B5ED7; border-color:#93C5FD; display:inline-flex; align-items:center; gap:4px; cursor:pointer;" onclick="openTodayDailyReport()" title="Project Golden Star — Complete Morning 15m + Evening 15m = 30m for White Star Emblem">
+                            ${typeof buildWhiteStarLogoSvg === 'function' ? buildWhiteStarLogoSvg(15, totalWhiteStars > 0 || todayWhiteStar > 0) : '✦'} White Stars: ${totalWhiteStars}
+                        </span>
                         ${dwMin > 0 ? `<span class="mono-pill pill-emerald">⏱ Study Timer: ${Math.floor(dwMin / 60)}h ${dwMin % 60}m</span>` : ''}
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.72rem; font-weight:700; color:var(--text-secondary);">
