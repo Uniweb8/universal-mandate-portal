@@ -28,14 +28,15 @@ function getBoxingEarnedInfo(minutesStr) {
     return { weight: 0, silverStar: 0 };
 }
 
-/* Heavy Workout / Gym Full Body Exercise (Running Compensation: Max 4%, 50m+ = Fire Star 🔥) */
-function getHeavyWorkoutEarnedInfo(minutesStr) {
+/* Heavy Workout / Gym Full Body Exercise (Running Compensation: Max 5% from 2026-12-31; Max 4% prior; 50m+ = Fire Star 🔥) */
+function getHeavyWorkoutEarnedInfo(minutesStr, dateStr) {
     if (minutesStr === '' || minutesStr === null || minutesStr === undefined) {
         return { weight: 0, fireStar: 0 };
     }
     const m = parseFloat(minutesStr);
     if (isNaN(m) || m < 20) return { weight: 0, fireStar: 0 };
-    if (m >= 50) return { weight: 4.0, fireStar: 1 };
+    const isLegacyCap = Boolean(dateStr && typeof SCHEMA_V8_4_EFFECTIVE_DATE === 'string' && dateStr < SCHEMA_V8_4_EFFECTIVE_DATE);
+    if (m >= 50) return { weight: isLegacyCap ? 4.0 : 5.0, fireStar: 1 };
     if (m >= 40) return { weight: 4.0, fireStar: 0 };
     if (m >= 30) return { weight: 3.0, fireStar: 0 };
     return { weight: 2.0, fireStar: 0 };
@@ -59,20 +60,20 @@ function getRunningDirectEarnedWeight(rep) {
     return 0;
 }
 
-/* Running Subcategory Weightage: Running up to 5.0%, or Heavy Workout Compensation up to 4.0% Max (1% reserved for Running) */
-function getRunningCapEarnedWeight(rep) {
+/* Running Subcategory Weightage: Running up to 5.0%, or Heavy Workout Compensation (Max 5.0% from 2026-12-31, Max 4.0% prior) */
+function getRunningCapEarnedWeight(rep, dateStr) {
     if (!rep) return 0;
     const runDirect = getRunningDirectEarnedWeight(rep);
-    const compWeight = getHeavyWorkoutEarnedInfo(rep.heavyWorkoutMinutes).weight;
+    const compWeight = getHeavyWorkoutEarnedInfo(rep.heavyWorkoutMinutes, dateStr).weight;
     return Math.min(5.0, Math.max(runDirect, compWeight));
 }
 
-function getExerciseSubItemEarnedWeight(rep, sub) {
+function getExerciseSubItemEarnedWeight(rep, sub, dateStr) {
     if (!rep) return 0;
     if (rep.rewardBypasses && rep.rewardBypasses.exerciseSubId === sub.id) {
         return sub.weight;
     }
-    if (sub.id === 'ex_running') return getRunningCapEarnedWeight(rep);
+    if (sub.id === 'ex_running') return getRunningCapEarnedWeight(rep, dateStr);
     if (sub.id === 'ex_meditation') {
         if (rep.meditationMinutes !== undefined && rep.meditationMinutes !== '') {
             return getMeditationEarnedWeight(rep.meditationMinutes);
@@ -137,12 +138,34 @@ function getMathAptitudeEarnedPercentage(rep, maCfg) {
     return Math.min(maxW, Math.round(bestGroup * 100) / 100);
 }
 
+function getCsatTrackEarnedPercentage(rep, track) {
+    if (!rep || !rep.checks || !track) return 0;
+    let sum = 0;
+    (track.scrItems || []).forEach(item => {
+        if (rep.checks[item.id] === true) sum += (item.weight || 0);
+    });
+    if (track.altPractice && rep.checks[track.altPractice.id] === true) {
+        sum += (track.altPractice.weight || 0);
+    }
+    return Math.min(track.weight || 8.0, Math.round(sum * 100) / 100);
+}
+
+function getCsatEarnedPercentage(rep, unit) {
+    if (!rep || !rep.checks || !unit) return 0;
+    let best = 0;
+    (unit.tracks || []).forEach(track => {
+        const s = getCsatTrackEarnedPercentage(rep, track);
+        if (s > best) best = s;
+    });
+    return Math.min(unit.weight || 8.0, Math.round(best * 100) / 100);
+}
+
 function getUnitEarnedPercentage(report, unit, dateStr) {
     if (!report || !unit) return 0;
-    if (dateStr && typeof SCHEMA_V8_EFFECTIVE_DATE === 'string' && dateStr < SCHEMA_V8_EFFECTIVE_DATE) {
-        const legacySchema = getActiveMandateSchema(dateStr);
-        const legacyMatch = legacySchema.find(u => u.id === unit.id);
-        if (legacyMatch) unit = legacyMatch;
+    if (dateStr && typeof SCHEMA_V8_4_EFFECTIVE_DATE === 'string' && dateStr < SCHEMA_V8_4_EFFECTIVE_DATE) {
+        const histSchema = getActiveMandateSchema(dateStr);
+        const histMatch = histSchema.find(u => u.id === unit.id);
+        if (histMatch) unit = histMatch;
     }
     const rep = ensureReportStructure(report);
 
@@ -152,7 +175,21 @@ function getUnitEarnedPercentage(report, unit, dateStr) {
 
     if (unit.type === 'exercise_complex') {
         let sum = 0;
-        (unit.subItems || []).forEach(s => { sum += getExerciseSubItemEarnedWeight(rep, s); });
+        (unit.subItems || []).forEach(s => { sum += getExerciseSubItemEarnedWeight(rep, s, dateStr); });
+        return Math.min(unit.weight, Math.round(sum * 100) / 100);
+    }
+
+    if (unit.type === 'csat_rotating') {
+        return getCsatEarnedPercentage(rep, unit);
+    }
+
+    if (unit.type === 'grouped_sections') {
+        let sum = 0;
+        (unit.sections || []).forEach(sec => {
+            (sec.subItems || []).forEach(s => {
+                if (rep.checks[s.id] === true) sum += (s.weight || 0);
+            });
+        });
         return Math.min(unit.weight, Math.round(sum * 100) / 100);
     }
 

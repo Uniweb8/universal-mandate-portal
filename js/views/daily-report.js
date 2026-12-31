@@ -356,20 +356,25 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
         if (unit.type === 'exercise_complex') {
             const rData = report.runningData || {};
             const runKmVal = rData.runKm !== '' && rData.runKm !== undefined ? rData.runKm : (rData.totalRunDistanceKm || '');
-            const runEarned = getRunningCapEarnedWeight(report);
+            const runEarned = getRunningCapEarnedWeight(report, dateStr);
             const runDirect = typeof getRunningDirectEarnedWeight === 'function' ? getRunningDirectEarnedWeight(report) : 0;
-            const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
+            const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report.heavyWorkoutMinutes, dateStr) : { weight: 0, fireStar: 0 };
+            const isLegacyCompCap = Boolean(typeof SCHEMA_V8_4_EFFECTIVE_DATE === 'string' && dateStr < SCHEMA_V8_4_EFFECTIVE_DATE);
+            const compMaxLabel = isLegacyCompCap ? '4%' : '5%';
+            const compTiers = (typeof getHeavyWorkoutTiersForDate === 'function')
+                ? getHeavyWorkoutTiersForDate(dateStr)
+                : (typeof HEAVY_WORKOUT_TIERS !== 'undefined' ? HEAVY_WORKOUT_TIERS : []);
             const hasWalk = Boolean(walkingSectionOpenState[dateStr] || rData.walkEnabled || parseFloat(rData.walkKm) > 0);
             const boxInfo = getBoxingEarnedInfo(report.boxingMinutes);
             const exBypassId = (report.rewardBypasses && report.rewardBypasses.exerciseSubId) || '';
-            const boxEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_boxing', weight: 5.0 });
+            const boxEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_boxing', weight: 5.0 }, dateStr);
             const boxingDone = boxEarned >= 4.99 || exBypassId === 'ex_boxing';
             const selfCtrlDone = Boolean(bio && bio.selfControl === 'YES') || exBypassId === 'ex_self_control';
             const exMinMet = (earned >= ((typeof MANDATORY_EXERCISE_MIN_WEIGHT === 'number' ? MANDATORY_EXERCISE_MIN_WEIGHT : 10) - 0.01)) && boxingDone && selfCtrlDone;
 
-            const runSummaryText = buildRunningSummaryText(report);
+            const runSummaryText = buildRunningSummaryText(report, dateStr);
 
-            const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 4.0 });
+            const medEarned = getExerciseSubItemEarnedWeight(report, { id: 'ex_meditation', weight: 4.0 }, dateStr);
             const medLabel = report.meditationMinutes !== '' ? `${report.meditationMinutes} Min (${medEarned}%)` : 'Click to enter Meditation minutes (20 Min = 4% Full)';
 
             const boxLabel = report.boxingMinutes !== ''
@@ -385,6 +390,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
                                 <span class="mono-pill ${exMinMet ? 'pill-emerald' : 'pill-crimson'}" id="ex-mand-pill-${domScope}" style="font-size:0.64rem;">MANDATORY • MIN 10% (INCL. BOXING 5% &amp; SELF CONTROL 1%)</span>
+                                ${unit.idealPhase ? `<span class="mono-pill" style="font-size:0.64rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">Ideal: ${escHtml(unit.idealPhase)}</span>` : ''}
                             </div>
                             <p>${escHtml(unit.subtitle)}</p>
                         </div>
@@ -399,7 +405,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 <div class="unit-sub-body">
                     <div class="sub-grid-2col">
                         ${unit.subItems.map(sub => {
-                            const subEarned = getExerciseSubItemEarnedWeight(report, sub);
+                            const subEarned = getExerciseSubItemEarnedWeight(report, sub, dateStr);
                             const checked = subEarned > 0;
 
                             if (sub.isRunningSpecial) {
@@ -425,7 +431,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                         <button type="button" id="compensation-btn-${domScope}"
                                             class="comp-trigger-btn ${compActive ? 'comp-active' : (isCompOpen ? 'comp-open' : '')}"
                                             onclick="event.stopPropagation(); toggleCompensationDrawer('${dateStr}', ${isModal})"
-                                            title="If Running is not completed, click Compensation for Heavy Workout / Gym Full Body Exercise (Max 4% • 50m+ = Fire Star 🔥)">
+                                            title="If Running is not completed, click Compensation for Heavy Workout / Gym Full Body Exercise (Max ${compMaxLabel} • 50m+ = Fire Star 🔥)">
                                             <span class="material-symbols-outlined">fitness_center</span>
                                             <span>Compensation${compActive ? ` (${compInfo.weight}%${compInfo.fireStar ? ' 🔥' : ''})` : ''}</span>
                                         </button>
@@ -437,22 +443,22 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                             <strong style="font-size:0.84rem; color:var(--navy);">Heavy Workout / Gym Full Body Exercise</strong>
-                                            <span class="mono-pill pill-gold" style="font-size:0.62rem;">COMPENSATION • MAX 4% (1% RESERVED FOR RUNNING)</span>
+                                            <span class="mono-pill pill-gold" style="font-size:0.62rem;">${isLegacyCompCap ? 'COMPENSATION • MAX 4% (1% RESERVED FOR RUNNING)' : 'COMPENSATION • MAX 5% (FULL RUNNING REPLACEMENT)'}</span>
                                         </div>
                                         <span id="comp-fire-pill-${domScope}" class="mono-pill comp-fire-pill" style="font-size:0.66rem; display:${compInfo.fireStar && !isRunningCompletedFull ? 'inline-flex' : 'none'};">🔥 Fire Star Badge Earned (+1 Reward)</span>
                                     </div>
                                     <div id="comp-running-note-${domScope}" class="comp-running-done-note" style="display:${isRunningCompletedFull ? 'flex' : 'none'};">
-                                        <span>Running (5.0% Full) is already completed today. Compensation (Max 4%) applies only when Running is not completed.</span>
+                                        <span>Running (5.0% Full) is already completed today. Compensation (Max ${compMaxLabel}) applies only when Running is not completed.</span>
                                         <button type="button" class="btn btn-outline btn-sm" onclick="clearRunningData('${dateStr}', ${isModal})">Clear Running</button>
                                     </div>
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                                         <input type="number" id="comp-minutes-input-${domScope}" min="0" max="240" class="form-input" style="max-width:160px;" placeholder="Enter Minutes..."
                                             value="${escHtml(report.heavyWorkoutMinutes || '')}" ${isRunningCompletedFull ? 'disabled' : ''}
                                             oninput="selectHeavyWorkoutMinutes('${dateStr}', this.value, ${isModal}, true)">
-                                        <span class="muted-inline">20m = 2% &nbsp;•&nbsp; 30m = 3% &nbsp;•&nbsp; 40m = 4% Max &nbsp;•&nbsp; 50m+ = 4% + Fire Star Badge 🔥</span>
+                                        <span class="muted-inline">${isLegacyCompCap ? '20m = 2% • 30m = 3% • 40m = 4% Max • 50m+ = 4% + Fire Star Badge 🔥' : '20m = 2% • 30m = 3% • 40m = 4% • 50m+ = 5% Max + Fire Star Badge 🔥'}</span>
                                     </div>
                                     <div class="chip-row">
-                                        ${(typeof HEAVY_WORKOUT_TIERS !== 'undefined' ? HEAVY_WORKOUT_TIERS : []).map(t => `
+                                        ${compTiers.map(t => `
                                             <span class="select-chip ${String(report.heavyWorkoutMinutes) === t.min ? 'active' : ''} ${isRunningCompletedFull ? 'chip-disabled' : ''}"
                                                 onclick="${isRunningCompletedFull ? `showToast('Running 5% is already completed. Clear Running to use Compensation.')` : `selectHeavyWorkoutMinutes('${dateStr}', '${t.min}', ${isModal}, false)`}">${t.label}</span>
                                         `).join('')}
@@ -647,10 +653,16 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                 </div>
             </div>
 
-            <div class="admin-section-label" style="margin:14px 0 8px 2px;">Study Modules (1 to 5) — 85% (Pure Study ${typeof SCHEMA_V8_EFFECTIVE_DATE === 'string' && dateStr < SCHEMA_V8_EFFECTIVE_DATE ? '~9 hrs 45 min' : '~11 hrs 50 min'} • Min Pass: 40%)</div>`;
+            <div class="admin-section-label" style="margin:14px 0 8px 2px;">${(() => {
+                const studyCount = activeSchema.filter(u => u.group === 'study').length;
+                const studyHrs = (typeof SCHEMA_V8_4_EFFECTIVE_DATE === 'string' && dateStr >= SCHEMA_V8_4_EFFECTIVE_DATE)
+                    ? '~13 hrs'
+                    : (typeof SCHEMA_V8_EFFECTIVE_DATE === 'string' && dateStr < SCHEMA_V8_EFFECTIVE_DATE ? '~9 hrs 45 min' : '~11 hrs 50 min');
+                return `Study Modules (1 to ${studyCount}) — 85% (Pure Study ${studyHrs} • Min Pass: 40%)`;
+            })()}</div>`;
         }
 
-        // STRUCTURED MULTI-SECTION STUDY MODULES (01 English & Newspaper, 02 StudyIQ P2I, 04 Deep Self-Study)
+        // STRUCTURED MULTI-SECTION STUDY MODULES (SCR / Sub-items Checklist)
         else if (unit.type === 'subitems_checklist') {
             html += `
             <div class="unit-card ${isFull ? 'completed-unit' : ''} ${unit.mandatory && !isFull ? 'mandatory-pending-card' : ''}" id="unit-card-${domScope}-${unit.id}">
@@ -663,6 +675,7 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                                 ${unit.mandatory ? `<span class="mono-pill ${isFull ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.64rem;">MANDATORY • FLOOR RULE</span>` : ''}
                                 ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
                                 ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                                ${unit.idealPhase ? `<span class="mono-pill" style="font-size:0.64rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">Ideal: ${escHtml(unit.idealPhase)}</span>` : ''}
                                 ${(() => {
                                     const tm = getModuleTimerMinForDate(dateStr, unit.id);
                                     return tm > 0 ? `<span class="mono-pill pill-emerald" style="font-size:0.63rem;">⏱ Timer: ${tm}m</span>` : '';
@@ -701,6 +714,190 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                         <span class="sub-branch-arrow" aria-hidden="true">↳</span>
                         <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input"
                             placeholder="${escHtml(unit.topicPlaceholder || 'Enter topic covered...')}"
+                            value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
+                        <button type="button" class="btn btn-outline btn-sm sub-revise-btn" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // V8.4 MODULE 02: CSAT (8% • Rotating Math / Reasoning SCR + Alternate Subject Practice)
+        else if (unit.type === 'csat_rotating') {
+            const FULL_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const dow = new Date(dateStr + 'T00:00:00').getDay();
+            const dayName = FULL_DAY_NAMES[dow] || '';
+            const isViewingToday = (dateStr === TODAY_STR);
+            const tracks = unit.tracks || [];
+            const activeTrack = tracks.find(t => Array.isArray(t.scheduleDays) && t.scheduleDays.includes(dow)) || tracks[0];
+
+            html += `
+            <div class="unit-card ${isFull ? 'completed-unit' : ''}" id="unit-card-${domScope}-${unit.id}">
+                <div class="unit-card-header" onclick="toggleUnitMasterAll('${dateStr}', '${unit.id}', ${isModal})">
+                    <div class="unit-left">
+                        <div class="unit-num">${escHtml(unit.codeLabel)}</div>
+                        <div class="unit-title-group">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>${escHtml(unit.title)}</h4>
+                                ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed</span>` : ''}
+                                ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                                ${unit.idealPhase ? `<span class="mono-pill" style="font-size:0.64rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">Ideal: ${escHtml(unit.idealPhase)}</span>` : ''}
+                                ${(() => {
+                                    const tm = getModuleTimerMinForDate(dateStr, unit.id);
+                                    return tm > 0 ? `<span class="mono-pill pill-emerald" style="font-size:0.63rem;">⏱ Timer: ${tm}m</span>` : '';
+                                })()}
+                            </div>
+                            <p>${escHtml(unit.subtitle || '')}</p>
+                        </div>
+                    </div>
+                    <div class="unit-right">
+                        <span class="weight-badge ${isFull ? 'earned' : ''}" id="unit-badge-${domScope}-${unit.id}">${earned}% / ${unit.weight}%</span>
+                        <div class="mandate-checkbox ${isFull ? 'checked' : ''}" id="unit-cb-${domScope}-${unit.id}">
+                            <span class="material-symbols-outlined">check</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="unit-sub-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <span class="mono-pill" style="font-size:0.68rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">
+                            ${isViewingToday ? `Today is ${dayName}` : `Selected Day: ${dayName}`} • Active Track: <strong>${escHtml(activeTrack ? activeTrack.name : '')} SCR + ${escHtml(activeTrack && activeTrack.altPractice ? activeTrack.altPractice.name : '')}</strong>
+                        </span>
+                    </div>
+
+                    <div class="sub-grid-2col" style="align-items:start;">
+                        ${tracks.map(track => {
+                            const isScheduledToday = Array.isArray(track.scheduleDays) && track.scheduleDays.includes(dow);
+                            const trackEarned = typeof getCsatTrackEarnedPercentage === 'function' ? getCsatTrackEarnedPercentage(report, track) : 0;
+                            const trackFull = Math.abs(trackEarned - (track.weight || 8)) < 0.02;
+                            const activeBadgeText = isViewingToday ? `TODAY • ${dayName.toUpperCase()}` : `${dayName.toUpperCase()} • SCHEDULED`;
+                            return `
+                            <div class="ma-track-card ${isScheduledToday ? 'ma-track-today' : ''} ${trackFull ? 'ma-track-complete' : ''}" id="csat-track-${domScope}-${track.id}" style="padding:10px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; cursor:pointer;"
+                                     onclick="toggleCsatTrackAll('${dateStr}', '${unit.id}', '${track.id}', ${isModal})">
+                                    <div>
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <strong style="font-size:0.84rem; color:var(--navy);">${escHtml(track.name)}</strong>
+                                            ${isScheduledToday ? `<span class="mono-pill pill-emerald" style="font-size:0.6rem; padding:1px 7px;">${escHtml(activeBadgeText)}</span>` : ''}
+                                        </div>
+                                        <div style="font-size:0.7rem; color:var(--text-muted); font-weight:600; margin-top:2px;">${escHtml(track.scheduleLabel || '')}</div>
+                                    </div>
+                                    <span class="mono-pill ${trackFull ? 'pill-emerald' : ''}" id="csat-track-w-${domScope}-${track.id}" style="font-size:0.66rem; flex-shrink:0;">${trackEarned}% / ${track.weight}%</span>
+                                </div>
+
+                                <div style="font-size:0.67rem; font-weight:800; color:var(--text-muted); letter-spacing:0.04em; text-transform:uppercase; margin-bottom:5px;">Standard Class Rule (1 hr)</div>
+                                <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;">
+                                    ${(track.scrItems || []).map(item => {
+                                        const checked = !!report.checks[item.id];
+                                        return `
+                                        <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${item.id}" style="padding:6px 9px;"
+                                             onclick="toggleCheckItem('${dateStr}', '${item.id}', ${isModal})">
+                                            <div class="sub-item-name">
+                                                <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${item.id}">
+                                                    <span class="material-symbols-outlined">check</span>
+                                                </div>
+                                                <span style="font-size:0.8rem;">${escHtml(item.name)}</span>
+                                            </div>
+                                            <span class="sub-weight" style="font-size:0.74rem;">${item.weight}%</span>
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+
+                                ${track.altPractice ? (() => {
+                                    const hw = track.altPractice;
+                                    const hwChecked = !!report.checks[hw.id];
+                                    return `
+                                    <div style="font-size:0.67rem; font-weight:800; color:var(--blue); letter-spacing:0.04em; text-transform:uppercase; margin-bottom:5px;">Alternate Subject Practice (${escHtml(hw.time || '30 min')})</div>
+                                    <div class="sub-item-row ma-hw-subrow ${hwChecked ? 'checked-row' : ''}" id="sub-row-${domScope}-${hw.id}" style="padding:7px 9px;"
+                                         onclick="toggleCheckItem('${dateStr}', '${hw.id}', ${isModal})">
+                                        <div class="sub-item-name">
+                                            <span class="ma-hw-branch" aria-hidden="true">↳</span>
+                                            <div class="mandate-checkbox ${hwChecked ? 'checked' : ''}" id="sub-cb-${domScope}-${hw.id}">
+                                                <span class="material-symbols-outlined">check</span>
+                                            </div>
+                                            <span style="font-size:0.8rem; font-weight:700;">${escHtml(hw.name)}</span>
+                                        </div>
+                                        <span class="sub-weight" style="font-size:0.74rem;">${hw.weight}%</span>
+                                    </div>`;
+                                })() : ''}
+                            </div>`;
+                        }).join('')}
+                    </div>
+
+                    <div class="topic-entry-bar" style="margin-top:10px;">
+                        <span class="sub-branch-arrow" aria-hidden="true">↳</span>
+                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input"
+                            placeholder="${escHtml(unit.topicPlaceholder || 'Enter CSAT topic...')}"
+                            value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
+                        <button type="button" class="btn btn-outline btn-sm sub-revise-btn" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // V8.4 MODULE 04: CSE P2I (20% MANDATORY • Grouped Foundation Class-1 & Class-2 with SCR)
+        else if (unit.type === 'grouped_sections') {
+            html += `
+            <div class="unit-card ${isFull ? 'completed-unit' : ''} ${unit.mandatory && !isFull ? 'mandatory-pending-card' : ''}" id="unit-card-${domScope}-${unit.id}">
+                <div class="unit-card-header" onclick="toggleUnitMasterAll('${dateStr}', '${unit.id}', ${isModal})">
+                    <div class="unit-left">
+                        <div class="unit-num">${escHtml(unit.codeLabel)}</div>
+                        <div class="unit-title-group">
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h4>${escHtml(unit.title)}</h4>
+                                ${unit.mandatory ? `<span class="mono-pill ${isFull ? 'pill-emerald' : 'pill-crimson'}" style="font-size:0.64rem;">MANDATORY • FLOOR RULE</span>` : ''}
+                                ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed</span>` : ''}
+                                ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                                ${unit.idealPhase ? `<span class="mono-pill" style="font-size:0.64rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">Ideal: ${escHtml(unit.idealPhase)}</span>` : ''}
+                                ${(() => {
+                                    const tm = getModuleTimerMinForDate(dateStr, unit.id);
+                                    return tm > 0 ? `<span class="mono-pill pill-emerald" style="font-size:0.63rem;">⏱ Timer: ${tm}m</span>` : '';
+                                })()}
+                            </div>
+                            <p>${escHtml(unit.subtitle || '')}</p>
+                        </div>
+                    </div>
+                    <div class="unit-right">
+                        <span class="weight-badge ${isFull ? 'earned' : ''}" id="unit-badge-${domScope}-${unit.id}">${earned}% / ${unit.weight}%</span>
+                        <div class="mandate-checkbox ${isFull ? 'checked' : ''}" id="unit-cb-${domScope}-${unit.id}">
+                            <span class="material-symbols-outlined">check</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="unit-sub-body">
+                    <div class="objective-two-sections">
+                        ${(unit.sections || []).map((sec, sIdx) => {
+                            let secEarned = 0;
+                            (sec.subItems || []).forEach(s => { if (report.checks[s.id]) secEarned += s.weight; });
+                            secEarned = Math.round(secEarned * 100) / 100;
+                            const secFull = Math.abs(secEarned - sec.weight) < 0.02;
+                            return `
+                            <div class="obj-section-box" id="grp-sec-${domScope}-${sec.id}">
+                                <div class="obj-sec-title" style="display:flex; justify-content:space-between; align-items:center; gap:6px; cursor:pointer;"
+                                     onclick="toggleGroupedSectionAll('${dateStr}', '${unit.id}', '${sec.id}', ${isModal})">
+                                    <span>${sIdx + 1}. ${escHtml(sec.title)} ${sec.time ? `(${escHtml(sec.time)})` : ''}</span>
+                                    <span class="mono-pill ${secFull ? 'pill-emerald' : ''}" id="grp-sec-w-${domScope}-${sec.id}" style="font-size:0.64rem;">${secEarned}% / ${sec.weight}%</span>
+                                </div>
+                                <div style="font-size:0.66rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Standard Class Rule (SCR)</div>
+                                <div class="obj-items-stack">
+                                    ${(sec.subItems || []).map(item => {
+                                        const checked = !!report.checks[item.id];
+                                        return `
+                                        <div class="sub-item-row ${checked ? 'checked-row' : ''}" id="sub-row-${domScope}-${item.id}" onclick="toggleCheckItem('${dateStr}', '${item.id}', ${isModal})">
+                                            <div class="sub-item-name">
+                                                <div class="mandate-checkbox ${checked ? 'checked' : ''}" id="sub-cb-${domScope}-${item.id}"><span class="material-symbols-outlined">check</span></div>
+                                                <span>${escHtml(item.name)}</span>
+                                            </div>
+                                            <span class="sub-weight">${item.weight}%</span>
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+
+                    <div class="topic-entry-bar" style="margin-top:10px;">
+                        <span class="sub-branch-arrow" aria-hidden="true">↳</span>
+                        <input type="text" id="note-input-${domScope}-${unit.id}" class="form-input sub-topic-input"
+                            placeholder="${escHtml(unit.topicPlaceholder || 'Enter CSE Foundation Class-1 & Class-2 topics...')}"
                             value="${escHtml(unitTopicVal)}" oninput="saveUnitNote('${dateStr}', '${unit.id}', this.value)">
                         <button type="button" class="btn btn-outline btn-sm sub-revise-btn" onclick="pushUnitNoteToRevision('${dateStr}', '${unit.id}', '${escHtml(unit.title)}')">+ Revise</button>
                     </div>
@@ -952,7 +1149,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
                                 ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
+                                ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                                ${unit.idealPhase ? `<span class="mono-pill" style="font-size:0.64rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">Ideal: ${escHtml(unit.idealPhase)}</span>` : ''}
                             </div>
+                            ${unit.subtitle ? `<p>${escHtml(unit.subtitle)}</p>` : ''}
                         </div>
                     </div>
                     <div class="unit-right">
@@ -1029,7 +1229,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
                                 ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
+                                ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                                ${unit.idealPhase ? `<span class="mono-pill" style="font-size:0.64rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">Ideal: ${escHtml(unit.idealPhase)}</span>` : ''}
                             </div>
+                            ${unit.subtitle ? `<p>${escHtml(unit.subtitle)}</p>` : ''}
                         </div>
                     </div>
                     <div class="unit-right">
@@ -1174,7 +1377,10 @@ function renderDailyReportPage(container, dateStr, isModal = false, initialDelta
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <h4>${escHtml(unit.title)}</h4>
                                 ${(report.rewardBypasses && report.rewardBypasses.studyUnitId === unit.id) ? `<span class="mono-pill comp-fire-pill" style="font-size:0.63rem;">★ Bypassed (${report.rewardBypasses.studyCostGold}★${report.rewardBypasses.studyCostSilver ? `+${report.rewardBypasses.studyCostSilver}🥈` : ''})</span>` : ''}
+                                ${unit.timeTarget ? `<span class="mono-pill" style="font-size:0.64rem;">${escHtml(unit.timeTarget)}</span>` : ''}
+                                ${unit.idealPhase ? `<span class="mono-pill" style="font-size:0.64rem; background:#EFF6FF; color:var(--blue); border-color:#BFDBFE;">Ideal: ${escHtml(unit.idealPhase)}</span>` : ''}
                             </div>
+                            ${unit.subtitle ? `<p>${escHtml(unit.subtitle)}</p>` : ''}
                         </div>
                     </div>
                     <div class="unit-right">
@@ -1534,12 +1740,12 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
     // Exercise Subtexts
     const runSubTextEl = document.getElementById(`running-summary-subtext-${domScope}`);
     if (runSubTextEl) {
-        runSubTextEl.textContent = buildRunningSummaryText(report);
+        runSubTextEl.textContent = buildRunningSummaryText(report, dateStr);
     }
     const compBtnEl = document.getElementById(`compensation-btn-${domScope}`);
     if (compBtnEl) {
         const runDirect = typeof getRunningDirectEarnedWeight === 'function' ? getRunningDirectEarnedWeight(report) : 0;
-        const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
+        const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report.heavyWorkoutMinutes, dateStr) : { weight: 0, fireStar: 0 };
         const compActive = compInfo.weight > 0 && runDirect < 5.0;
         compBtnEl.classList.toggle('comp-active', compActive);
         const spanEl = compBtnEl.querySelector('span:last-child');
@@ -1597,7 +1803,7 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
 
         if (unit.type === 'exercise_complex') {
             unit.subItems.forEach(sub => {
-                const subEarned = getExerciseSubItemEarnedWeight(report, sub);
+                const subEarned = getExerciseSubItemEarnedWeight(report, sub, dateStr);
                 const checked = subEarned > 0;
                 document.getElementById(`sub-row-${domScope}-${sub.id}`)?.classList.toggle('checked-row', checked);
                 document.getElementById(`sub-cb-${domScope}-${sub.id}`)?.classList.toggle('checked', checked);
@@ -1605,6 +1811,45 @@ function refreshReportDOMSurgically(dateStr, isModal, deltaPct = 0) {
                 if (wEl) {
                     const arrow = (sub.isRunningSpecial || sub.isMeditationSpecial || sub.isBoxingSpecial) ? ' ▾' : '';
                     wEl.textContent = `${subEarned}% / ${sub.weight}%${arrow}`;
+                }
+            });
+        } else if (unit.type === 'csat_rotating') {
+            (unit.tracks || []).forEach(track => {
+                (track.scrItems || []).forEach(item => {
+                    const checked = !!report.checks[item.id];
+                    document.getElementById(`sub-row-${domScope}-${item.id}`)?.classList.toggle('checked-row', checked);
+                    document.getElementById(`sub-cb-${domScope}-${item.id}`)?.classList.toggle('checked', checked);
+                });
+                if (track.altPractice) {
+                    const hwChecked = !!report.checks[track.altPractice.id];
+                    document.getElementById(`sub-row-${domScope}-${track.altPractice.id}`)?.classList.toggle('checked-row', hwChecked);
+                    document.getElementById(`sub-cb-${domScope}-${track.altPractice.id}`)?.classList.toggle('checked', hwChecked);
+                }
+                const trackEarned = typeof getCsatTrackEarnedPercentage === 'function' ? getCsatTrackEarnedPercentage(report, track) : 0;
+                const trackFull = Math.abs(trackEarned - (track.weight || 8)) < 0.02;
+                const trackBox = document.getElementById(`csat-track-${domScope}-${track.id}`);
+                if (trackBox) trackBox.classList.toggle('ma-track-complete', trackFull);
+                const trackW = document.getElementById(`csat-track-w-${domScope}-${track.id}`);
+                if (trackW) {
+                    trackW.textContent = `${trackEarned}% / ${track.weight}%`;
+                    trackW.className = `mono-pill ${trackFull ? 'pill-emerald' : ''}`;
+                }
+            });
+        } else if (unit.type === 'grouped_sections') {
+            (unit.sections || []).forEach(sec => {
+                let secEarned = 0;
+                (sec.subItems || []).forEach(item => {
+                    const checked = !!report.checks[item.id];
+                    if (checked) secEarned += item.weight;
+                    document.getElementById(`sub-row-${domScope}-${item.id}`)?.classList.toggle('checked-row', checked);
+                    document.getElementById(`sub-cb-${domScope}-${item.id}`)?.classList.toggle('checked', checked);
+                });
+                secEarned = Math.round(secEarned * 100) / 100;
+                const secFull = Math.abs(secEarned - sec.weight) < 0.02;
+                const secW = document.getElementById(`grp-sec-w-${domScope}-${sec.id}`);
+                if (secW) {
+                    secW.textContent = `${secEarned}% / ${sec.weight}%`;
+                    secW.className = `mono-pill ${secFull ? 'pill-emerald' : ''}`;
                 }
             });
         } else if (unit.type === 'math_science_combo') {
@@ -1714,8 +1959,8 @@ function guardTodayOnlyEdit(dateStr) {
     return true;
 }
 
-function findItemMetaInSchema(checkId) {
-    const schema = getActiveMandateSchema();
+function findItemMetaInSchema(checkId, dateStr) {
+    const schema = getActiveMandateSchema(dateStr);
     for (let i = 0; i < schema.length; i++) {
         const u = schema[i];
         if (u.id === checkId) {
@@ -1724,6 +1969,21 @@ function findItemMetaInSchema(checkId) {
         if (Array.isArray(u.subItems)) {
             const s = u.subItems.find(x => x.id === checkId);
             if (s) return { unitId: u.id, unitTitle: u.title, itemName: s.name, weight: s.weight };
+        }
+        if (u.type === 'csat_rotating') {
+            for (const track of (u.tracks || [])) {
+                const scr = (track.scrItems || []).find(x => x.id === checkId);
+                if (scr) return { unitId: u.id, unitTitle: u.title, itemName: `${track.name} — ${scr.name}`, weight: scr.weight };
+                if (track.altPractice && track.altPractice.id === checkId) {
+                    return { unitId: u.id, unitTitle: u.title, itemName: `${track.name} — ${track.altPractice.name}`, weight: track.altPractice.weight };
+                }
+            }
+        }
+        if (u.type === 'grouped_sections') {
+            for (const sec of (u.sections || [])) {
+                const s = (sec.subItems || []).find(x => x.id === checkId);
+                if (s) return { unitId: u.id, unitTitle: u.title, itemName: `${sec.title} — ${s.name}`, weight: s.weight };
+            }
         }
         if (u.type === 'math_science_combo') {
             const maItems = (u.mathAptitude && u.mathAptitude.items) || [];
@@ -1871,23 +2131,32 @@ function toggleAnswerWritingUnit(dateStr, unitId, isModal) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
-    const unit = getActiveMandateSchema().find(u => u.id === unitId);
-    const turnOn = unit ? (getUnitEarnedPercentage(rep, unit) < unit.weight - 0.02) : !(rep.checks[unitId] === true || rep.answerWriting.completed === true);
+    const unit = getActiveMandateSchema(dateStr).find(u => u.id === unitId);
+    const turnOn = unit ? (getUnitEarnedPercentage(rep, unit, dateStr) < unit.weight - 0.02) : !(rep.checks[unitId] === true || rep.answerWriting.completed === true);
     if (turnOn && rep.answerWriting.questionCount === 0) {
         ensureAnswerWritingQuestionsCount(rep.answerWriting, 1);
     }
     const papersOk = typeof areAllAnswerPapersSelected === 'function' ? areAllAnswerPapersSelected(rep.answerWriting) : true;
     const writingOn = turnOn && papersOk;
-    rep.checks['aw_writing'] = writingOn;
-    rep.checks['aw_interview'] = turnOn;
-    rep.checks['aw_personality'] = turnOn;
+    const subs = (unit && Array.isArray(unit.subItems)) ? unit.subItems : [
+        { id: 'aw_summary', name: 'Without Seeing Summary Writing', weight: 2 },
+        { id: 'aw_writing', name: 'Answer Writing (2 Questions)', weight: 8 }
+    ];
+    subs.forEach(s => {
+        if (s.id === 'aw_writing') {
+            rep.checks['aw_writing'] = writingOn;
+            if (typeof recordActivityTimestamp === 'function') {
+                recordActivityTimestamp(rep, 'aw_writing', unitId, unit ? unit.title : 'Answer Writing', s.name, writingOn ? s.weight : 0, writingOn);
+            }
+        } else {
+            rep.checks[s.id] = turnOn;
+            if (typeof recordActivityTimestamp === 'function') {
+                recordActivityTimestamp(rep, s.id, unitId, unit ? unit.title : 'Answer Writing', s.name, turnOn ? s.weight : 0, turnOn);
+            }
+        }
+    });
     rep.checks[unitId] = writingOn && turnOn;
     rep.answerWriting.completed = writingOn;
-    if (typeof recordActivityTimestamp === 'function') {
-        recordActivityTimestamp(rep, 'aw_writing', unitId, unit ? unit.title : 'Answer Writing + Interview Practice', 'Answer Writing', writingOn ? 8 : 0, writingOn);
-        recordActivityTimestamp(rep, 'aw_interview', unitId, unit ? unit.title : 'Answer Writing + Interview Practice', 'Interview Practice', turnOn ? 4 : 0, turnOn);
-        recordActivityTimestamp(rep, 'aw_personality', unitId, unit ? unit.title : 'Answer Writing + Interview Practice', 'Personality Development', turnOn ? 3 : 0, turnOn);
-    }
     saveDB(false);
     if (turnOn && !papersOk) {
         showToast('Select mandatory UPSC Paper (or Custom Paper) for each question to credit Answer Writing (+8%)!');
@@ -1896,6 +2165,63 @@ function toggleAnswerWritingUnit(dateStr, unitId, isModal) {
     }
     playTacticalSound('tick');
     refreshReportDOMSurgically(dateStr, isModal, calculateReportPercentage(dateStr) - prevPct);
+}
+
+function toggleCsatTrackAll(dateStr, unitId, trackId, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const prevPct = calculateReportPercentage(dateStr);
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const unit = getActiveMandateSchema(dateStr).find(u => u.id === unitId);
+    const track = unit && (unit.tracks || []).find(t => t.id === trackId);
+    if (!track) return;
+
+    const currentEarned = typeof getCsatTrackEarnedPercentage === 'function' ? getCsatTrackEarnedPercentage(rep, track) : 0;
+    const turnOn = currentEarned < (track.weight || 8) - 0.02;
+    (track.scrItems || []).forEach(item => {
+        rep.checks[item.id] = turnOn;
+        if (typeof recordActivityTimestamp === 'function') {
+            recordActivityTimestamp(rep, item.id, unit.id, unit.title, `${track.name} — ${item.name}`, item.weight, turnOn);
+        }
+    });
+    if (track.altPractice) {
+        rep.checks[track.altPractice.id] = turnOn;
+        if (typeof recordActivityTimestamp === 'function') {
+            recordActivityTimestamp(rep, track.altPractice.id, unit.id, unit.title, `${track.name} — ${track.altPractice.name}`, track.altPractice.weight, turnOn);
+        }
+    }
+    rep.updatedAt = new Date().toISOString();
+    playTacticalSound('tick');
+    saveDB(false);
+    const newPct = calculateReportPercentage(dateStr);
+    if (newPct >= 100) playTacticalSound('fanfare');
+    refreshReportDOMSurgically(dateStr, isModal, newPct - prevPct);
+}
+
+function toggleGroupedSectionAll(dateStr, unitId, secId, isModal) {
+    if (!guardTodayOnlyEdit(dateStr)) return;
+    if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
+    const prevPct = calculateReportPercentage(dateStr);
+    const rep = ensureReportStructure(portalDB.reports[dateStr]);
+    const unit = getActiveMandateSchema(dateStr).find(u => u.id === unitId);
+    const sec = unit && (unit.sections || []).find(s => s.id === secId);
+    if (!sec) return;
+
+    let secEarned = 0;
+    (sec.subItems || []).forEach(s => { if (rep.checks[s.id]) secEarned += s.weight; });
+    const turnOn = secEarned < (sec.weight || 10) - 0.02;
+    (sec.subItems || []).forEach(s => {
+        rep.checks[s.id] = turnOn;
+        if (typeof recordActivityTimestamp === 'function') {
+            recordActivityTimestamp(rep, s.id, unit.id, unit.title, `${sec.title} — ${s.name}`, s.weight, turnOn);
+        }
+    });
+    rep.updatedAt = new Date().toISOString();
+    playTacticalSound('tick');
+    saveDB(false);
+    const newPct = calculateReportPercentage(dateStr);
+    if (newPct >= 100) playTacticalSound('fanfare');
+    refreshReportDOMSurgically(dateStr, isModal, newPct - prevPct);
 }
 
 function toggleMathAptitudeTrack(dateStr, trackId, isModal) {
@@ -1960,7 +2286,7 @@ function toggleCheckItem(dateStr, checkId, isModal) {
         rep.answerWriting.completed = !!rep.checks[checkId];
     }
     if (typeof recordActivityTimestamp === 'function') {
-        const meta = findItemMetaInSchema(checkId);
+        const meta = findItemMetaInSchema(checkId, dateStr);
         recordActivityTimestamp(rep, checkId, meta.unitId, meta.unitTitle, meta.itemName, meta.weight, !!rep.checks[checkId]);
     }
     rep.updatedAt = new Date().toISOString();
@@ -1976,11 +2302,49 @@ function toggleUnitMasterAll(dateStr, unitId, isModal) {
     if (!portalDB.reports[dateStr]) portalDB.reports[dateStr] = createBlankReport('');
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
-    const unit = getActiveMandateSchema().find(u => u.id === unitId);
+    const unit = getActiveMandateSchema(dateStr).find(u => u.id === unitId);
     if (!unit) return;
 
-    const turnOn = getUnitEarnedPercentage(rep, unit) < unit.weight - 0.02;
-    if (unit.type === 'math_science_combo') {
+    const turnOn = getUnitEarnedPercentage(rep, unit, dateStr) < unit.weight - 0.02;
+    if (unit.type === 'csat_rotating') {
+        const dow = new Date(dateStr + 'T00:00:00').getDay();
+        const tracks = unit.tracks || [];
+        if (turnOn) {
+            const todayTrack = tracks.find(t => Array.isArray(t.scheduleDays) && t.scheduleDays.includes(dow)) || tracks[0];
+            if (todayTrack) {
+                (todayTrack.scrItems || []).forEach(item => {
+                    rep.checks[item.id] = true;
+                    if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, item.id, unit.id, unit.title, `${todayTrack.name} — ${item.name}`, item.weight, true);
+                });
+                if (todayTrack.altPractice) {
+                    rep.checks[todayTrack.altPractice.id] = true;
+                    if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, todayTrack.altPractice.id, unit.id, unit.title, `${todayTrack.name} — ${todayTrack.altPractice.name}`, todayTrack.altPractice.weight, true);
+                }
+            }
+        } else {
+            tracks.forEach(t => {
+                (t.scrItems || []).forEach(item => {
+                    if (rep.checks[item.id]) {
+                        rep.checks[item.id] = false;
+                        if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, item.id, unit.id, unit.title, `${t.name} — ${item.name}`, item.weight, false);
+                    }
+                });
+                if (t.altPractice && rep.checks[t.altPractice.id]) {
+                    rep.checks[t.altPractice.id] = false;
+                    if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, t.altPractice.id, unit.id, unit.title, `${t.name} — ${t.altPractice.name}`, t.altPractice.weight, false);
+                }
+            });
+        }
+        rep.checks[unit.id] = turnOn;
+    } else if (unit.type === 'grouped_sections') {
+        (unit.sections || []).forEach(sec => {
+            (sec.subItems || []).forEach(s => {
+                rep.checks[s.id] = turnOn;
+                if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, unit.id, unit.title, `${sec.title} — ${s.name}`, s.weight, turnOn);
+            });
+        });
+        rep.checks[unit.id] = turnOn;
+    } else if (unit.type === 'math_science_combo') {
         const dow = new Date(dateStr + 'T00:00:00').getDay();
         const maItems = (unit.mathAptitude && unit.mathAptitude.items) || [];
         const sciId = (unit.scienceItem && unit.scienceItem.id) || 'sci_general';
@@ -2096,7 +2460,7 @@ function markAllUnits(dateStr, state, isModal) {
     const prevPct = calculateReportPercentage(dateStr);
     const rep = ensureReportStructure(portalDB.reports[dateStr]);
     const dow = new Date(dateStr + 'T00:00:00').getDay();
-    getActiveMandateSchema().forEach(unit => {
+    getActiveMandateSchema(dateStr).forEach(unit => {
         if (unit.type === 'exercise_complex') {
             unit.subItems.forEach(s => {
                 if (s.id === 'ex_self_control') return; // Never bypass one-time Self Control lock
@@ -2110,6 +2474,35 @@ function markAllUnits(dateStr, state, isModal) {
             rep.meditationMinutes = state ? '20' : '';
             rep.boxingMinutes = state ? '20' : '';
             if (state && !rep.wakeupLog) rep.wakeupLog = '05:00 AM';
+        } else if (unit.type === 'csat_rotating') {
+            const tracks = unit.tracks || [];
+            if (state) {
+                const todayTrack = tracks.find(t => Array.isArray(t.scheduleDays) && t.scheduleDays.includes(dow)) || tracks[0];
+                if (todayTrack) {
+                    (todayTrack.scrItems || []).forEach(item => {
+                        rep.checks[item.id] = true;
+                        if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, item.id, unit.id, unit.title, `${todayTrack.name} — ${item.name}`, item.weight, true);
+                    });
+                    if (todayTrack.altPractice) {
+                        rep.checks[todayTrack.altPractice.id] = true;
+                        if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, todayTrack.altPractice.id, unit.id, unit.title, `${todayTrack.name} — ${todayTrack.altPractice.name}`, todayTrack.altPractice.weight, true);
+                    }
+                }
+            } else {
+                tracks.forEach(t => {
+                    (t.scrItems || []).forEach(item => { rep.checks[item.id] = false; });
+                    if (t.altPractice) rep.checks[t.altPractice.id] = false;
+                });
+            }
+            rep.checks[unit.id] = state;
+        } else if (unit.type === 'grouped_sections') {
+            (unit.sections || []).forEach(sec => {
+                (sec.subItems || []).forEach(s => {
+                    rep.checks[s.id] = state;
+                    if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, unit.id, unit.title, `${sec.title} — ${s.name}`, s.weight, state);
+                });
+            });
+            rep.checks[unit.id] = state;
         } else if (unit.type === 'math_science_combo') {
             const maItems = (unit.mathAptitude && unit.mathAptitude.items) || [];
             const sciId = (unit.scienceItem && unit.scienceItem.id) || 'sci_general';
@@ -2140,15 +2533,11 @@ function markAllUnits(dateStr, state, isModal) {
             rep.checks[unit.id] = state;
         } else if (unit.type === 'answer_writing') {
             rep.checks[unit.id] = state;
-            rep.checks['aw_writing'] = state;
-            rep.checks['aw_interview'] = state;
-            rep.checks['aw_personality'] = state;
+            (unit.subItems || []).forEach(s => {
+                rep.checks[s.id] = state;
+                if (typeof recordActivityTimestamp === 'function') recordActivityTimestamp(rep, s.id, unit.id, unit.title, s.name, s.weight, state);
+            });
             rep.answerWriting.completed = state;
-            if (typeof recordActivityTimestamp === 'function') {
-                recordActivityTimestamp(rep, 'aw_writing', unit.id, unit.title, 'Answer Writing', 8, state);
-                recordActivityTimestamp(rep, 'aw_interview', unit.id, unit.title, 'Interview Practice', 4, state);
-                recordActivityTimestamp(rep, 'aw_personality', unit.id, unit.title, 'Personality Development', 3, state);
-            }
             if (state && rep.answerWriting.questionCount === 0) ensureAnswerWritingQuestionsCount(rep.answerWriting, 1);
         } else if (unit.subItems) {
             unit.subItems.forEach(s => {
@@ -2311,11 +2700,11 @@ function pushUnitNoteToRevision(dateStr, unitId, unitTitle) {
     showToast('Topic Added to Revision Queue ✓');
 }
 
-function buildRunningSummaryText(report) {
+function buildRunningSummaryText(report, dateStr) {
     const rData = (report && report.runningData) ? report.runningData : {};
     const runKmVal = rData.runKm !== '' && rData.runKm !== undefined ? rData.runKm : (rData.totalRunDistanceKm || '');
     const runDirect = typeof getRunningDirectEarnedWeight === 'function' ? getRunningDirectEarnedWeight(report) : 0;
-    const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report && report.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
+    const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(report && report.heavyWorkoutMinutes, dateStr) : { weight: 0, fireStar: 0 };
     const heavyMin = parseFloat(report && report.heavyWorkoutMinutes) || 0;
 
     if (parseFloat(runKmVal) > 0 || runDirect > 0) {
@@ -2357,8 +2746,8 @@ function selectHeavyWorkoutMinutes(dateStr, minsStr, isModal, keepOpen = false) 
         return;
     }
     rep.heavyWorkoutMinutes = minsStr;
-    const compInfo = getHeavyWorkoutEarnedInfo(minsStr);
-    const totalEarned = getRunningCapEarnedWeight(rep);
+    const compInfo = getHeavyWorkoutEarnedInfo(minsStr, dateStr);
+    const totalEarned = getRunningCapEarnedWeight(rep, dateStr);
     rep.checks['ex_running'] = totalEarned > 0;
     if (typeof recordActivityTimestamp === 'function') {
         recordActivityTimestamp(
@@ -2642,7 +3031,9 @@ function buildProjectGoldenStarSectionHtml(dateStr, report, domScope, isModal, i
         : { morningDone: false, eveningDone: false, morningNote: '', eveningNote: '', morningAt: '', eveningAt: '', completedMinutes: 0, totalMinutes: 30, progressPct: 0, whiteStar: 0 };
 
     const effDate = typeof PROJECT_GOLDEN_STAR_EFFECTIVE_DATE === 'string' ? PROJECT_GOLDEN_STAR_EFFECTIVE_DATE : '2026-12-27';
+    const endDate = typeof PROJECT_GOLDEN_STAR_END_DATE === 'string' ? PROJECT_GOLDEN_STAR_END_DATE : '2026-12-31';
     const hasAnyLog = info.morningDone || info.eveningDone || info.morningNote.trim() || info.eveningNote.trim();
+    if (dateStr >= endDate) return '';
     if (dateStr < effDate && !hasAnyLog) return '';
 
     return `<div id="pgs-mount-${domScope}">${buildProjectGoldenStarInnerHtml(dateStr, report, domScope, isModal, isLocked)}</div>`;

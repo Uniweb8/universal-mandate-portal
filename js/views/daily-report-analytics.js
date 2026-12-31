@@ -307,12 +307,12 @@ function buildDetailedActivityRowsForDate(dateStr, rep) {
 
         if (u.type === 'exercise_complex') {
             (u.subItems || []).forEach(sub => {
-                const earned = getExerciseSubItemEarnedWeight(rep, sub);
+                const earned = getExerciseSubItemEarnedWeight(rep, sub, dateStr);
                 let detail = unitNote || '—';
                 if (sub.id === 'ex_running') {
                     const km = rep.runningData && (rep.runningData.runKm || rep.runningData.totalRunDistanceKm);
                     const compMin = parseFloat(rep.heavyWorkoutMinutes) || 0;
-                    const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(rep.heavyWorkoutMinutes) : { weight: 0, fireStar: 0 };
+                    const compInfo = typeof getHeavyWorkoutEarnedInfo === 'function' ? getHeavyWorkoutEarnedInfo(rep.heavyWorkoutMinutes, dateStr) : { weight: 0, fireStar: 0 };
                     const runDirect = typeof getRunningDirectEarnedWeight === 'function' ? getRunningDirectEarnedWeight(rep) : 0;
                     if (km && parseFloat(km) > 0) {
                         detail = `${km} KM Run${parseFloat(rep.runningData.walkKm) > 0 ? ` • ${rep.runningData.walkKm} KM Walk` : ''}${runDirect < 5.0 && compInfo.weight > runDirect ? ` • Comp: ${compMin}m (${compInfo.weight}%${compInfo.fireStar ? ' 🔥' : ''})` : ''}`;
@@ -340,6 +340,63 @@ function buildDetailedActivityRowsForDate(dateStr, rep) {
                     earned,
                     max: sub.weight,
                     detail
+                });
+            });
+        } else if (u.type === 'csat_rotating') {
+            const tracks = u.tracks || [];
+            const dow = new Date(dateStr + 'T00:00:00').getDay();
+            let chosen = tracks.find(t => getCsatTrackEarnedPercentage(rep, t) > 0)
+                || tracks.find(t => Array.isArray(t.scheduleDays) && t.scheduleDays.includes(dow))
+                || tracks[0];
+            if (chosen) {
+                (chosen.scrItems || []).forEach(item => {
+                    const done = rep.checks[item.id] === true;
+                    rows.push({
+                        code: u.codeLabel,
+                        moduleTitle: u.title,
+                        color,
+                        itemName: `${chosen.name} — ${item.name}`,
+                        done,
+                        partial: false,
+                        time: getTs(item.id),
+                        earned: done ? item.weight : 0,
+                        max: item.weight,
+                        detail: unitNote || '—'
+                    });
+                });
+                if (chosen.altPractice) {
+                    const hw = chosen.altPractice;
+                    const done = rep.checks[hw.id] === true;
+                    rows.push({
+                        code: u.codeLabel,
+                        moduleTitle: u.title,
+                        color,
+                        itemName: `${chosen.name} — ${hw.name}`,
+                        done,
+                        partial: false,
+                        time: getTs(hw.id),
+                        earned: done ? hw.weight : 0,
+                        max: hw.weight,
+                        detail: unitNote || '—'
+                    });
+                }
+            }
+        } else if (u.type === 'grouped_sections') {
+            (u.sections || []).forEach(sec => {
+                (sec.subItems || []).forEach(item => {
+                    const done = rep.checks[item.id] === true;
+                    rows.push({
+                        code: u.codeLabel,
+                        moduleTitle: u.title,
+                        color,
+                        itemName: `${sec.title} — ${item.name}`,
+                        done,
+                        partial: false,
+                        time: getTs(item.id),
+                        earned: done ? item.weight : 0,
+                        max: item.weight,
+                        detail: unitNote || '—'
+                    });
                 });
             });
         } else if (u.type === 'math_science_combo') {

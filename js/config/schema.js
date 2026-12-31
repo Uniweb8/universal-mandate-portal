@@ -14,7 +14,9 @@ const MOBILE_PENALTY_EFFECTIVE_DATE = '2026-12-18';
 const MOBILE_PENALTY_THRESHOLD_MIN = 60;
 const MOBILE_PENALTY_AMOUNT = 5.0;
 const SCHEMA_V8_EFFECTIVE_DATE = '2026-12-25';
+const SCHEMA_V8_4_EFFECTIVE_DATE = '2026-12-31';
 const PROJECT_GOLDEN_STAR_EFFECTIVE_DATE = '2026-12-27';
+const PROJECT_GOLDEN_STAR_END_DATE = '2026-12-31';
 
 /* ==========================================================================
    SUPPLEMENTARY MODULE 2: PROJECT GOLDEN STAR (0% Weightage • ~30 Min/Day)
@@ -94,7 +96,279 @@ const HEAVY_WORKOUT_TIERS = [
     { min: '50', weight: 4.0, fireStar: 1, label: '50+ Min (4% + Fire Star 🔥)' }
 ];
 
+const HEAVY_WORKOUT_TIERS_V8_4 = [
+    { min: '0',  weight: 0,   fireStar: 0, label: '0 Min (0%)' },
+    { min: '20', weight: 2.0, fireStar: 0, label: '20 Min (2%)' },
+    { min: '30', weight: 3.0, fireStar: 0, label: '30 Min (3%)' },
+    { min: '40', weight: 4.0, fireStar: 0, label: '40 Min (4%)' },
+    { min: '50', weight: 5.0, fireStar: 1, label: '50+ Min (5% Max ✓ + Fire Star 🔥)' }
+];
+
+function getHeavyWorkoutTiersForDate(dateStr) {
+    if (dateStr && typeof dateStr === 'string' && dateStr < SCHEMA_V8_4_EFFECTIVE_DATE) {
+        return HEAVY_WORKOUT_TIERS;
+    }
+    return HEAVY_WORKOUT_TIERS_V8_4;
+}
+
+/* ==========================================================================
+   V8.4 SCHEMA (Effective 31 December 2026):
+   1 Supplementary Module (EX: 15%) + 8 Study Modules (01–08: 85%) = 100.00%
+   Mandatory: Exercise & Health (Min 10% incl. Boxing 5% & Self Control 1%),
+              04. CSE P2I (20%), Minimum Daily Passing Score (40%)
+   ========================================================================== */
 const MANDATE_SCHEMA = [
+    /* SUPPLEMENTARY MODULE: EXERCISE & HEALTH (15% — Min 10% Mandatory • Comp Max 5%) */
+    {
+        id: 'unit_1_exercise',
+        number: 0,
+        codeLabel: 'EX',
+        group: 'supplementary',
+        title: 'Exercise & Health',
+        weight: 15.0,
+        type: 'exercise_complex',
+        mandatory: true,
+        mandatoryMinWeight: 10.0,
+        mandatorySlot: 'Min 10% Mandatory (Incl. Boxing 5% & Self Control 1% Mandatory)',
+        timeTarget: '~1 hr 10 min',
+        idealPhase: '6:00 AM – 8:00 AM',
+        subtitle: 'Running 3 KM / Heavy Workout Comp (Max 5%) • Boxing 20m Mandatory (5%) • Meditation 20m (4%) • Self Control Mandatory (1%)',
+        subItems: [
+            { id: 'ex_running',      name: 'Running 3 KM (~25 min)',        weight: 5.0, isRunningSpecial: true },
+            { id: 'ex_boxing',       name: 'Boxing (20 min • Mandatory)',   weight: 5.0, isBoxingSpecial: true, mandatory: true, mandatoryMin: 20 },
+            { id: 'ex_meditation',   name: 'Meditation (20 min)',           weight: 4.0, isMeditationSpecial: true },
+            { id: 'ex_self_control', name: 'Self Control (Mandatory)',      weight: 1.0, isSelfControlSpecial: true, mandatory: true }
+        ]
+    },
+
+    /* STUDY MODULE 01: SCIENCE (6% • ~1 hr • Ideal: 5:00 AM – 6:00 AM • SCR) */
+    {
+        id: 'unit_v84_science',
+        number: 1,
+        codeLabel: '01',
+        group: 'study',
+        title: 'Science',
+        weight: 6.0,
+        type: 'subitems_checklist',
+        timeTarget: '~1 hr',
+        idealPhase: '5:00 AM – 6:00 AM',
+        subtitle: 'Standard Class Rule (SCR): Revision (1.5%) • Class (1.5%) • Notes (1.5%) • Practice (1.5%)',
+        topicPlaceholder: 'Enter Science Lecture, Notes & Practice Topic...',
+        subItems: [
+            { id: 'sci_v84_rev',   name: 'Revision', weight: 1.5 },
+            { id: 'sci_v84_cls',   name: 'Class',    weight: 1.5 },
+            { id: 'sci_v84_notes', name: 'Notes',    weight: 1.5 },
+            { id: 'sci_v84_prac',  name: 'Practice', weight: 1.5 }
+        ]
+    },
+
+    /* STUDY MODULE 02: CSAT (8% • ~1 hr 30 min • Ideal: 8:00 AM – 10:00 AM • Rotating Math/Reasoning SCR + Alt Practice) */
+    {
+        id: 'unit_v84_csat',
+        number: 2,
+        codeLabel: '02',
+        group: 'study',
+        title: 'CSAT',
+        weight: 8.0,
+        type: 'csat_rotating',
+        timeTarget: '~1 hr 30 min',
+        idealPhase: '8:00 AM – 10:00 AM',
+        subtitle: 'Rotating Track (Sun/Mon/Wed/Fri: Mathematics SCR + Reasoning Practice • Tue/Thu/Sat: Reasoning SCR + Mathematics Practice)',
+        topicPlaceholder: 'Enter CSAT Mathematics / Reasoning Lecture & Practice Topic...',
+        tracks: [
+            {
+                id: 'csat_math',
+                name: 'Mathematics',
+                scheduleDays: [0, 1, 3, 5],
+                scheduleLabel: 'Sunday, Monday, Wednesday, Friday (4 Days)',
+                weight: 8.0,
+                scrItems: [
+                    { id: 'csat_math_rev',   name: 'Revision', weight: 1.5 },
+                    { id: 'csat_math_cls',   name: 'Class',    weight: 1.5 },
+                    { id: 'csat_math_notes', name: 'Notes',    weight: 1.5 },
+                    { id: 'csat_math_prac',  name: 'Practice', weight: 1.5 }
+                ],
+                altPractice: {
+                    id: 'csat_math_reas_hw',
+                    name: 'Reasoning Practice / Homework',
+                    time: '30 min',
+                    weight: 2.0
+                }
+            },
+            {
+                id: 'csat_reasoning',
+                name: 'Reasoning',
+                scheduleDays: [2, 4, 6],
+                scheduleLabel: 'Tuesday, Thursday, Saturday (3 Days)',
+                weight: 8.0,
+                scrItems: [
+                    { id: 'csat_reas_rev',   name: 'Revision', weight: 1.5 },
+                    { id: 'csat_reas_cls',   name: 'Class',    weight: 1.5 },
+                    { id: 'csat_reas_notes', name: 'Notes',    weight: 1.5 },
+                    { id: 'csat_reas_prac',  name: 'Practice', weight: 1.5 }
+                ],
+                altPractice: {
+                    id: 'csat_reas_math_hw',
+                    name: 'Mathematics Practice / Homework',
+                    time: '30 min',
+                    weight: 2.0
+                }
+            }
+        ]
+    },
+
+    /* STUDY MODULE 03: ENGLISH (6% • ~1 hr • Ideal: 10:00 AM – 11:00 AM • SCR) */
+    {
+        id: 'unit_v84_english',
+        number: 3,
+        codeLabel: '03',
+        group: 'study',
+        title: 'English',
+        weight: 6.0,
+        type: 'subitems_checklist',
+        timeTarget: '~1 hr',
+        idealPhase: '10:00 AM – 11:00 AM',
+        subtitle: 'Standard Class Rule (SCR): Revision (1.5%) • Class / English Lecture (1.5%) • Notes (1.5%) • Practice (1.5%)',
+        topicPlaceholder: 'Enter English Lecture, Grammar Rules & Practice Topic...',
+        subItems: [
+            { id: 'eng_v84_rev',   name: 'Revision',                weight: 1.5 },
+            { id: 'eng_v84_cls',   name: 'Class (English Lecture)', weight: 1.5 },
+            { id: 'eng_v84_notes', name: 'Notes',                   weight: 1.5 },
+            { id: 'eng_v84_prac',  name: 'Practice',                weight: 1.5 }
+        ]
+    },
+
+    /* STUDY MODULE 04: CSE P2I (20% • MANDATORY • ~4 hrs • Ideal: 11:00 AM – 3:00 PM) */
+    {
+        id: 'unit_v84_cse_p2i',
+        number: 4,
+        codeLabel: '04',
+        group: 'study',
+        title: 'CSE P2I',
+        weight: 20.0,
+        type: 'grouped_sections',
+        mandatory: true,
+        mandatoryNum: 4,
+        mandatorySlot: 'Mandatory • Floor Rule (~4 hrs)',
+        timeTarget: '~4 hrs',
+        idealPhase: '11:00 AM – 3:00 PM',
+        subtitle: 'CSE Foundation Class-1 (10% • 2 hrs • SCR) + CSE Foundation Class-2 (10% • 2 hrs • SCR)',
+        topicPlaceholder: 'Enter CSE Foundation Class-1 & Class-2 Subjects & Topics...',
+        sections: [
+            {
+                id: 'p2i_sec_c1',
+                title: 'CSE Foundation Class-1',
+                time: '2 hrs',
+                weight: 10.0,
+                subItems: [
+                    { id: 'p2i_c1_rev',   name: 'Revision', weight: 2.5 },
+                    { id: 'p2i_c1_cls',   name: 'Class',    weight: 2.5 },
+                    { id: 'p2i_c1_notes', name: 'Notes',    weight: 2.5 },
+                    { id: 'p2i_c1_prac',  name: 'Practice', weight: 2.5 }
+                ]
+            },
+            {
+                id: 'p2i_sec_c2',
+                title: 'CSE Foundation Class-2',
+                time: '2 hrs',
+                weight: 10.0,
+                subItems: [
+                    { id: 'p2i_c2_rev',   name: 'Revision', weight: 2.5 },
+                    { id: 'p2i_c2_cls',   name: 'Class',    weight: 2.5 },
+                    { id: 'p2i_c2_notes', name: 'Notes',    weight: 2.5 },
+                    { id: 'p2i_c2_prac',  name: 'Practice', weight: 2.5 }
+                ]
+            }
+        ]
+    },
+
+    /* STUDY MODULE 05: CAP — CURRENT AFFAIRS PROGRAMME (5% • ~1 hr • Ideal: 3:00 PM – 4:00 PM • SCR) */
+    {
+        id: 'unit_v84_cap',
+        number: 5,
+        codeLabel: '05',
+        group: 'study',
+        title: 'CAP (Current Affairs Programme)',
+        weight: 5.0,
+        type: 'subitems_checklist',
+        timeTarget: '~1 hr',
+        idealPhase: '3:00 PM – 4:00 PM',
+        subtitle: 'Standard Class Rule (SCR): Revision (1.25%) • Class (1.25%) • Notes (1.25%) • Practice (1.25%)',
+        topicPlaceholder: 'Enter CAP Current Affairs Topics & Key Issues...',
+        subItems: [
+            { id: 'cap_v84_rev',   name: 'Revision', weight: 1.25 },
+            { id: 'cap_v84_cls',   name: 'Class',    weight: 1.25 },
+            { id: 'cap_v84_notes', name: 'Notes',    weight: 1.25 },
+            { id: 'cap_v84_prac',  name: 'Practice', weight: 1.25 }
+        ]
+    },
+
+    /* STUDY MODULE 06: SELF-STUDY (15% • ~2 hrs • Ideal: 4:00 PM – 6:00 PM) */
+    {
+        id: 'unit_v84_self_study',
+        number: 6,
+        codeLabel: '06',
+        group: 'study',
+        title: 'Self-Study',
+        weight: 15.0,
+        type: 'subitems_checklist',
+        timeTarget: '~2 hrs',
+        idealPhase: '4:00 PM – 6:00 PM',
+        subtitle: '2 NCERT Books (4.5%) • Standard Book (4.5%) • PT PYQs Same Topic (3%) • Mains PYQs Same Topic (3%)',
+        topicPlaceholder: 'Enter NCERT, Standard Book Chapters & PYQ Topic...',
+        subItems: [
+            { id: 'ss_v84_ncert',     name: '2 NCERT Books (Current Subject Only)', weight: 4.5 },
+            { id: 'ss_v84_std',       name: 'Standard Book (Current Subject Only)', weight: 4.5 },
+            { id: 'ss_v84_pt_pyq',    name: 'PT PYQs (Same Topic)',                 weight: 3.0 },
+            { id: 'ss_v84_mains_pyq', name: 'Mains PYQs (Same Topic)',              weight: 3.0 }
+        ]
+    },
+
+    /* STUDY MODULE 07: INTERACTIVE STUDY MODULE (15% • ~1 hr 30 min • Ideal: 6:00 PM – 8:00 PM) */
+    {
+        id: 'unit_v84_interactive',
+        number: 7,
+        codeLabel: '07',
+        group: 'study',
+        title: 'Interactive Study Module',
+        weight: 15.0,
+        type: 'subitems_checklist',
+        timeTarget: '~1 hr 30 min',
+        idealPhase: '6:00 PM – 8:00 PM',
+        subtitle: 'Interview Practice (4% • 20m) • Personality Development (4% • 20m) • English Speaking Module (3% • 10m) • Article / Editorial Reading (4% • 40m)',
+        topicPlaceholder: 'Enter Interview Theme, Personality Note, Speaking Drill & Editorial Topic...',
+        subItems: [
+            { id: 'ism_interview',   name: 'Interview Practice',          time: '20 min', weight: 4.0 },
+            { id: 'ism_personality', name: 'Personality Development',     time: '20 min', weight: 4.0 },
+            { id: 'ism_speaking',    name: 'English Speaking Module',     time: '10 min', weight: 3.0 },
+            { id: 'ism_reading',     name: 'Article / Editorial Reading', time: '40 min', weight: 4.0 }
+        ]
+    },
+
+    /* STUDY MODULE 08: ANSWER WRITING & SUMMARY WRITING (10% • ~1 hr • Ideal: 8:00 PM – 9:00 PM) */
+    {
+        id: 'unit_11_answer',
+        number: 8,
+        codeLabel: '08',
+        group: 'study',
+        title: 'Answer Writing & Summary Writing',
+        weight: 10.0,
+        type: 'answer_writing',
+        timeTarget: '~1 hr',
+        idealPhase: '8:00 PM – 9:00 PM',
+        subtitle: 'Without Seeing Summary Writing (2% • 30m) • Answer Writing — 2 Questions (8% • 30m)',
+        topicPlaceholder: 'Enter Summary Topic & Answer Writing Question Topic...',
+        subItems: [
+            { id: 'aw_summary', name: 'Without Seeing Summary Writing', time: '30 min', weight: 2.0 },
+            { id: 'aw_writing', name: 'Answer Writing (2 Questions)',   time: '30 min', weight: 8.0 }
+        ]
+    }
+];
+
+/* ==========================================================================
+   V8.0–V8.3 SCHEMA (25 Dec 2026 to 30 Dec 2026) — Preserves Historical Days
+   ========================================================================== */
+const MANDATE_SCHEMA_V8_2026_12_25 = [
     /* ======================================================================
        SUPPLEMENTARY MODULE 1: EXERCISE & HEALTH (15% — Min 10% Mandatory)
        ====================================================================== */
@@ -406,17 +680,24 @@ const MANDATE_SCHEMA_LEGACY_PRE_2026_12_25 = [
 
 const UNIVERSAL_SCHEMA_PRESETS = {
     upsc_default: {
-        name: 'Locked Universal Mandate Structure (1 Supplementary + 5 Study = 100%)',
-        description: 'EX Exercise & Health (15%, Min 10% Mandatory incl. Boxing 5% & Self Control 1%) + 5 Locked Study Modules (85%) • Min Pass: 40%.',
+        name: 'Locked Universal Mandate Structure (1 Supplementary + 8 Study = 100%)',
+        description: 'EX Exercise & Health (15%, Min 10% Mandatory incl. Boxing 5% & Self Control 1%) + 8 Locked Study Modules (85%, incl. 04 CSE P2I 20% Mandatory) • Min Pass: 40%.',
         build: () => JSON.parse(JSON.stringify(MANDATE_SCHEMA))
     }
 };
 
-/* Date-versioned schema: dates strictly before 2026-12-25 keep exact pre-v8 weights & layout;
-   2026-12-25 onwards apply the new v8 Daily Report structure & weights. */
+/* Date-versioned schema:
+   - Strictly before 2026-12-25: Legacy v7.9.6 schema (EX + 5 Study Modules)
+   - 2026-12-25 to 2026-12-30: v8.0–v8.3 schema (EX + 5 Study Modules)
+   - 2026-12-31 onwards: v8.4 schema (EX + 8 Study Modules, SCR-based, CSE P2I Mandatory) */
 function getActiveMandateSchema(dateStr) {
-    if (dateStr && typeof dateStr === 'string' && dateStr < SCHEMA_V8_EFFECTIVE_DATE) {
-        return MANDATE_SCHEMA_LEGACY_PRE_2026_12_25;
+    if (dateStr && typeof dateStr === 'string') {
+        if (dateStr < SCHEMA_V8_EFFECTIVE_DATE) {
+            return MANDATE_SCHEMA_LEGACY_PRE_2026_12_25;
+        }
+        if (dateStr < SCHEMA_V8_4_EFFECTIVE_DATE) {
+            return MANDATE_SCHEMA_V8_2026_12_25;
+        }
     }
     return MANDATE_SCHEMA;
 }

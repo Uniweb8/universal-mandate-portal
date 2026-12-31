@@ -1,28 +1,33 @@
 # Project Handoff — Universal Mandate Portal
 
-- **Done:** Implemented **v8.3.1** — Added compact 2-line **Supplementary Module 2: Project Golden Star** (`PGS`, `0% Weightage`, `~30 min/day`) at the very bottom of Daily Report with a small crisp **White Star Logo** SVG emblem across the portal.
-  - **Project Golden Star (`js/config/schema.js`, `js/core/scoring.js`, `js/core/storage-firebase.js`, `js/views/daily-report.js`, `css/05-daily-report.css`):**
-    - Effective from `27 December 2026` (`PROJECT_GOLDEN_STAR_EFFECTIVE_DATE = '2026-12-27'`) with **0% Weightage** so the 100.00% daily score and all historical Monthly Grid percentages remain completely untouched.
-    - Rendered as a sleek, low-footprint single box at the **very bottom** of Daily Report containing a compact header (with small `19px` White Star icon) and two simple clickable line buttons:
-      - **Morning (15m):** Check Progress Report & Start Day Loops
-      - **Evening (15m):** Full Review, Discussion & Improvement
-    - Completing both slots (`30 / 30 min`) unlocks the small radiant **White Star Logo** (+25 Mandate Points) on Daily Report, Monthly Grid cells/KPI, Home strip, and Executive Report Card.
-  - **System-Wide White Star Integration:**
-    - Displayed in **Daily Report** (Hero White Star crest on card + Top Progress Header + Floating Live HUD), **Monthly Calendar Grid** (day cells + Stars & Badges KPI card), **Home Command Strip**, **Monthly Executive A4 Report Card**, **CSV Telemetry Export**, **Subject Code of Conduct** (auto-appended `PGS` section in pure B&W), and **Rules & Regulation of This Website**.
-  - **Prior Work Preserved (`v8.0–v8.2`):** Date-versioned Daily Report schema (`< 2026-12-25` legacy weights preserved; `>= 2026-12-25` new sequence & times), B&W printable Subject Code with Branch Flowchart & War Mode, Satyamev Plus Light-Theme Quiz Portal (210 MCQs + 6 Speaking Drills), and Goals & Revision Sync Hub.
+- **Done:** Implemented **v8.4** (Effective **31 December 2026**) per `Recording (32).m4a` and the 5-page handwritten study plan PDF, while preserving all historical dates (`< 2026-12-31`) completely untouched:
+  - **Date-Versioned Schema (`js/config/schema.js`, `js/core/scoring.js`):**
+    - `< 2026-12-25`: Legacy v7.9.6 schema preserved untouched.
+    - `2026-12-25` to `2026-12-30`: v8.0–v8.3 schema & Project Golden Star preserved untouched.
+    - `>= 2026-12-31`: **1 Supplementary Module (15%) + 8 Study Modules (85%) = 100.00%**:
+      - **EX. Exercise & Health (`15%`, Mandatory Min 10% incl. Boxing 5% & Self Control 1%):** Running Compensation via Heavy Workout / Gym upgraded from **4% Max → 5% Max** (`50m+ = 5% Max + Fire Star 🔥`).
+      - **01. Science (`6%`, ~1 hr, Ideal 5:00–6:00 AM):** Standard Class Rule (SCR: Revision, Class, Notes, Practice — 1.5% each).
+      - **02. CSAT (`8%`, ~1 hr 30 min, Ideal 8:00–10:00 AM):** Rotating Mathematics (Sun/Mon/Wed/Fri) & Reasoning (Tue/Thu/Sat) tracks — each with SCR (6%) + Alternate Subject Practice/Homework (2%) directly below SCR.
+      - **03. English (`6%`, ~1 hr, Ideal 10:00–11:00 AM):** SCR (Revision, Class / English Lecture, Notes, Practice — 1.5% each).
+      - **04. CSE P2I (`20%`, MANDATORY, ~4 hrs, Ideal 11:00 AM–3:00 PM):** Two grouped sections — **CSE Foundation Class-1 (10% • 2 hrs • SCR)** + **CSE Foundation Class-2 (10% • 2 hrs • SCR)**.
+      - **05. CAP — Current Affairs Programme (`5%`, ~1 hr, Ideal 3:00–4:00 PM):** SCR (1.25% each).
+      - **06. Self-Study (`15%`, ~2 hrs, Ideal 4:00–6:00 PM):** 2 NCERT Books (4.5%), Standard Book (4.5%), PT PYQs Same Topic (3%), Mains PYQs Same Topic (3%).
+      - **07. Interactive Study Module (`15%`, ~1 hr 30 min, Ideal 6:00–8:00 PM):** Interview Practice (20m • 4%), Personality Development (20m • 4%), English Speaking Module (10m • 3%), Article / Editorial Reading (40m • 4%).
+      - **08. Answer Writing & Summary Writing (`10%`, ~1 hr, Ideal 8:00–9:00 PM):** Without Seeing Summary Writing (30m • 2%) + Answer Writing 2 Questions (30m • 8%, linked to UPSC Paper & 15-Day Marks Board).
+    - **Mandatory Rules (`>= 2026-12-31`):** Exercise & Health (Min 10% incl. Boxing 5% & Self Control 1%) + **04. CSE P2I (20%)** + **Minimum Passing Score 40%**.
+    - **Project Golden Star Retired (`>= 2026-12-31`):** Hidden on Daily Reports from 31 December 2026 onwards (`PROJECT_GOLDEN_STAR_END_DATE = '2026-12-31'`).
+  - **New Study Code v3.0 (`js/views/subject-code.js`, `js/core/storage-firebase.js`):**
+    - Added **New Study Code (v3.0 — 31 Dec 2026)** stored separately in `portalDB.subjectCodeV3` with full SCR Charter, 8-module breakdown, ideal daily phases, and Flowchart/List views.
+    - Preserved **Previous Study Code (v2.0 — 22 Dec 2026)** completely untouched under `portalDB.subjectCode` with an instant top-bar edition toggle.
 - **Changed Files:**
   - `js/config/schema.js`
   - `js/core/scoring.js`
   - `js/core/storage-firebase.js`
   - `js/views/daily-report.js`
-  - `js/views/monthly-grid.js`
-  - `js/views/home.js`
-  - `js/views/customizer-reportcard.js`
+  - `js/views/daily-report-analytics.js`
+  - `js/views/answer-writing-board.js`
   - `js/views/subject-code.js`
-  - `js/views/rules-terms.js`
-  - `css/05-daily-report.css`
-  - `css/06-analytics-monthly.css`
   - `index.html`
   - `sw.js`
   - `HANDOFF.md`
-- **Next Step:** Live local preview server is active at `http://127.0.0.1:8099/` and `v8.3` is pushed to `origin/main`. Hard-refresh (`Ctrl + Shift + R`) in the browser to use Project Golden Star at the bottom of Today's Daily Report.
+- **Next Step:** Hard-refresh (`Ctrl + Shift + R`) in the browser to load **v8.4** for Today (`31 December 2026`), and verify Daily Report & New Study Code v3.0. Push to `origin/main` when ready.

@@ -68,16 +68,20 @@ function syncAnswerWritingCompletionFromPapers(rep, dateStr) {
     const allPapersOk = qs.length > 0 && areAllAnswerPapersSelected(rep.answerWriting);
     rep.answerWriting.completed = allPapersOk;
     rep.checks['aw_writing'] = allPapersOk;
-    rep.checks['unit_11_answer'] = allPapersOk && Boolean(rep.checks['aw_interview']);
+    const isV84 = Boolean(dateStr && typeof SCHEMA_V8_4_EFFECTIVE_DATE === 'string' && dateStr >= SCHEMA_V8_4_EFFECTIVE_DATE);
+    const awWeight = isV84 ? 8 : (dateStr && typeof SCHEMA_V8_EFFECTIVE_DATE === 'string' && dateStr < SCHEMA_V8_EFFECTIVE_DATE ? 10 : 8);
+    rep.checks['unit_11_answer'] = isV84
+        ? (allPapersOk && Boolean(rep.checks['aw_summary']))
+        : (allPapersOk && Boolean(rep.checks['aw_interview']));
     if (typeof recordActivityTimestamp === 'function') {
         const paperSummary = qs.map(q => getQuestionPaperDisplay(q)).filter(Boolean).join(', ');
         recordActivityTimestamp(
             rep,
             'aw_writing',
             'unit_11_answer',
-            'Answer Writing + Interview',
+            isV84 ? 'Answer Writing & Summary Writing' : 'Answer Writing + Interview',
             `Answer Writing (${qs.length} Qs${paperSummary ? ' • ' + paperSummary : ''})`,
-            allPapersOk ? 10 : 0,
+            allPapersOk ? awWeight : 0,
             allPapersOk
         );
     }
@@ -93,7 +97,7 @@ function setAnswerWritingQuestionCount(dateStr, countVal, isModal) {
     if (count > 0) {
         syncAnswerWritingCompletionFromPapers(rep, dateStr);
         if (!areAllAnswerPapersSelected(rep.answerWriting)) {
-            showToast('Select mandatory UPSC Paper (or Custom Paper) for each question to credit +10%!');
+            showToast('Select mandatory UPSC Paper (or Custom Paper) for each question to credit +8%!');
         }
     } else {
         rep.answerWriting.completed = false;

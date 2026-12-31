@@ -359,6 +359,7 @@ function buildCleanDefaultDatabase() {
             carryTransfers: []
         },
         subjectCode: null,
+        subjectCodeV3: null,
         satyamevPlus: {
             customSets: [],
             register: []
@@ -419,6 +420,7 @@ function normalizeDatabase(db) {
         if (!Array.isArray(db.rewardLedger.carryTransfers)) db.rewardLedger.carryTransfers = [];
     }
     if (db.subjectCode !== null && typeof db.subjectCode !== 'object') db.subjectCode = null;
+    if (db.subjectCodeV3 !== null && typeof db.subjectCodeV3 !== 'object') db.subjectCodeV3 = null;
     if (!db.satyamevPlus || typeof db.satyamevPlus !== 'object') {
         db.satyamevPlus = { customSets: [], register: [] };
     } else {

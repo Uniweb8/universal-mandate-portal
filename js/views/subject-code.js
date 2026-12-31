@@ -6,6 +6,349 @@
 let scAmendmentPanelOpen = false;
 let scEditModuleIndex = null;
 let scLayoutMode = 'flowchart'; // 'flowchart' | 'list'
+let scActiveEdition = 'v3'; // 'v3' (New Study Code — 31 Dec 2026) | 'v2' (Previous Study Code — 22 Dec 2026 Archive)
+
+function buildStudyCodeV3Data() {
+    return {
+        version: 'v3.0',
+        effectiveDate: '31 December 2026',
+        documentTitle: 'NEW STUDY CODE & EXECUTION PROTOCOL (31 DEC 2026)',
+        documentSubtitle: 'Standard Operating Manual for 1 Supplementary Module (15%) + 8 Study Modules (85%), Standard Class Rule (SCR), Ideal Daily Schedule & War Mode Conduct',
+        totalAllocationFooter: 'TOTAL DAILY MANDATE ALLOCATION (1 Supplementary + 8 Study Modules)',
+        totalTimeFooter: '~14 hrs 10 min (1h 10m EX + ~13h Study)',
+        mandatoryFooter: 'Mandatory: EX Min 10% (Incl. Boxing 5% + SC 1%) & 04 CSE P2I (20%) • Min Pass ≥ 40%',
+        scrCharter: {
+            title: 'STANDARD CLASS RULE (SCR) — UNIVERSAL 4-STAGE LECTURE PROTOCOL',
+            steps: [
+                'Stage 1 — Revision: Rapidly revise previous class notes & framework before starting the new lecture.',
+                'Stage 2 — Class: Attend the scheduled lecture with 100% focus and active conceptual comprehension.',
+                'Stage 3 — Notes: Prepare clean, structured, syllabus-aligned notes immediately after or during class.',
+                'Stage 4 — Practice: Solve practice questions / MCQs / drills on the exact topic taught to lock retention.'
+            ]
+        },
+        modules: [
+            {
+                code: 'EX',
+                title: 'Exercise & Health (Supplementary Module)',
+                weight: '15% (Min 10% Mandatory)',
+                estTime: '~1 hr 10 min • Ideal: 6:00–8:00 AM',
+                dailyReportScope: 'Running / Heavy Workout Comp (Max 5%) • Boxing 20m Mandatory (5%) • Meditation 20m (4%) • Self Control Mandatory (1%)',
+                categories: [
+                    {
+                        name: 'Running 3 KM (or Heavy Workout / Gym Compensation — Max 5%)',
+                        time: '~25 min',
+                        steps: [
+                            'Complete 3 KM Running for full 5% weightage (1 KM = 2%, 2 KM = 3.5%, 3+ KM = 5%). Optional walking logged separately.',
+                            'Compensation Rule (Upgraded to 5% Max): If Running is not completed, Heavy Workout / Gym Full Body Exercise gives 20m = 2%, 30m = 3%, 40m = 4%, 50m+ = 5% Full Max + 1 Fire Star Badge 🔥.'
+                        ]
+                    },
+                    {
+                        name: 'Boxing (Mandatory)',
+                        time: '~20 min',
+                        steps: [
+                            'Complete minimum 20 minutes of Boxing daily for full 5% mandatory credit.',
+                            'Completing 40+ minutes awards 1 Silver Star 🥈.'
+                        ]
+                    },
+                    {
+                        name: 'Meditation',
+                        time: '~20 min',
+                        steps: [
+                            'Complete 20 minutes of focused breath / mindfulness meditation for full 4% weightage (5m = 1%, 10m = 2%, 15m = 3%, 20m = 4%).'
+                        ]
+                    },
+                    {
+                        name: 'Self Control (Mandatory One-Time Lock)',
+                        time: 'Full Day',
+                        steps: [
+                            'Maintain strict full-day discipline: Zero Shorts, Zero Porn, Zero Group Fights, and 7 Hours Sleep.',
+                            'Confirm honestly using the One-Time Confirmation Lock (+1% Mandatory).'
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '01',
+                title: 'Science',
+                weight: '6%',
+                estTime: '~1 hr • Ideal: 5:00–6:00 AM (Flexible)',
+                dailyReportScope: 'Standard Class Rule (SCR): Revision (1.5%) • Class (1.5%) • Notes (1.5%) • Practice (1.5%)',
+                categories: [
+                    {
+                        name: 'Standard Class Rule (SCR) — Independent Science Module',
+                        time: '~1 Hour',
+                        steps: [
+                            'Revision — Revise previous Science class notes before beginning today\'s lecture (1.5%)',
+                            'Class — Attend Science lecture with full concentration (1.5%)',
+                            'Notes — Prepare clean fair notes with diagrams and key concepts (1.5%)',
+                            'Practice — Complete practice questions / Satyamev Plus quiz on the same topic (1.5%)'
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '02',
+                title: 'CSAT (Mathematics & Reasoning Rotating Track)',
+                weight: '8%',
+                estTime: '~1 hr 30 min • Ideal: 8:00–10:00 AM',
+                dailyReportScope: 'Active Day Subject SCR (1 hr • 6%) + Alternate Subject Practice / Homework (30m • 2%)',
+                categories: [
+                    {
+                        name: 'Mathematics Track (Sun, Mon, Wed, Fri)',
+                        time: '1 hr 30 min',
+                        dayBlocks: [
+                            {
+                                label: 'Standard Class Rule — Mathematics (1 Hour • 6%)',
+                                steps: [
+                                    'Revision — Revise previous Mathematics class & formula notes (1.5%)',
+                                    'Class — Attend Mathematics lecture (1.5%)',
+                                    'Notes — Write clean Mathematics notes & shortcut methods (1.5%)',
+                                    'Practice — Solve Mathematics class practice problems (1.5%)'
+                                ]
+                            },
+                            {
+                                label: 'Alternate Subject Practice — Reasoning (30 Min • 2%)',
+                                steps: [
+                                    'Complete Reasoning Practice / Homework (previous class + combined topic questions) directly below SCR (2.0%)'
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: 'Reasoning Track (Tue, Thu, Sat)',
+                        time: '1 hr 30 min',
+                        dayBlocks: [
+                            {
+                                label: 'Standard Class Rule — Reasoning (1 Hour • 6%)',
+                                steps: [
+                                    'Revision — Revise previous Reasoning class notes & patterns (1.5%)',
+                                    'Class — Attend Reasoning lecture (1.5%)',
+                                    'Notes — Write structured Reasoning notes (1.5%)',
+                                    'Practice — Solve Reasoning class practice questions (1.5%)'
+                                ]
+                            },
+                            {
+                                label: 'Alternate Subject Practice — Mathematics (30 Min • 2%)',
+                                steps: [
+                                    'Complete Mathematics Practice / Homework (previous class + combined topic questions) directly below SCR (2.0%)'
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '03',
+                title: 'English',
+                weight: '6%',
+                estTime: '~1 hr • Ideal: 10:00–11:00 AM',
+                dailyReportScope: 'Standard Class Rule (SCR): Revision (1.5%) • Class / English Lecture (1.5%) • Notes (1.5%) • Practice (1.5%)',
+                categories: [
+                    {
+                        name: 'Standard Class Rule (SCR) — English Lecture Track',
+                        time: '~1 Hour',
+                        steps: [
+                            'Revision — Revise previous English grammar/usage printed notes (1.5%)',
+                            'Class (English Lecture) — Attend English lecture attentively (1.5%)',
+                            'Notes — Highlight rules, exceptions & prepare clean notes (1.5%)',
+                            'Practice — Solve targeted English practice questions / quiz (1.5%)'
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '04',
+                title: 'CSE P2I (Mandatory — Floor Rule)',
+                weight: '20% (Mandatory)',
+                estTime: '~4 hrs • Ideal: 11:00 AM–3:00 PM',
+                dailyReportScope: 'CSE Foundation Class-1 (10% • 2 hrs • SCR) + CSE Foundation Class-2 (10% • 2 hrs • SCR)',
+                categories: [
+                    {
+                        name: 'CSE Foundation Class-1 (Standard Class Rule — 10%)',
+                        time: '2 Hours',
+                        steps: [
+                            'Revision — Rapid recall of previous Class-1 concepts & notes (2.5%)',
+                            'Class — Complete full CSE Foundation Class-1 lecture (2.5%)',
+                            'Notes — Organize & verify structured Class-1 English notes (2.5%)',
+                            'Practice — Attempt Class-1 conceptual practice questions / recall check (2.5%)'
+                        ]
+                    },
+                    {
+                        name: 'CSE Foundation Class-2 (Standard Class Rule — 10%)',
+                        time: '2 Hours',
+                        steps: [
+                            'Revision — Rapid recall of previous Class-2 concepts & notes (2.5%)',
+                            'Class — Complete full CSE Foundation Class-2 lecture (2.5%)',
+                            'Notes — Organize & verify structured Class-2 English notes (2.5%)',
+                            'Practice — Attempt Class-2 conceptual practice questions / recall check (2.5%)'
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '05',
+                title: 'CAP (Current Affairs Programme)',
+                weight: '5%',
+                estTime: '~1 hr • Ideal: 3:00–4:00 PM',
+                dailyReportScope: 'Standard Class Rule (SCR): Revision (1.25%) • Class (1.25%) • Notes (1.25%) • Practice (1.25%)',
+                categories: [
+                    {
+                        name: 'Standard Class Rule (SCR) — Current Affairs Programme',
+                        time: '~1 Hour',
+                        steps: [
+                            'Revision — Revise yesterday\'s CAP key facts & syllabus linkages (1.25%)',
+                            'Class — Attend daily Current Affairs Programme class (1.25%)',
+                            'Notes — Prepare concise English CAP notes (1.25%)',
+                            'Practice — Attempt CAP MCQs / practice drill (1.25%)'
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '06',
+                title: 'Self-Study',
+                weight: '15%',
+                estTime: '~2 hrs • Ideal: 4:00–6:00 PM',
+                dailyReportScope: '2 NCERT Books (4.5%) • Standard Book (4.5%) • PT PYQs Same Topic (3%) • Mains PYQs Same Topic (3%)',
+                categories: [
+                    {
+                        name: '2 NCERT Books (Current Subject Only)',
+                        time: '~45 min',
+                        steps: [
+                            'Focused reading & revision of 2 NCERT books strictly aligned to the currently running subject (4.5%)'
+                        ]
+                    },
+                    {
+                        name: 'Standard Book (Current Subject Only)',
+                        time: '~45 min',
+                        steps: [
+                            'Focused study of the Standard Reference Book for the currently running subject with value-addition notes (4.5%)'
+                        ]
+                    },
+                    {
+                        name: 'PT PYQs (Same Topic)',
+                        time: '~15 min',
+                        steps: [
+                            'Solve Prelims (PT) Previous Year Questions from the exact same topic covered today (3.0%)'
+                        ]
+                    },
+                    {
+                        name: 'Mains PYQs (Same Topic)',
+                        time: '~15 min',
+                        steps: [
+                            'Analyze Mains Previous Year Questions on the exact same topic to internalize UPSC framing (3.0%)'
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '07',
+                title: 'Interactive Study Module',
+                weight: '15%',
+                estTime: '~1 hr 30 min • Ideal: 6:00–8:00 PM',
+                dailyReportScope: 'Interview Practice (20m • 4%) • Personality Development (20m • 4%) • English Speaking (10m • 3%) • Article/Editorial Reading (40m • 4%)',
+                categories: [
+                    {
+                        name: 'Interview Practice',
+                        time: '20 Min (Fixed)',
+                        steps: [
+                            'Conduct 20-minute Interview Practice (DAF, balanced opinion building & mock Q&A) (4.0%)'
+                        ]
+                    },
+                    {
+                        name: 'Personality Development',
+                        time: '20 Min (Fixed)',
+                        steps: [
+                            'Conduct 20-minute Personality Development session (composure, ethics, communication & officer demeanor) (4.0%)'
+                        ]
+                    },
+                    {
+                        name: 'English Speaking Module',
+                        time: '10 Min (Fixed)',
+                        steps: [
+                            'Conduct 10-minute English Speaking practice drill for fluency, pronunciation & structured articulation (3.0%)'
+                        ]
+                    },
+                    {
+                        name: 'Article / Editorial Reading',
+                        time: '40 Min (Fixed)',
+                        steps: [
+                            'Read selected Articles / Editorials thoroughly for 40 minutes and note key arguments & vocabulary (4.0%)'
+                        ]
+                    }
+                ]
+            },
+            {
+                code: '08',
+                title: 'Answer Writing & Summary Writing',
+                weight: '10%',
+                estTime: '~1 hr • Ideal: 8:00–9:00 PM',
+                dailyReportScope: 'Without Seeing Summary Writing (30m • 2%) • Answer Writing — 2 Questions (30m • 8%)',
+                categories: [
+                    {
+                        name: 'Without Seeing Summary Writing',
+                        time: '30 Min',
+                        steps: [
+                            'Read a selected topic/editorial once, close the source, and write a clean summary in your own English words without seeing (2.0%)'
+                        ]
+                    },
+                    {
+                        name: 'Answer Writing (2 Questions)',
+                        time: '30 Min',
+                        steps: [
+                            'Write 2 time-bounded UPSC answers in your own English words within 30 minutes (8.0%)',
+                            'Log UPSC Paper (Mandatory), Word Limit & Total Marks in Daily Report; enter Obtained Marks within the 15-Day Window'
+                        ]
+                    }
+                ]
+            }
+        ],
+        revisionProtocol: {
+            daily: [
+                'Standard Class Rule (SCR) embeds Stage-1 Revision into every lecture module (Science, CSAT, English, CSE P2I Class-1 & Class-2, and CAP).',
+                'Log key study topics in Daily Report so the Spaced Repetition engine automatically schedules 1-day, 3-day, 7-day, and 21-day revision reminders.'
+            ],
+            weekly: [
+                'Dedicated Weekly Revision Audit (Every Sunday): Review all topics logged Monday–Saturday across Modules 01–08.',
+                'Re-attempt all incorrect or marked questions from the week\'s Satyamev Plus Practice Register.',
+                'Re-read all weekly Answer Writing copies, Summary sheets, Interview notes & Personality Development takeaways.'
+            ],
+            monthly: [
+                'Dedicated Monthly Revision Consolidation (Final 2 Days of Every Month): Full chapter-level revision of NCERT + Standard Book + CSE P2I Class-1 & Class-2 + CAP notes.',
+                'Audit Monthly Satyamev Plus accuracy graphs and verify Long-Term Goal milestones & mandatory compliance rate.'
+            ]
+        },
+        goalSyncProtocol: [
+            'Long-Term Goals (3–12 Months): Define major syllabus completions, UPSC Prelims/Mains milestones, and score benchmarks inside the Goals & Revision Hub.',
+            'Short-Term Goals (Weekly / Bi-Weekly / Monthly): Break every Long-Term Goal into concrete subject-wise chapter & quiz targets linked to Modules 01–08.',
+            'Daily Report Synchronization: Every Daily Report topic entry feeds directly into the synchronized Weekly/Monthly Revision Checklist.'
+        ],
+        warModeRule: {
+            title: 'GENERAL RULE: OPPOSITE REACTION & EGO ENERGY DIVERT TO WAR MODE',
+            statement: 'After certain hostile, demeaning, or provocative social actions, never break your morale, never waste time in arguments, and never seek petty retaliation. Execute the OPPOSITE REACTION: immediately channel 100% of your ego energy into War-Level Focus and Discipline to complete Today\'s Daily Report to 100% (or near 100%). Answer every provocation exclusively through undeniable execution and success.',
+            triggers: [
+                { heading: '1. Hostile Enemy Presence / Provocative Look', detail: 'Whenever an adversary stares, intimidates, or deliberately displays presence intended to disturb your peace of mind.' },
+                { heading: '2. Shrinking / Suspicious Environment', detail: 'Whenever your surrounding environment turns cold, suspicious, manipulative, or subtly hostile.' },
+                { heading: '3. Gossip & Demeaning Talk', detail: 'Whenever anyone gossips about you, mocks your preparation, or attempts to pull down your confidence.' },
+                { heading: '4. Neighbour / Adversary Preparing for Conflict', detail: 'Whenever a neighbour or opponent attempts to provoke an argument, confrontation, or distraction.' }
+            ],
+            actionSteps: [
+                'Hold absolute external composure — zero verbal escalation, zero wasted emotional engagement.',
+                'Convert the adrenaline and ego trigger instantaneously into deep-work War Mode on the current pending Study Module.',
+                'Aim aggressively for 100% Daily Report completion plus full Standard Class Rule execution for that day.',
+                'Record the triumph in Night Closure — let measurable progress be the permanent answer.'
+            ]
+        },
+        amendments: [
+            {
+                id: 'AMD-01',
+                date: '31 December 2026',
+                section: 'All Modules & SCR Architecture',
+                summary: 'Enacted New Study Code v3.0 (Effective 31 Dec 2026): 1 Supplementary (EX 15%, Running Comp raised to 5% Max) + 8 Study Modules (01 Science 6%, 02 CSAT 8%, 03 English 6%, 04 CSE P2I 20% Mandatory, 05 CAP 5%, 06 Self-Study 15%, 07 Interactive Study 15%, 08 Answer Writing & Summary 10%), Standard Class Rule (Revision → Class → Notes → Practice), and Project Golden Star retired from 31 Dec onwards. Legacy Study Code v2.0 preserved untouched.'
+            }
+        ]
+    };
+}
 
 function buildDefaultSubjectCodeData() {
     return {
@@ -354,6 +697,12 @@ function buildDefaultSubjectCodeData() {
 }
 
 function getSubjectCodeData() {
+    if (scActiveEdition === 'v3') {
+        if (!portalDB.subjectCodeV3 || !Array.isArray(portalDB.subjectCodeV3.modules)) {
+            portalDB.subjectCodeV3 = buildStudyCodeV3Data();
+        }
+        return portalDB.subjectCodeV3;
+    }
     if (!portalDB.subjectCode || !Array.isArray(portalDB.subjectCode.modules)) {
         portalDB.subjectCode = buildDefaultSubjectCodeData();
     } else if (!portalDB.subjectCode.modules.some(m => m && m.code === 'PGS')) {
@@ -361,6 +710,13 @@ function getSubjectCodeData() {
         if (defPgs) portalDB.subjectCode.modules.push(defPgs);
     }
     return portalDB.subjectCode;
+}
+
+function setSubjectCodeEdition(ed) {
+    scActiveEdition = (ed === 'v2') ? 'v2' : 'v3';
+    scAmendmentPanelOpen = false;
+    const mount = document.getElementById('subject-code-mount');
+    if (mount) renderSubjectCodeDocument(mount);
 }
 
 function toRomanLower(n) {
@@ -434,6 +790,10 @@ function renderSubjectCodeDocument(mount) {
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <div class="chip-row" style="margin:0;">
+                        <button type="button" class="select-chip ${scActiveEdition === 'v3' ? 'active' : ''}" onclick="setSubjectCodeEdition('v3')">New Study Code (31 Dec)</button>
+                        <button type="button" class="select-chip ${scActiveEdition === 'v2' ? 'active' : ''}" onclick="setSubjectCodeEdition('v2')">Previous Code (v2.0 Archive)</button>
+                    </div>
+                    <div class="chip-row" style="margin:0;">
                         <button type="button" class="select-chip ${scLayoutMode === 'flowchart' ? 'active' : ''}" onclick="setSubjectCodeLayout('flowchart')">Branch Flowchart</button>
                         <button type="button" class="select-chip ${scLayoutMode === 'list' ? 'active' : ''}" onclick="setSubjectCodeLayout('list')">Compact List</button>
                     </div>
@@ -449,7 +809,7 @@ function renderSubjectCodeDocument(mount) {
             <!-- QUICK SECTION INDEX BAR (HIDDEN IN PRINT) -->
             <div class="sc-index-bar no-print">
                 <button type="button" class="sc-index-btn" onclick="scrollToSubjectCodeSection('sc-part-1')">I. Daily Sequence</button>
-                <button type="button" class="sc-index-btn" onclick="scrollToSubjectCodeSection('sc-part-2')">II. Modules (EX &amp; 01–05)</button>
+                <button type="button" class="sc-index-btn" onclick="scrollToSubjectCodeSection('sc-part-2')">II. Modules (${scActiveEdition === 'v3' ? 'EX &amp; 01–08' : 'EX &amp; 01–05'})</button>
                 <button type="button" class="sc-index-btn" onclick="scrollToSubjectCodeSection('sc-part-3')">III. Revision Modules</button>
                 <button type="button" class="sc-index-btn" onclick="scrollToSubjectCodeSection('sc-part-4')">IV. Goals Sync</button>
                 <button type="button" class="sc-index-btn" onclick="scrollToSubjectCodeSection('sc-part-5')">V. War Mode Rule</button>
@@ -504,14 +864,21 @@ function renderSubjectCodeDocument(mount) {
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan="2">TOTAL DAILY MANDATE ALLOCATION (1 Supplementary + 5 Study Modules)</td>
+                                    <td colspan="2">${escHtml(data.totalAllocationFooter || 'TOTAL DAILY MANDATE ALLOCATION (1 Supplementary + 5 Study Modules)')}</td>
                                     <td>100.00% (Pass ≥ 40%)</td>
-                                    <td>~13 hrs (1h 10m EX + 11h 50m Study)</td>
-                                    <td>Mandatory: EX Min 10% (Incl. Boxing 5% + SC 1%) &amp; 02 CSE Foundation 25%</td>
+                                    <td>${escHtml(data.totalTimeFooter || '~13 hrs (1h 10m EX + 11h 50m Study)')}</td>
+                                    <td>${escHtml(data.mandatoryFooter || 'Mandatory: EX Min 10% (Incl. Boxing 5% + SC 1%) & 02 CSE Foundation 25%')}</td>
                                 </tr>
                             </tfoot>
                         </table>
                     </div>
+                    ${data.scrCharter ? `
+                    <div class="sc-bw-rule-box" style="margin-top:12px;">
+                        <h4>${escHtml(data.scrCharter.title)}</h4>
+                        <ul>
+                            ${(data.scrCharter.steps || []).map(st => `<li>${escHtml(st)}</li>`).join('')}
+                        </ul>
+                    </div>` : ''}
                 </section>
 
                 <!-- PART II: DETAILED MODULE-BY-MODULE EXECUTION CODE -->
@@ -856,12 +1223,17 @@ function applySubjectCodeAmendment() {
 }
 
 function resetSubjectCodeToDefault() {
-    const ok = window.confirm('Restore Subject Code of Conduct to the official v2.0 baseline? Custom amendments will be cleared.');
+    const label = scActiveEdition === 'v3' ? 'New Study Code v3.0 (31 Dec 2026)' : 'Previous Subject Code v2.0 (22 Dec 2026)';
+    const ok = window.confirm(`Restore ${label} to its official baseline? Custom amendments will be cleared.`);
     if (!ok) return;
-    portalDB.subjectCode = buildDefaultSubjectCodeData();
+    if (scActiveEdition === 'v3') {
+        portalDB.subjectCodeV3 = buildStudyCodeV3Data();
+    } else {
+        portalDB.subjectCode = buildDefaultSubjectCodeData();
+    }
     saveDB(false);
     scAmendmentPanelOpen = false;
     const mount = document.getElementById('subject-code-mount');
     if (mount) renderSubjectCodeDocument(mount);
-    showToast('Subject Code Restored to Official Baseline ✓');
+    showToast(`${label} Restored to Official Baseline ✓`);
 }
